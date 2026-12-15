@@ -133,6 +133,17 @@ Die Oberfläche berechnet nichts selbst. Alle Werte stammen aus `analyze`, `fixe
 | Beträge | Euro mit 2 Nachkommastellen; der Median kann auf einen halben Cent fallen und wird auf Cent gerundet angezeigt | wie oben |
 | Einstufung | Glyphe und Text (Divergenz, Konvergenz, stabil), nie Farbe allein | **aus exakten Werten**, nicht aus der Anzeige |
 
+**Berechnungsgrundlage der Analyse (AP02.1, F-06):** Zeitreihe, Δ-Diagramm, Ergebnistabelle, Intervall-Δ und Textzusammenfassung entsprechen immer derselben Grundlage. Jedes Panel nennt sie.
+
+| Auswahl | Werte | Intervall-Δ |
+|---|---|---|
+| dynamische Kohorte, Original-RPBD | `analyze` | `intervalDelta` (Differenz, je Jahr, Einstufung) |
+| dynamische Kohorte, Quantilkontrolle | RPBD_Q und Δ RPBD_Q aus `analyze`, keine Einstufung; Original-RPBD als beschriftete Vergleichsspalte | nicht verfügbar (kein Intervall für den experimentellen Indikator) |
+| feste Kohorte | `fixedCohort` (n fest, Median, Spannweite, RPBD, Δ, Einstufung, Anteil fest; kein Min/Max) | kumulative Veränderung der festen Kohorte mit `cumulativePerYear` und `cumulativeClassification` aus der Engine |
+| Aggregatwerte | `analyzeAggregates` | nicht verfügbar |
+
+Die feste Kohorte braucht mindestens zwei Jahre; bei einem Jahr stellt die Oberfläche mit Hinweis auf die dynamische Kohorte um. Medianwerte auf einem halben Cent werden mit drei Nachkommastellen angezeigt (z. B. 50.000,005 €).
+
 Weil die Einstufung exakt erfolgt, kann ein angezeigtes Δ von „+1,0 Pp“ bei ε = 1 Pp als Divergenz gelten (z. B. exakt +1,004 Pp). Die Ergebnistabelle weist darauf hin. Für die Kommunikationsansicht gilt ab AP04 Policy P-12: Status ausschließlich aus dem veröffentlichten, gerundeten Wert.
 
 - **Normiertes Band:** Je Gruppe und Jahr wird die Spanne von Minimum/Median bis Maximum/Median gezeigt, die Höhe entspricht der RPBD. Die Anzeige erfolgt nur auf ausdrückliches Einschalten und nur in der Analystenansicht (Policy P-04).

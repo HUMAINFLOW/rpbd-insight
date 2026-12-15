@@ -1,6 +1,6 @@
 # ADR-0003: Oberfläche, Build-Varianten und Gestaltungssystem
 
-**Status:** umgesetzt in AP02, zur Abnahme · **Datum:** 15.12.2026
+**Status:** umgesetzt in AP02, ergänzt in AP02.1 (Nachtrag N4) · **Datum:** 15.12.2026
 **Grundlage:** E-01 A (Preact + TypeScript), E-02 A (eigene SVG-Diagramme), Spez. §5, §7.3, §9; Nachtrag N3.4
 
 ## 1. Schichten
@@ -89,7 +89,14 @@ Alle Diagramme sind fokussierbar. Pfeiltasten wählen das Jahr, Esc schließt de
 - Sichtbarer Fokus (`:focus-visible`).
 - Geprüft mit axe-core (WCAG 2.1 A/AA) auf neun Bildschirmen: 0 Verstöße.
 
-## 6. Alternativen
+## 6. Ergänzungen AP02.1 (Nachtrag N4)
+
+- **Eine Zeilenquelle je Analyse-Auswahl (F-06):** `buildAnalysis` erzeugt `ResultRow`s der gewählten Kohorte und Kennzahl. Diagrammreihen, Δ-Säulen, Ergebnistabelle, Zusammenfassung und Intervall-Δ werden daraus abgeleitet, nicht parallel berechnet. `normalizeSelection` hält die Auswahl gültig. Jedes Panel zeigt seine Grundlage (`.panel-basis`, aus den vorhandenen Tokens Ebene, Tinte und Petrol).
+- **Zentrale Projektgrenzen (F-07):** `src/domain/limits.ts` ist die einzige Quelle. Die Größengrenze der Projektdatei wird aus den Grenzen hergeleitet (`maxProjectFileBytes`) und durch einen Grenzfalltest belegt.
+- **Strikter JSON-Parser (F-08):** `src/app/json.ts` statt `JSON.parse` für Projektdateien. Doppelte Schlüssel sind ein Fehler; Objekte haben keinen Prototyp; die Tiefe ist begrenzt. Keine neue Abhängigkeit, weil der Parser klein ist und genau diese Eigenschaften braucht.
+- **Importbestätigung (E-07/E-12):** `commitConfirmed` in der Anwendungsschicht, Häkchen in der Oberfläche.
+
+## 7. Alternativen
 
 - **React statt Preact:** größer, ohne Vorteil für diesen Umfang (E-01).
 - **Diagrammbibliothek** (Plotly, Chart.js): verworfen nach E-02. Größe, Netzwerkannahmen und Barrierefreiheit wären schwerer kontrollierbar.

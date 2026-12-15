@@ -1,4 +1,4 @@
-# RPBD INSIGHT – Testdokumentation (Stand AP02)
+# RPBD INSIGHT – Testdokumentation (Stand AP02.1)
 
 ## Ausführen
 
@@ -15,12 +15,13 @@ Einzeln:
 |---|---|
 | `npm run typecheck` | `tsc` strict: `src/` ohne UI (ohne DOM- und Node-Typen), `src/ui` mit DOM-Typen, Tests |
 | `npm run build` | Vite-Build und `tools/build-offline.ts` (Offline-Einzeldatei mit CSP-Hash, Online-Variante) |
-| `npm run e2e` | 32 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
+| `npm run e2e` | 42 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
 | `npm test` | Vitest, alle Testdateien |
 | `npm run test:coverage` | wie oben, mit Abdeckung (`out/coverage`) |
 | `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse, `reference/compare.py` vergleicht sie unabhängig |
 | `npx tsx tools/repro-ap01_1.ts` | Reproduktion der Befunde F-01–F-04 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-f05.ts` | Reproduktion von F-05 (gegen alten und neuen Stand lauffähig) |
+| `npx tsx tools/repro-ap02_1.ts` | Reproduktion von F-06 bis F-08 (gegen alten und neuen Stand lauffähig) |
 | `python3 reference/rpbd_reference.py --json /tmp/x.json` | erzeugt die AP00-Referenz neu (muss byte-identisch mit `reference/expected_values.json` sein) |
 
 **Reproduzierbarkeit:** gepinnte Versionen und Lockfile; Eigenschaftstests mit festem Seed (20261215); deterministischer ZIP-Generator (feste Zeitstempel); keine Uhr und kein Zufall im Produktcode (Architekturtest).
@@ -55,6 +56,10 @@ Einzeln:
 | §9.2 Leistung | 20.000 Beobachtungen | `unit/performance.test.ts` → `out/perf.json` | ✓ |
 | §9.2 Architektur | keine DOM-, Netz-, Speicher-, Uhr- und Zufalls-APIs; Schichten; i18n-Vollständigkeit | `unit/architecture.test.ts` | ✓ |
 | **N3 F-05** | `<si/>` belegt genau einen Index; alle `<si>`-Formen; Eigenschaftstest; verschachteltes `<si>`; `rPh` außerhalb `<is>` | `regression/ap02_f05.test.ts`, E2E „F-05 über die Oberfläche“ | ✓ |
+| **N4 F-06** | eine Zeilenquelle: Diagramm = Tabelle = Zusammenfassung = Intervall je Kohorte und Kennzahl (Szenario + Eigenschaftstest über 120 Auswahlen); Einjahreszeitraum; Quantil | `regression/ap02_1.test.ts`, `e2e/ap02_1.spec.ts` | ✓ |
+| **N4 F-07** | Grenzen über Import, Merge (kumuliert), Erfassung, Projektdatei, Aggregate; Roundtrip an allen Grenzen mit ungünstigsten Zeichen; einzelne Surrogate | `regression/ap02_1.test.ts`, `e2e/ap02_1.spec.ts` | ✓ |
+| **N4 F-08** | doppelte Schlüssel auf allen Ebenen, `{"toString":0}` u. a., Tiefenbombe, Syntax, Eigenschaftstests (Mutationen, beliebiges JSON), Parser = JSON.parse; Arbeitsbereich unverändert | `regression/ap02_1.test.ts`, `e2e/ap02_1.spec.ts` | ✓ |
+| **N4.5** | Importbestätigung E-07/E-12, Median mit halbem Cent, Startsprache | `regression/ap02_1.test.ts`, `e2e/ap02_1.spec.ts` | ✓ |
 | E-09 | Demodaten deterministisch (Hash fixiert), Eigenschaften, synthetisch gekennzeichnet | `app/demo.test.ts` | ✓ |
 | N3.4 Nr. 1 | zentrale Validierung bei Projektdatei und manueller Erfassung; strikte Typprüfung; Roundtrip | `app/projectfile.test.ts`, `app/editor.test.ts`, E2E | ✓ |
 | §9.2 keine duplizierten Formeln | Viewmodel übernimmt Engine-Werte unverändert | `app/viewmodel.test.ts` | ✓ |
@@ -68,6 +73,6 @@ Einzeln:
 | P01–P05, A01–A04 | Privacy-Filter, Prompt | – | AP04 (Regeln in Policy v1.1) |
 | §10.3 Browser | Firefox, Safari, Edge | – | AP05 (in der Prüfumgebung nur Chromium verfügbar) |
 
-## Ergebnisse (15.12.2026, AP02)
+## Ergebnisse (15.12.2026, AP02.1)
 
-Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`, `out/e2e-results.json`, `out/perf-ui.json`, `out/screenshots/`, `out/repro_f05_before_cb1d259.txt`, `out/repro_f05_after.txt`. Die Zahlen stehen im AP02-Bericht, Abschnitt 5.
+Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`, `out/e2e-results.json`, `out/perf-ui.json`, `out/screenshots/`, `out/repro_f05_before_cb1d259.txt`, `out/repro_f05_after.txt`, `out/repro_ap02_1_before_e05c2ca.txt`, `out/repro_ap02_1_after.txt`. Die Zahlen stehen im AP02.1-Prüfbericht, Abschnitt 5.
