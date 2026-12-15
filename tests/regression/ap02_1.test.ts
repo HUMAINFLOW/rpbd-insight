@@ -9,7 +9,7 @@ import { demoProject } from '../../src/app/demo';
 import { addObservation, confirmDraft, newDraft, parseObservationForm, setGroup } from '../../src/app/editor';
 import { commitConfirmed } from '../../src/app/importFlow';
 import { JsonError, parseStrictJson } from '../../src/app/json';
-import { parseWorkbook, serializeWorkbook, type Workbook } from '../../src/app/projectFile';
+import { parseWorkbook, serializeWorkbook, type WorkbookInput } from '../../src/app/projectFile';
 import { DEFAULT_SETTINGS } from '../../src/app/settings';
 import { aggregateOverview, buildAnalysis, buildOverview, normalizeSelection, type AnalysisSelection } from '../../src/app/viewmodel';
 import { MAX_PROJECT_FILE_BYTES, PROJECT_LIMITS } from '../../src/domain/limits';
@@ -214,7 +214,7 @@ describe('F-07 – konsistente Projektgrenzen über alle Eingangswege', () => {
       median2Cents: 2n * 10n ** 14n,
       maxCents: 10n ** 14n
     }));
-    const wb: Workbook = { project: proj(observations, groups, 'global'), aggregates, settings: DEFAULT_SETTINGS };
+    const wb: WorkbookInput = { project: proj(observations, groups, 'global'), aggregates, settings: DEFAULT_SETTINGS };
     expect(validateProject(wb.project!)).toEqual([]);
     const text = serializeWorkbook(wb, '0.2.1');
     const bytes = Buffer.byteLength(text, 'utf8');
@@ -250,7 +250,10 @@ describe('F-08 – robuste Projektdateiverarbeitung', () => {
   it('Formatversion als Objekt ({"toString":0} u. a.) und Objekte statt Werten: kontrollierte Ablehnung, keine Ausnahme', () => {
     const evil = ['{"toString":0}', '{"valueOf":0}', '{"toString":0,"valueOf":0}', '{"__proto__":{"x":1}}', '[1]', '"1"', 'null', 'true', '1.5', '-1'];
     for (const e of evil) {
-      const r = parseWorkbook(text.replace('"formatVersion": 1', `"formatVersion": ${e}`));
+      // AP03 (N5): Formatversion jetzt 2 – die Ersetzung muss tatsächlich greifen
+      const evilText = text.replace(/"formatVersion": \d+/, `"formatVersion": ${e}`);
+      expect(evilText).not.toBe(text);
+      const r = parseWorkbook(evilText);
       expect(r.ok, e).toBe(false);
       expect(r.ok ? '' : r.issues[0]!.code, e).toBe('PROJECT_FILE_VERSION_UNSUPPORTED');
     }

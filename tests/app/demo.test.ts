@@ -14,7 +14,12 @@ const ser = (lang: 'de' | 'en') => serializeWorkbook({ project: demoProject(lang
 describe('Demodaten (E-09)', () => {
   it('deterministisch: gleicher Seed → byteweise gleiche Projektdatei; Referenz-Hash fixiert', () => {
     expect(ser('de')).toBe(ser('de'));
-    expect(sha(ser('de'))).toBe(DEMO_HASH_DE);
+    // AP03 (N5): Formatversion 2 ergänzt nur „scenarios“. Ohne diese Ergänzung ist die Datei byteweise die von AP02 –
+    // der ursprüngliche Referenz-Hash bleibt damit Prüfmaßstab für unveränderte Demodaten.
+    const asV1 = ser('de').replace('"formatVersion": 2', '"formatVersion": 1').replace(',\n "scenarios": []', '');
+    expect(asV1).not.toBe(ser('de'));
+    expect(sha(asV1)).toBe(DEMO_HASH_DE);
+    expect(sha(ser('de'))).toBe(DEMO_HASH_DE_V2);
   });
   it('anderer Seed → andere Daten; PRNG im Bereich [0, 1)', () => {
     expect(demoProject('de', DEMO_SEED + 1).observations).not.toEqual(demoProject('de').observations);
@@ -69,3 +74,4 @@ describe('Demodaten (E-09)', () => {
 
 /** SHA-256 der Projektdatei der deutschen Demodaten (Seed 20261215). Ändert sich nur bei bewusster Änderung des Generators. */
 const DEMO_HASH_DE = '73ab69b5a41c5878643402e5a2b85debc239970e4b9ac2d571086c169d44d57c';
+const DEMO_HASH_DE_V2 = 'db833b777a1326a0263a69e6312c6ab44887aeea5743ab6c887e3b4a378d5dc0';

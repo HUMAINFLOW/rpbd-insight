@@ -5,7 +5,7 @@
 import type { ImportCode, ImportIssue } from '../domain/codes';
 import { PROJECT_LIMITS, SCENARIO_RULE_LIMITS } from '../domain/limits';
 import type { Project } from '../domain/types';
-import { isCleanText, MAX_AMOUNT_CENTS } from '../domain/validate';
+import { isCleanText, isValidYear, MAX_AMOUNT_CENTS } from '../domain/validate';
 import type { AdjustmentRule, ScenarioSpec } from './types';
 
 export interface ScenarioIssue extends ImportIssue {
@@ -41,26 +41,28 @@ export function validateScenarioName(name: unknown): ScenarioIssue[] {
   return isCleanText(name, PROJECT_LIMITS.scenarioNameChars) && name.trim() !== '' ? [] : [{ code: 'SCENARIO_NAME_INVALID', severity: 'error', params: { limit: PROJECT_LIMITS.scenarioNameChars } }];
 }
 
-export function validateScenario(project: Project, spec: ScenarioSpec): ScenarioIssue[] {
+/**
+ * Strukturprüfung ohne Projektbezug: Typen, Grenzen, Regeln, Kennungen, Beträge der Neueinstellungen.
+ * Gilt für Entwurf, Speichern UND Öffnen der Projektdatei.
+ */
+export function validateScenarioStructure(spec: ScenarioSpec): ScenarioIssue[] {
   const out: ScenarioIssue[] = [];
   const v = (code: ImportCode, extra: Partial<ScenarioIssue> = {}): void => {
     out.push({ code, severity: 'error', ...extra });
   };
   if (spec === null || typeof spec !== 'object' || !Array.isArray(spec.groups) || !Array.isArray(spec.hires)) return [{ code: 'SCENARIO_INVALID', severity: 'error', params: { field: 'scenario' } }];
-  if (!baselineYears(project).includes(spec.baselineYear)) v('SCENARIO_YEAR_INVALID');
+  if (!isValidYear(spec.baselineYear)) v('SCENARIO_YEAR_INVALID');
   if (spec.groups.length === 0) v('SCENARIO_GROUPS_EMPTY');
   if (spec.groups.length > PROJECT_LIMITS.groups) return [...out, { code: 'SCENARIO_LIMIT_EXCEEDED', severity: 'error', params: { limit: PROJECT_LIMITS.groups, field: 'groups' } }];
   if (spec.hires.length > PROJECT_LIMITS.hiresPerScenario) return [...out, { code: 'SCENARIO_LIMIT_EXCEEDED', severity: 'error', params: { limit: PROJECT_LIMITS.hiresPerScenario, field: 'hires' } }];
 
-  const known = new Set<string>([...project.groups.map((g) => g.key), ...project.observations.map((o) => o.groupKey)]);
-  const rules = new Map<string, AdjustmentRule>();
+  const selected = new Set<string>();
   spec.groups.forEach((g, index) => {
-    if (g === null || typeof g !== 'object' || typeof g.groupKey !== 'string') return v('SCENARIO_INVALID', { index, params: { field: 'group' } });
-    if (!known.has(g.groupKey)) return v('SCENARIO_GROUP_UNKNOWN', { index });
+    if (g === null || typeof g !== 'object' || !isCleanText(g.groupKey, PROJECT_LIMITS.groupKeyChars) || g.groupKey.trim() === '') return v('SCENARIO_INVALID', { index, params: { field: 'group' } });
     // Höchstens eine allgemeine Anpassung je Gruppe (Spez. §6.1 Nr. 5)
-    if (rules.has(g.groupKey)) return v('SCENARIO_GROUP_DUPLICATE', { index });
+    if (selected.has(g.groupKey)) return v('SCENARIO_GROUP_DUPLICATE', { index });
     if (!isRule(g.rule)) return v('SCENARIO_RULE_INVALID', { index });
-    rules.set(g.groupKey, g.rule);
+    selected.add(g.groupKey);
   });
 
   const ids = new Set<string>();
@@ -68,25 +70,44 @@ export function validateScenario(project: Project, spec: ScenarioSpec): Scenario
     if (h === null || typeof h !== 'object') return v('SCENARIO_HIRE_INVALID', { index, params: { field: 'hire' } });
     if (typeof h.id !== 'string' || !HIRE_ID.test(h.id) || ids.has(h.id)) v('SCENARIO_HIRE_INVALID', { index, params: { field: 'id' } });
     else ids.add(h.id);
-    if (typeof h.groupKey !== 'string' || !rules.has(h.groupKey)) v('SCENARIO_HIRE_GROUP_NOT_SELECTED', { index });
+    if (typeof h.groupKey !== 'string' || !selected.has(h.groupKey)) v('SCENARIO_HIRE_GROUP_NOT_SELECTED', { index });
     if (typeof h.baseCents !== 'bigint' || h.baseCents <= 0n) v('SCENARIO_HIRE_INVALID', { index, params: { field: 'base' } });
     else if (h.baseCents > MAX_AMOUNT_CENTS) v('SCENARIO_AMOUNT_OUT_OF_RANGE', { index });
     if (h.allowanceCents !== null && (typeof h.allowanceCents !== 'bigint' || h.allowanceCents < 0n)) v('SCENARIO_HIRE_INVALID', { index, params: { field: 'allowance' } });
     else if (h.allowanceCents !== null && h.allowanceCents > MAX_AMOUNT_CENTS) v('SCENARIO_AMOUNT_OUT_OF_RANGE', { index });
   });
+  return out;
+}
 
-  // Angepasste Beträge bleiben im zulässigen Betragsbereich der zentralen Validierung
-  if (out.length === 0) {
-    for (const o of project.observations) {
-      if (o.year !== spec.baselineYear) continue;
-      const r = rules.get(o.groupKey);
-      if (r && applyRule(o.baseCents, r) > MAX_AMOUNT_CENTS) {
-        v('SCENARIO_AMOUNT_OUT_OF_RANGE', { params: { field: 'adjustment' } });
-        break;
-      }
-    }
+/** Baseline vorhanden: Jahr mit Beobachtungen und alle gewählten Gruppen im Projekt bekannt. */
+export function baselineAvailable(project: Project, spec: ScenarioSpec): boolean {
+  if (!baselineYears(project).includes(spec.baselineYear)) return false;
+  const known = new Set<string>([...project.groups.map((g) => g.key), ...project.observations.map((o) => o.groupKey)]);
+  return spec.groups.every((g) => known.has(g.groupKey));
+}
+
+/** Datenbezug: Baseline-Jahr vorhanden, Gruppen bekannt, angepasste Beträge im zulässigen Bereich. */
+export function validateScenarioAgainst(project: Project, spec: ScenarioSpec): ScenarioIssue[] {
+  const out: ScenarioIssue[] = [];
+  if (!baselineYears(project).includes(spec.baselineYear)) out.push({ code: 'SCENARIO_YEAR_INVALID', severity: 'error' });
+  const known = new Set<string>([...project.groups.map((g) => g.key), ...project.observations.map((o) => o.groupKey)]);
+  spec.groups.forEach((g, index) => {
+    if (!known.has(g.groupKey)) out.push({ code: 'SCENARIO_GROUP_UNKNOWN', severity: 'error', index });
+  });
+  if (out.length > 0) return out;
+  const rules = new Map(spec.groups.map((g) => [g.groupKey, g.rule]));
+  for (const o of project.observations) {
+    if (o.year !== spec.baselineYear) continue;
+    const r = rules.get(o.groupKey);
+    if (r && applyRule(o.baseCents, r) > MAX_AMOUNT_CENTS) return [{ code: 'SCENARIO_AMOUNT_OUT_OF_RANGE', severity: 'error', params: { field: 'adjustment' } }];
   }
   return out;
+}
+
+/** Vollständige Prüfung: Struktur, dann Datenbezug. Leer = berechenbar und speicherbar. */
+export function validateScenario(project: Project, spec: ScenarioSpec): ScenarioIssue[] {
+  const s = validateScenarioStructure(spec);
+  return s.length > 0 ? s : validateScenarioAgainst(project, spec);
 }
 
 export class ScenarioValidationError extends Error {

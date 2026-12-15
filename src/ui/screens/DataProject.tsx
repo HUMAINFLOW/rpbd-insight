@@ -22,7 +22,7 @@ export function DataProject(): JSX.Element {
   const data = hasData(ws);
 
   const save = (): void => {
-    const text = serializeWorkbook({ project: ws.project, aggregates: ws.aggregates, settings: ws.settings }, APP_VERSION);
+    const text = serializeWorkbook({ project: ws.project, aggregates: ws.aggregates, settings: ws.settings, scenarios: ws.scenarios }, APP_VERSION);
     downloadText(safeFileName(name, '.json'), text);
     announce(tr.t('status.saved'));
   };

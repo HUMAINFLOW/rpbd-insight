@@ -10,6 +10,7 @@ import { validateAggregates, type AggregateRow } from './aggregates';
 import { demoProject, type DemoLang } from './demo';
 import { emptyProject, newDraft, type Draft } from './editor';
 import type { Workbook } from './projectFile';
+import type { SavedScenario, ScenarioDraft } from './scenarios';
 import { DEFAULT_SETTINGS, type AnalysisSettings } from './settings';
 
 export type SourceKind = 'demo' | 'import' | 'manual' | 'file' | 'aggregate';
@@ -28,10 +29,14 @@ export interface Workspace {
   readonly settings: AnalysisSettings;
   /** Offener Bearbeitungsentwurf (nur Einzeldaten). */
   readonly draft: Draft | null;
+  /** Gespeicherte Szenarien (AP03); hypothetisch, nie Teil der Ist-Daten. */
+  readonly scenarios: readonly SavedScenario[];
+  /** Offener Szenarioentwurf; wird nur ausdrücklich gespeichert oder verworfen. */
+  readonly scenarioDraft: ScenarioDraft | null;
   readonly revision: number;
 }
 
-export const initialWorkspace: Workspace = Object.freeze({ mode: null, project: null, aggregates: [], source: null, settings: DEFAULT_SETTINGS, draft: null, revision: 0 });
+export const initialWorkspace: Workspace = Object.freeze({ mode: null, project: null, aggregates: [], source: null, settings: DEFAULT_SETTINGS, draft: null, scenarios: [], scenarioDraft: null, revision: 0 });
 
 /** Wirft, wenn ein Projekt die Invarianten verletzt: Der Arbeitsbereich nimmt nur validierte Projekte auf. */
 function guard(p: Project): Project {
@@ -75,6 +80,7 @@ export function setOpened(ws: Workspace, wb: Workbook, fileName: string): Worksp
     project: wb.project ? guard(wb.project) : null,
     aggregates: wb.aggregates,
     settings: wb.settings,
+    scenarios: wb.scenarios,
     source: { kind: 'file', name: fileName },
     revision: ws.revision + 1
   };
@@ -95,7 +101,7 @@ export function setAggregates(ws: Workspace, rows: readonly AggregateRow[]): Wor
   return { ...ws, aggregates: Object.freeze([...rows]), revision: ws.revision + 1 };
 }
 
-/** „Alles löschen“: verwirft Daten, Entwurf, abgeleitete Ergebnisse und Einstellungen im Arbeitsspeicher. */
+/** „Alles löschen“: verwirft Daten, Entwurf, Szenarien, abgeleitete Ergebnisse und Einstellungen im Arbeitsspeicher. */
 export const clearAll = (ws: Workspace): Workspace => ({ ...initialWorkspace, revision: ws.revision + 1 });
 
 export const hasData = (ws: Workspace): boolean => (ws.mode === 'individual' && ws.project !== null && ws.project.observations.length > 0) || (ws.mode === 'aggregate' && ws.aggregates.length > 0);

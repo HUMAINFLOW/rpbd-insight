@@ -1,0 +1,168 @@
+/**
+ * Szenarien im Arbeitsbereich (AP03, Nachtrag N5): Entwurf, explizites Speichern und Verwerfen, Bearbeiten,
+ * erneutes Beziehen auf aktuelle Ist-Daten, Löschen. Reine Zustandsübergänge; Projekt, Historie und Quelldaten
+ * werden nie verändert (`project`, `source` und `revision` bleiben bei jeder Szenarioaktion identisch).
+ *
+ * Baseline-Bindung: Jedes Szenario (auch der Entwurf) trägt die Prüfsumme der Ist-Daten, auf die es sich bezieht.
+ * Weicht sie von den aktuellen Daten ab, ist der Status „baselineChanged“: Ergebnisse werden nicht gezeigt, bis der
+ * Anwender das Szenario ausdrücklich auf die aktuellen Daten bezieht oder es verwirft.
+ */
+import type { ImportIssue } from '../domain/codes';
+import { PROJECT_LIMITS } from '../domain/limits';
+import type { AnalysisOptions, Project } from '../domain/types';
+import { parseAmountText, type NumberLocale } from '../import/values';
+import { baselineFingerprint } from '../simulate/fingerprint';
+import { simulate } from '../simulate/simulate';
+import type { AdjustmentRule, HypotheticalHire, ScenarioSpec, SimulationResult } from '../simulate/types';
+import { baselineAvailable, baselineYears, validateScenario, validateScenarioName, type ScenarioIssue } from '../simulate/validate';
+import type { Workspace } from './workspace';
+
+export interface SavedScenario {
+  /** Projektinterne Kennung (S1, S2, …). */
+  readonly id: string;
+  readonly name: string;
+  readonly spec: ScenarioSpec;
+  /** SHA-256 der Baseline-Daten beim Speichern (siehe src/simulate/fingerprint.ts). */
+  readonly baselineFingerprint: string;
+}
+
+export interface ScenarioDraft {
+  /** Kennung des gespeicherten Szenarios, das bearbeitet wird; null = neues Szenario. */
+  readonly editingId: string | null;
+  readonly name: string;
+  readonly spec: ScenarioSpec;
+  readonly baselineFingerprint: string;
+}
+
+export type ScenarioStatus = 'current' | 'baselineChanged';
+
+export const SCENARIO_ID = /^S[1-9][0-9]{0,3}$/;
+
+export const fingerprintOf = (project: Project, spec: ScenarioSpec): string =>
+  baselineFingerprint(
+    project,
+    spec.baselineYear,
+    spec.groups.map((g) => g.groupKey)
+  );
+
+/**
+ * Status gegenüber den aktuellen Ist-Daten: Baseline-Jahr und Gruppen vorhanden UND unveränderte Prüfsumme.
+ * Eingabefehler (z. B. noch keine Gruppe gewählt) sind kein Baseline-Wechsel, sondern Validierungsmeldungen.
+ */
+export function scenarioStatus(project: Project | null, s: { readonly spec: ScenarioSpec; readonly baselineFingerprint: string }): ScenarioStatus {
+  if (project === null || !baselineAvailable(project, s.spec)) return 'baselineChanged';
+  return fingerprintOf(project, s.spec) === s.baselineFingerprint ? 'current' : 'baselineChanged';
+}
+
+const canSimulate = (ws: Workspace): ws is Workspace & { project: Project } => ws.mode === 'individual' && ws.project !== null && ws.project.observations.length > 0;
+
+/** Neuer Entwurf: jüngstes Ist-Jahr, noch keine Gruppe ausgewählt (Auswahl ist ausdrücklich). */
+export function newScenarioDraft(ws: Workspace, name: string): Workspace {
+  if (!canSimulate(ws)) return ws;
+  const years = baselineYears(ws.project);
+  const spec: ScenarioSpec = { baselineYear: years[years.length - 1]!, groups: [], hires: [] };
+  return { ...ws, scenarioDraft: { editingId: null, name, spec, baselineFingerprint: fingerprintOf(ws.project, spec) } };
+}
+
+/**
+ * Entwurf ändern. Die Prüfsumme wird dabei auf die AKTUELLEN Daten bezogen: Der Anwender sieht bei jeder Bearbeitung
+ * die Daten, auf die er sich bezieht. Ein veralteter Entwurf muss erst ausdrücklich neu bezogen werden.
+ */
+export function updateScenarioDraft(ws: Workspace, patch: Partial<Pick<ScenarioDraft, 'name' | 'spec'>>): Workspace {
+  const d = ws.scenarioDraft;
+  if (!d || !canSimulate(ws) || scenarioStatus(ws.project, d) === 'baselineChanged') return ws;
+  const spec = patch.spec ?? d.spec;
+  return { ...ws, scenarioDraft: { ...d, ...patch, spec, baselineFingerprint: fingerprintOf(ws.project, spec) } };
+}
+
+/** Explizites Verwerfen des Entwurfs (S04): Daten, Historie, Quelle und gespeicherte Szenarien bleiben unverändert. */
+export const discardScenarioDraft = (ws: Workspace): Workspace => ({ ...ws, scenarioDraft: null });
+
+export function nextScenarioId(saved: readonly SavedScenario[]): string {
+  const max = saved.reduce((m, s) => Math.max(m, Number(s.id.slice(1))), 0);
+  return `S${max + 1}`;
+}
+
+export type SaveResult = { readonly ok: true; readonly ws: Workspace; readonly id: string } | { readonly ok: false; readonly issues: readonly ScenarioIssue[] };
+
+/** Explizites Speichern: vollständige Prüfung, aktuelle Baseline, Grenzen. */
+export function saveScenarioDraft(ws: Workspace): SaveResult {
+  const d = ws.scenarioDraft;
+  if (!d || !canSimulate(ws)) return { ok: false, issues: [{ code: 'SCENARIO_INVALID', severity: 'error', params: { field: 'draft' } }] };
+  const issues = [...validateScenarioName(d.name), ...validateScenario(ws.project, d.spec)];
+  if (issues.length > 0) return { ok: false, issues };
+  if (scenarioStatus(ws.project, d) !== 'current') return { ok: false, issues: [{ code: 'SCENARIO_BASELINE_CHANGED', severity: 'error' }] };
+  const editing = d.editingId !== null && ws.scenarios.some((s) => s.id === d.editingId);
+  if (!editing && ws.scenarios.length >= PROJECT_LIMITS.scenarios) return { ok: false, issues: [{ code: 'SCENARIO_LIMIT_EXCEEDED', severity: 'error', params: { limit: PROJECT_LIMITS.scenarios, field: 'scenarios' } }] };
+  const id = editing ? d.editingId! : nextScenarioId(ws.scenarios);
+  const saved: SavedScenario = Object.freeze({ id, name: d.name.trim(), spec: d.spec, baselineFingerprint: d.baselineFingerprint });
+  const scenarios = editing ? ws.scenarios.map((s) => (s.id === id ? saved : s)) : [...ws.scenarios, saved];
+  return { ok: true, id, ws: { ...ws, scenarios: Object.freeze(scenarios), scenarioDraft: null } };
+}
+
+/** Gespeichertes Szenario als Entwurf bearbeiten (nur bei unveränderter Baseline). */
+export function editScenario(ws: Workspace, id: string): Workspace {
+  const s = ws.scenarios.find((x) => x.id === id);
+  if (!s || !canSimulate(ws) || scenarioStatus(ws.project, s) !== 'current') return ws;
+  return { ...ws, scenarioDraft: { editingId: s.id, name: s.name, spec: s.spec, baselineFingerprint: s.baselineFingerprint } };
+}
+
+/**
+ * Ausdrücklich auf die aktuellen Ist-Daten beziehen: erzeugt einen Entwurf mit neuer Prüfsumme. Das gespeicherte
+ * Szenario bleibt unverändert, bis der Entwurf gespeichert wird. Nicht mehr vorhandene Gruppen und deren
+ * Neueinstellungen werden aus dem Entwurf entfernt und sind dort sichtbar; ein fehlendes Jahr muss neu gewählt werden.
+ */
+export function rebaseScenario(ws: Workspace, id: string | null): Workspace {
+  if (!canSimulate(ws)) return ws;
+  const src = id === null ? ws.scenarioDraft : ws.scenarios.find((x) => x.id === id);
+  if (!src) return ws;
+  const known = new Set<string>([...ws.project.groups.map((g) => g.key), ...ws.project.observations.map((o) => o.groupKey)]);
+  const years = baselineYears(ws.project);
+  const groups = src.spec.groups.filter((g) => known.has(g.groupKey));
+  const keep = new Set(groups.map((g) => g.groupKey));
+  const spec: ScenarioSpec = {
+    baselineYear: years.includes(src.spec.baselineYear) ? src.spec.baselineYear : years[years.length - 1]!,
+    groups,
+    hires: src.spec.hires.filter((h) => keep.has(h.groupKey))
+  };
+  const editingId = id === null ? (ws.scenarioDraft?.editingId ?? null) : id;
+  return { ...ws, scenarioDraft: { editingId, name: src.name, spec, baselineFingerprint: fingerprintOf(ws.project, spec) } };
+}
+
+export const deleteScenario = (ws: Workspace, id: string): Workspace => ({
+  ...ws,
+  scenarios: Object.freeze(ws.scenarios.filter((s) => s.id !== id)),
+  scenarioDraft: ws.scenarioDraft?.editingId === id ? null : ws.scenarioDraft
+});
+
+/** Ergebnis für ein gültiges Szenario mit aktueller Baseline; sonst null (keine Ergebnisse auf veralteter Grundlage). */
+export function scenarioResult(project: Project | null, s: { readonly spec: ScenarioSpec; readonly baselineFingerprint: string }, opts: AnalysisOptions): SimulationResult | null {
+  if (project === null || scenarioStatus(project, s) !== 'current' || validateScenario(project, s.spec).length > 0) return null;
+  return simulate(project, s.spec, opts);
+}
+
+// ---------- Eingaben der Oberfläche (keine Rechenlogik: nur Text → exakte Werte)
+
+/** Prozent mit höchstens zwei Nachkommastellen im Zahlenformat der Oberfläche → Basispunkte (1 bp = 0,01 %). */
+export function parsePercentText(text: string, locale: NumberLocale): number | null {
+  const t = text.trim().replace(/\s*%$/, '');
+  const sep = locale === 'de' ? ',' : '.';
+  const m = new RegExp(`^(\\d{1,3})(?:\\${sep}(\\d{1,2}))?$`).exec(t);
+  if (!m) return null;
+  return Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0'));
+}
+
+/** Betrag in Euro (Format der Oberfläche) → Cent; leer → null. */
+export function parseEuroText(text: string, locale: NumberLocale): { readonly ok: true; readonly cents: bigint | null } | { readonly ok: false; readonly issue: ImportIssue } {
+  if (text.trim() === '') return { ok: true, cents: null };
+  const r = parseAmountText(text, locale);
+  return r.ok ? { ok: true, cents: r.value } : { ok: false, issue: { code: r.code, severity: 'error' } };
+}
+
+export function nextHireId(hires: readonly HypotheticalHire[]): string {
+  const max = hires.reduce((m, h) => Math.max(m, Number(h.id.slice(1))), 0);
+  return `H${max + 1}`;
+}
+
+export const ruleEquals = (a: AdjustmentRule, b: AdjustmentRule): boolean =>
+  a.kind === b.kind && (a.kind !== 'percent' || a.basisPoints === (b as typeof a).basisPoints) && (a.kind !== 'absolute' || a.cents === (b as typeof a).cents);

@@ -4,6 +4,9 @@
  *  - Beträge als Cent-Zeichenketten (BigInt), deterministische Serialisierung ohne Zeitstempel.
  *  - Öffnen: Datei ist untrusted input. Größen- und Zeilengrenzen, strenge Typprüfung je Feld,
  *    unbekannte Formatversionen werden verständlich abgelehnt, danach die zentrale Projektvalidierung.
+ *  - Formatversion 2 (AP03, Nachtrag N5): zusätzlich gespeicherte Szenarien mit Baseline-Prüfsumme. Version 1 bleibt
+ *    lesbar (ohne Szenarien). Szenarien werden beim Öffnen strukturell streng geprüft; ob ihre Baseline noch zu den
+ *    Daten passt, entscheidet die Prüfsumme – abweichende Szenarien werden geöffnet und sichtbar als veraltet markiert.
  */
 import type { ImportCode, ImportIssue } from '../domain/codes';
 import { MAX_PROJECT_FILE_BYTES, PROJECT_LIMITS } from '../domain/limits';
@@ -12,10 +15,15 @@ import { validateProject } from '../domain/validate';
 import { toFractionString } from '../math/rational';
 import { validateAggregates, type AggregateRow } from './aggregates';
 import { JsonError, parseStrictJson } from './json';
+import { SCENARIO_ID, type SavedScenario } from './scenarios';
+import type { AdjustmentRule, HypotheticalHire, ScenarioGroup, ScenarioSpec } from '../simulate/types';
+import { validateScenarioName, validateScenarioStructure } from '../simulate/validate';
 import { DEFAULT_SETTINGS, epsilonFromString, type AnalysisSettings } from './settings';
 
 export const PROJECT_FILE_FORMAT = 'RPBD-INSIGHT-PROJECT-FILE' as const;
-export const PROJECT_FILE_VERSION = 1 as const;
+export const PROJECT_FILE_VERSION = 2 as const;
+/** Lesbare Formatversionen: 1 (AP01–AP02.1, ohne Szenarien) und 2 (ab AP03). */
+export const READABLE_FILE_VERSIONS: readonly number[] = [1, 2];
 /**
  * Größengrenze beim Öffnen (Bytes; Zeichenzahl ≤ Bytezahl). Aus den zentralen Projektgrenzen hergeleitet (F-07):
  * jeder Zustand innerhalb der Grenzen lässt sich speichern und vollständig wieder öffnen.
@@ -26,6 +34,7 @@ export interface Workbook {
   readonly project: Project | null;
   readonly aggregates: readonly AggregateRow[];
   readonly settings: AnalysisSettings;
+  readonly scenarios: readonly SavedScenario[];
 }
 
 export type ProjectFileResult =
@@ -38,8 +47,12 @@ const fail = (code: ImportCode, params?: Record<string, string | number>): Proje
   issues: [{ code, severity: 'error', ...(params ? { params } : {}) }]
 });
 
+/** Eingabe für das Speichern; Szenarien optional (ohne Angabe: keine). */
+export type WorkbookInput = Omit<Workbook, 'scenarios'> & { readonly scenarios?: readonly SavedScenario[] };
+
 /** Serialisiert deterministisch (gleiche Daten → gleiche Bytes). */
-export function serializeWorkbook(wb: Workbook, appVersion: string): string {
+export function serializeWorkbook(input: WorkbookInput, appVersion: string): string {
+  const wb: Workbook = { ...input, scenarios: input.scenarios ?? [] };
   const p = wb.project;
   const file = {
     format: PROJECT_FILE_FORMAT,
@@ -78,9 +91,71 @@ export function serializeWorkbook(wb: Workbook, appVersion: string): string {
       minCents: a.minCents.toString(),
       median2Cents: a.median2Cents.toString(),
       maxCents: a.maxCents.toString()
+    })),
+    scenarios: wb.scenarios.map((s) => ({
+      id: s.id,
+      name: s.name,
+      hypothetical: true,
+      baselineYear: s.spec.baselineYear,
+      baselineFingerprint: s.baselineFingerprint,
+      groups: s.spec.groups.map((g) => ({ groupKey: g.groupKey, rule: ruleOut(g.rule) })),
+      hires: s.spec.hires.map((h) => ({ id: h.id, groupKey: h.groupKey, baseCents: h.baseCents.toString(), allowanceCents: h.allowanceCents === null ? null : h.allowanceCents.toString() }))
     }))
   };
   return JSON.stringify(file, null, 1) + '\n';
+}
+
+const ruleOut = (r: AdjustmentRule): Record<string, string | number> =>
+  r.kind === 'none' ? { kind: 'none' } : r.kind === 'percent' ? { kind: 'percent', basisPoints: r.basisPoints } : { kind: 'absolute', cents: r.cents.toString() };
+
+function ruleIn(x: unknown): AdjustmentRule | null {
+  if (!isObj(x)) return null;
+  if (x.kind === 'none' && onlyKeys(x, ['kind'])) return { kind: 'none' };
+  if (x.kind === 'percent' && onlyKeys(x, ['kind', 'basisPoints']) && typeof x.basisPoints === 'number') return { kind: 'percent', basisPoints: x.basisPoints };
+  const c = x.kind === 'absolute' && onlyKeys(x, ['kind', 'cents']) ? cents(x.cents) : null;
+  return c === null ? null : { kind: 'absolute', cents: c };
+}
+
+const HEX64 = /^[0-9a-f]{64}$/;
+
+/** Szenarien einer Datei der Version 2: strenge Struktur, gleiche Prüfungen wie beim Speichern (ohne Datenbezug). */
+function parseScenarios(raw: unknown, hasProject: boolean): { ok: true; scenarios: SavedScenario[] } | { ok: false; result: ProjectFileResult } {
+  const bad = (index: number, field: string): { ok: false; result: ProjectFileResult } => ({ ok: false, result: { ok: false, issues: [{ code: 'PROJECT_FILE_INVALID', severity: 'error', index, params: { field } }] } });
+  if (raw === undefined) return { ok: true, scenarios: [] };
+  if (!Array.isArray(raw)) return bad(0, 'scenarios');
+  if (raw.length > PROJECT_LIMITS.scenarios) return { ok: false, result: fail('SCENARIO_LIMIT_EXCEEDED', { limit: PROJECT_LIMITS.scenarios, field: 'scenarios' }) };
+  // Aus Aggregatdaten keine Individualsimulation (Spez. §3.4, §6.1)
+  if (raw.length > 0 && !hasProject) return { ok: false, result: fail('SCENARIO_AGGREGATE_MODE') };
+  const out: SavedScenario[] = [];
+  const ids = new Set<string>();
+  for (const [i, s] of raw.entries()) {
+    if (!isObj(s) || !onlyKeys(s, ['id', 'name', 'hypothetical', 'baselineYear', 'baselineFingerprint', 'groups', 'hires'])) return bad(i, 'scenario');
+    if (typeof s.id !== 'string' || !SCENARIO_ID.test(s.id) || ids.has(s.id)) return bad(i, 'scenarioId');
+    ids.add(s.id);
+    if (s.hypothetical !== true || typeof s.baselineFingerprint !== 'string' || !HEX64.test(s.baselineFingerprint) || typeof s.baselineYear !== 'number') return bad(i, 'scenario');
+    if (validateScenarioName(s.name).length > 0 || typeof s.name !== 'string') return bad(i, 'scenarioName');
+    if (!Array.isArray(s.groups) || !Array.isArray(s.hires)) return bad(i, 'scenario');
+    if (s.groups.length > PROJECT_LIMITS.groups || s.hires.length > PROJECT_LIMITS.hiresPerScenario) return { ok: false, result: fail('SCENARIO_LIMIT_EXCEEDED', { limit: PROJECT_LIMITS.hiresPerScenario, field: 'scenario' }) };
+    const groups: ScenarioGroup[] = [];
+    for (const g of s.groups) {
+      const rule = isObj(g) && onlyKeys(g, ['groupKey', 'rule']) && typeof g.groupKey === 'string' ? ruleIn(g.rule) : null;
+      if (rule === null || !isObj(g)) return bad(i, 'scenarioGroup');
+      groups.push(Object.freeze({ groupKey: g.groupKey as string, rule: Object.freeze(rule) }));
+    }
+    const hires: HypotheticalHire[] = [];
+    for (const h of s.hires) {
+      if (!isObj(h) || !onlyKeys(h, ['id', 'groupKey', 'baseCents', 'allowanceCents']) || typeof h.id !== 'string' || typeof h.groupKey !== 'string') return bad(i, 'scenarioHire');
+      const base = cents(h.baseCents);
+      const allowance = h.allowanceCents === null ? null : cents(h.allowanceCents);
+      if (base === null || (h.allowanceCents !== null && allowance === null)) return bad(i, 'scenarioHire');
+      hires.push(Object.freeze({ id: h.id, groupKey: h.groupKey, baseCents: base, allowanceCents: allowance }));
+    }
+    const spec: ScenarioSpec = Object.freeze({ baselineYear: s.baselineYear, groups: Object.freeze(groups), hires: Object.freeze(hires) });
+    const issues = validateScenarioStructure(spec);
+    if (issues.length > 0) return { ok: false, result: { ok: false, issues: issues.map((x) => ({ ...x, index: i })) } };
+    out.push(Object.freeze({ id: s.id, name: s.name, spec, baselineFingerprint: s.baselineFingerprint }));
+  }
+  return { ok: true, scenarios: out };
 }
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -114,12 +189,11 @@ function parseWorkbookUnsafe(text: string): ProjectFileResult {
     return fail('PROJECT_FILE_INVALID', { field });
   }
   if (!isObj(raw) || raw.format !== PROJECT_FILE_FORMAT) return fail('PROJECT_FILE_INVALID', { field: 'format' });
-  if (raw.formatVersion !== PROJECT_FILE_VERSION) {
+  if (typeof raw.formatVersion !== 'number' || !READABLE_FILE_VERSIONS.includes(raw.formatVersion)) {
     return fail('PROJECT_FILE_VERSION_UNSUPPORTED', typeof raw.formatVersion === 'number' ? { version: raw.formatVersion } : { field: 'formatVersion' });
   }
-  if (!onlyKeys(raw, ['format', 'formatVersion', 'app', 'confidentiality', 'methodVersions', 'settings', 'project', 'aggregates'])) {
-    return fail('PROJECT_FILE_INVALID', { field: 'keys' });
-  }
+  const keys = ['format', 'formatVersion', 'app', 'confidentiality', 'methodVersions', 'settings', 'project', 'aggregates', ...(raw.formatVersion >= 2 ? ['scenarios'] : [])];
+  if (!onlyKeys(raw, keys)) return fail('PROJECT_FILE_INVALID', { field: 'keys' });
   // Methodenversionen müssen exakt passen: neue Versionen werden nicht still umgedeutet
   const mv = raw.methodVersions;
   if (!isObj(mv) || Object.entries(METHOD_VERSIONS).some(([k, v]) => mv[k] !== v) || Object.keys(mv).length !== Object.keys(METHOD_VERSIONS).length) {
@@ -216,5 +290,7 @@ function parseWorkbookUnsafe(text: string): ProjectFileResult {
     if (av.length > 0) return { ok: false, issues: av };
   }
   if (project === null && aggregates.length === 0) return fail('PROJECT_FILE_INVALID', { field: 'empty' });
-  return { ok: true, workbook: { project, aggregates: Object.freeze(aggregates), settings } };
+  const sc = parseScenarios(raw.scenarios, project !== null);
+  if (!sc.ok) return sc.result;
+  return { ok: true, workbook: { project, aggregates: Object.freeze(aggregates), settings, scenarios: Object.freeze(sc.scenarios) } };
 }

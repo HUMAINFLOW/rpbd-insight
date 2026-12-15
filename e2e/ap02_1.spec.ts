@@ -98,7 +98,8 @@ test.describe('F-07/F-08 – Projektgrenzen und Projektdatei', () => {
     await page.getByTestId('start-demo').click();
     const files: [string, Buffer, string][] = [
       ['doppelt.json', Buffer.from(text.replace('"baseCents": "', '"baseCents": "1", "baseCents": "')), 'beschädigt'],
-      ['tostring.json', Buffer.from(text.replace('"formatVersion": 1', '"formatVersion": {"toString":0}')), 'nicht unterstützt'],
+      // AP03 (N5): Formatversion jetzt 2 – Ersetzung über das Muster, damit sie tatsächlich greift
+      ['tostring.json', Buffer.from(text.replace(/"formatVersion": \d+/, '"formatVersion": {"toString":0}')), 'nicht unterstützt'],
       ['utf8.json', Buffer.concat([Buffer.from(text.slice(0, 50)), Buffer.from([0xff, 0xfe, 0xfd]), Buffer.from(text.slice(50))]), 'beschädigt']
     ];
     for (const [name, buf, msg] of files) {

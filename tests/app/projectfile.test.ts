@@ -1,13 +1,13 @@
 /** Projektdatei: Roundtrip, deterministische Serialisierung, strikte Ablehnung (untrusted input), zentrale Validierung. */
 import { describe, expect, it } from 'vitest';
 import { demoProject } from '../../src/app/demo';
-import { MAX_PROJECT_FILE_BYTES, parseWorkbook, serializeWorkbook, type Workbook } from '../../src/app/projectFile';
+import { MAX_PROJECT_FILE_BYTES, parseWorkbook, PROJECT_FILE_VERSION, serializeWorkbook, type WorkbookInput } from '../../src/app/projectFile';
 import { DEFAULT_SETTINGS } from '../../src/app/settings';
 import { analyze } from '../../src/engine/analyze';
 import { toOptions } from '../../src/app/settings';
 import { rat } from '../../src/math/rational';
 
-const wb: Workbook = { project: demoProject('de'), aggregates: [], settings: { basis: 'BASE', epsilon: rat(1n, 200n), totalPolicy: 'excludeRows' } };
+const wb: WorkbookInput = { project: demoProject('de'), aggregates: [], settings: { basis: 'BASE', epsilon: rat(1n, 200n), totalPolicy: 'excludeRows' } };
 const text = serializeWorkbook(wb, '0.2.0');
 const mutate = (f: (j: any) => void): string => {
   const j = JSON.parse(text);
@@ -31,7 +31,9 @@ describe('Projektdatei', () => {
   it('enthält Vertraulichkeitsvermerk, Methoden- und Formatversion, keine Zeitstempel', () => {
     const j = JSON.parse(text);
     expect(j.confidentiality).toBe('CONFIDENTIAL');
-    expect(j.formatVersion).toBe(1);
+    // AP03 (N5): Formatversion 2 (Szenarien); Version 1 bleibt lesbar
+    expect(j.formatVersion).toBe(PROJECT_FILE_VERSION);
+    expect(PROJECT_FILE_VERSION).toBe(2);
     expect(j.methodVersions.core).toBe('RPBD-ORIGINAL-1');
     expect(text).not.toMatch(/"(savedAt|date|time|timestamp)"/i);
   });
@@ -44,7 +46,8 @@ describe('Projektdatei', () => {
     expect(codes(parseWorkbook('{'))).toEqual(['PROJECT_FILE_INVALID']);
     expect(codes(parseWorkbook('[]'))).toEqual(['PROJECT_FILE_INVALID']);
     expect(codes(parseWorkbook(mutate((j) => (j.format = 'OTHER'))))).toEqual(['PROJECT_FILE_INVALID']);
-    expect(codes(parseWorkbook(mutate((j) => (j.formatVersion = 2))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
+    expect(codes(parseWorkbook(mutate((j) => (j.formatVersion = 3))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
+    expect(codes(parseWorkbook(mutate((j) => (j.formatVersion = 0))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
     expect(codes(parseWorkbook(mutate((j) => (j.methodVersions.core = 'RPBD-ORIGINAL-2'))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
     expect(codes(parseWorkbook(mutate((j) => (j.project.schemaVersion = 'RPBD-PROJECT-0'))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
     expect(codes(parseWorkbook(' '.repeat(MAX_PROJECT_FILE_BYTES + 1)))).toEqual(['PROJECT_FILE_TOO_LARGE']);
@@ -75,7 +78,7 @@ describe('Projektdatei', () => {
     expect(codes(parseWorkbook(mutate((j) => (j.project.groups[0].definitionBreaks = [1800]))))).toContain('PROJECT_INVALID');
   });
   it('Aggregatzeilen: Roundtrip und Strukturprüfung', () => {
-    const agg: Workbook = { project: null, aggregates: [{ groupKey: 'A', year: 2025, basis: 'TOTAL', n: 12, minCents: 4000000n, median2Cents: 10000000n, maxCents: 6500000n }], settings: DEFAULT_SETTINGS };
+    const agg: WorkbookInput = { project: null, aggregates: [{ groupKey: 'A', year: 2025, basis: 'TOTAL', n: 12, minCents: 4000000n, median2Cents: 10000000n, maxCents: 6500000n }], settings: DEFAULT_SETTINGS };
     const t = serializeWorkbook(agg, '0.2.0');
     const r = parseWorkbook(t);
     expect(r.ok && r.workbook.aggregates).toEqual(agg.aggregates);
