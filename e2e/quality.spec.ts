@@ -163,6 +163,8 @@ test.describe('Barrierefreiheit', () => {
     await expect(page.getByRole('link', { name: 'Zum Inhalt springen' })).toBeFocused();
     await page.getByTestId('start-demo').click();
     await nav(page, 'Daten');
+    // Seitenwechsel setzt den Fokus auf die neue Überschrift (Screenreader, Tastatur)
+    await expect(page.getByRole('heading', { level: 1, name: 'Daten' })).toBeFocused();
     await page.getByRole('tab', { name: 'Import' }).focus();
     await page.keyboard.press('ArrowRight');
     const editTab = page.getByRole('tab', { name: 'Erfassen und bearbeiten' });
