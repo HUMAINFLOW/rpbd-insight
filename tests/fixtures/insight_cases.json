@@ -1,0 +1,1721 @@
+{
+ "version": "RPBD-INSIGHT-RULES-1",
+ "description": "Synthetische Testfälle des Interpretationsservice; Beträge in Cent, Brüche als Zähler/Nenner. Erwartungen von Hand aus docs/INSIGHT_RULES.md hergeleitet.",
+ "cases": [
+  {
+   "id": "X01",
+   "title": "Beispiel der Freigabe: Spannweite konstant, Median steigt, RPBD sinkt",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "4/13"
+     },
+     "median": {
+      "ok": "6500000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "C-REL-DOWN",
+     "C-DECOMP"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X02",
+   "title": "Spannweite konstant, Median sinkt, RPBD steigt",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "4/13"
+     },
+     "median": {
+      "ok": "6500000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": [
+      "DIVERGENCE"
+     ]
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "C-REL-UP",
+     "C-DECOMP"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X03",
+   "title": "Δ genau gleich ε: stabil (Grenze inklusiv); proportionale Veränderung",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "31/100"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1550000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "C-DECOMP",
+     "A-PROP"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X04",
+   "title": "Δ knapp über ε: Divergenz",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "310001/1000000"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1550005"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "C-DECOMP"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X05",
+   "title": "RPBD divergiert, RPBD_Q stabil: Hinweis auf Extremwerte",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "ok": "1/5"
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "2/5"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "ok": "41/200"
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "C-DECOMP",
+     "C-QCTRL",
+     "C-QEXP"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X06",
+   "title": "RPBD_Q gleiche Richtung, aber weniger als halb so stark (4,9 von 10 Pp)",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "ok": "1/5"
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "2/5"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "ok": "249/1000"
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "C-DECOMP",
+     "C-QCTRL",
+     "C-QEXP"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X07",
+   "title": "RPBD_Q genau halb so stark (5 von 10 Pp): keine Aussage (Schwelle strikt)",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "ok": "1/5"
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "2/5"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "ok": "1/4"
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "C-DECOMP",
+     "C-QEXP"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X08",
+   "title": "Dynamische Kohorte mit Zu-/Abgängen; feste Kohorte gleich eingestuft",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "8/25"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1600000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 3
+     },
+     "left": {
+      "ok": 1
+     },
+     "otherCohortDelta": {
+      "ok": "3/100"
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "C-DECOMP",
+     "A-COHORT-SAME",
+     "A-COMP"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X09",
+   "title": "Feste Kohorte, dynamische anders eingestuft; geringe Abdeckung; kleine Gruppe",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 8
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "7/25"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1400000"
+     },
+     "n": {
+      "ok": 8
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "fixed",
+     "joined": {
+      "na": []
+     },
+     "left": {
+      "na": []
+     },
+     "otherCohortDelta": {
+      "ok": "0"
+     },
+     "fixedMembers": {
+      "ok": 8
+     },
+     "fixedLowCoverage": true,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "C-DECOMP",
+     "A-COHORT-DIFF",
+     "C-SMALLN",
+     "A-FIXCOV"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X10",
+   "title": "Strukturbruch, Lücke, uneinheitlicher Verlauf",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [
+      2025
+     ],
+     "missingYears": [
+      2024
+     ],
+     "yearSteps": [
+      "CONVERGENCE",
+      "DIVERGENCE",
+      null
+     ]
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "A-MIXED",
+     "A-BREAK",
+     "A-GAP"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X11",
+   "title": "Aggregatmodus",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "2/5"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "2/5"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "aggregate",
+     "joined": {
+      "na": []
+     },
+     "left": {
+      "na": []
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "A-AGG"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X12",
+   "title": "Endjahr nicht berechenbar: keine Interpretation",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "na": [
+       "INSUFFICIENT_N"
+      ]
+     },
+     "median": {
+      "na": []
+     },
+     "range": {
+      "na": []
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "NA"
+    ],
+    "general": [],
+    "interpretable": false,
+    "reasons": [
+     "INSUFFICIENT_N"
+    ]
+   }
+  },
+  {
+   "id": "X13",
+   "title": "RPBD unterdrückt (Privacy): keine Interpretation, kein Beleg",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": "sup",
+     "median": {
+      "na": []
+     },
+     "range": {
+      "na": []
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "NA"
+    ],
+    "general": [],
+    "interpretable": false,
+    "reasons": [
+     "PRIVACY_SUPPRESSED"
+    ]
+   }
+  },
+  {
+   "id": "X14",
+   "title": "Kleine Gruppe und ausgeschlossene Zeilen",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 5
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "3/10"
+     },
+     "median": {
+      "ok": "5000000"
+     },
+     "range": {
+      "ok": "1500000"
+     },
+     "n": {
+      "ok": 12
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 2
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2022,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "C-SMALLN",
+     "C-EXCL"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X15",
+   "title": "Einzelnes Jahr: nur Niveau und Datenqualität",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": null,
+    "b": {
+     "rpbd": {
+      "ok": "1/4"
+     },
+     "median": {
+      "ok": "4000000"
+     },
+     "range": {
+      "ok": "1000000"
+     },
+     "n": {
+      "ok": 6
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 1
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "analysis",
+     "fromYear": 2026,
+     "toYear": 2026,
+     "cohort": "dynamic",
+     "joined": {
+      "ok": 0
+     },
+     "left": {
+      "ok": 0
+     },
+     "otherCohortDelta": {
+      "na": []
+     },
+     "fixedMembers": {
+      "na": []
+     },
+     "fixedLowCoverage": false,
+     "breaks": [],
+     "missingYears": [],
+     "yearSteps": []
+    }
+   },
+   "expected": {
+    "statements": [
+     "L-LEVEL",
+     "L-SMALLN",
+     "L-EXCL"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP"
+    ]
+   }
+  },
+  {
+   "id": "X16",
+   "title": "Szenario +10 %: RPBD unverändert",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 2
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6600000"
+     },
+     "range": {
+      "ok": "2200000"
+     },
+     "n": {
+      "ok": 2
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "scenario",
+     "year": 2025,
+     "basis": "BASE",
+     "rule": {
+      "kind": "percent",
+      "bp": 1000
+     },
+     "hires": 0,
+     "hiresBelow": {
+      "ok": 0
+     },
+     "hiresAbove": {
+      "ok": 0
+     },
+     "sumA": {
+      "ok": "12000000"
+     },
+     "sumB": {
+      "ok": "13200000"
+     }
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "S-SUM",
+     "S-PCT",
+     "C-SMALLN",
+     "S-FTE"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP",
+     "G-SCEN"
+    ]
+   }
+  },
+  {
+   "id": "X17",
+   "title": "Szenario +5.000 € je Person: Spannweite gleich, Median steigt",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "4/13"
+     },
+     "median": {
+      "ok": "6500000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "scenario",
+     "year": 2025,
+     "basis": "BASE",
+     "rule": {
+      "kind": "absolute",
+      "cents": "500000"
+     },
+     "hires": 0,
+     "hiresBelow": {
+      "ok": 0
+     },
+     "hiresAbove": {
+      "ok": 0
+     },
+     "sumA": {
+      "ok": "12000000"
+     },
+     "sumB": {
+      "ok": "13000000"
+     }
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "S-SUM",
+     "C-DECOMP",
+     "S-ABS",
+     "S-FTE"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP",
+     "G-SCEN"
+    ]
+   }
+  },
+  {
+   "id": "X18",
+   "title": "Szenario Neueinstellung über dem Maximum",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 2
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "4/7"
+     },
+     "median": {
+      "ok": "7000000"
+     },
+     "range": {
+      "ok": "4000000"
+     },
+     "n": {
+      "ok": 3
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "scenario",
+     "year": 2025,
+     "basis": "BASE",
+     "rule": {
+      "kind": "none"
+     },
+     "hires": 1,
+     "hiresBelow": {
+      "ok": 0
+     },
+     "hiresAbove": {
+      "ok": 1
+     },
+     "sumA": {
+      "ok": "12000000"
+     },
+     "sumB": {
+      "ok": "21000000"
+     }
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "S-SUM",
+     "C-DECOMP",
+     "S-HIRE-OUT",
+     "C-SMALLN",
+     "S-FTE"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP",
+     "G-SCEN"
+    ]
+   }
+  },
+  {
+   "id": "X19",
+   "title": "Szenario Neueinstellung innerhalb der Spannweite",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 2
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "4/11"
+     },
+     "median": {
+      "ok": "5500000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 3
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "scenario",
+     "year": 2025,
+     "basis": "BASE",
+     "rule": {
+      "kind": "none"
+     },
+     "hires": 1,
+     "hiresBelow": {
+      "ok": 0
+     },
+     "hiresAbove": {
+      "ok": 0
+     },
+     "sumA": {
+      "ok": "12000000"
+     },
+     "sumB": {
+      "ok": "17500000"
+     }
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "S-SUM",
+     "C-DECOMP",
+     "S-HIRE-IN",
+     "C-SMALLN",
+     "S-FTE"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP",
+     "G-SCEN"
+    ]
+   }
+  },
+  {
+   "id": "X20",
+   "title": "Szenario ohne verfügbare Modellsumme: keine Summenaussage",
+   "comparison": {
+    "group": "G",
+    "label": "G",
+    "a": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6000000"
+     },
+     "range": {
+      "ok": "2000000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "b": {
+     "rpbd": {
+      "ok": "1/3"
+     },
+     "median": {
+      "ok": "6600000"
+     },
+     "range": {
+      "ok": "2200000"
+     },
+     "n": {
+      "ok": 20
+     },
+     "quantile": {
+      "na": [
+       "QUANTILE_N_TOO_SMALL"
+      ]
+     },
+     "excluded": {
+      "ok": 0
+     }
+    },
+    "epsilon": "1/100",
+    "context": {
+     "kind": "scenario",
+     "year": 2025,
+     "basis": "BASE",
+     "rule": {
+      "kind": "percent",
+      "bp": 1000
+     },
+     "hires": 0,
+     "hiresBelow": {
+      "ok": 0
+     },
+     "hiresAbove": {
+      "ok": 0
+     },
+     "sumA": {
+      "na": [
+       "MISSING_COMPONENT"
+      ]
+     },
+     "sumB": {
+      "na": [
+       "MISSING_COMPONENT"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "statements": [
+     "C-DIR",
+     "S-PCT"
+    ],
+    "general": [
+     "G-FAIR",
+     "G-HYP",
+     "G-SCEN"
+    ]
+   }
+  }
+ ]
+}

@@ -11,7 +11,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json && tsc -p tsconfig.tests.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "crosscheck": "tsx tools/export-results.ts out/engine_results.json && python3 reference/compare.py out/engine_results.json reference/expected_values.json && python3 tools/compare-simulation.py out/engine_results.json reference/expected_values.json",
+    "crosscheck": "tsx tools/export-results.ts out/engine_results.json && python3 reference/compare.py out/engine_results.json reference/expected_values.json && python3 tools/compare-simulation.py out/engine_results.json reference/expected_values.json && tsx tools/export-insight.ts out/insight_results.json && python3 tools/compare-insight.py tests/fixtures/insight_cases.json out/insight_results.json",
     "build": "vite build && tsx tools/build-offline.ts",
     "e2e": "playwright test",
     "verify": "npm run typecheck && npm run test:coverage && npm run crosscheck && npm run build",
