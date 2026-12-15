@@ -12,7 +12,7 @@ import type { Project } from '../../src/domain/types';
 import { interpret, InsightPolicyError } from '../../src/insight/interpret';
 import { RULES } from '../../src/insight/rules';
 import type { Comparison, Fact, Interpretation } from '../../src/insight/types';
-import { eq, rat } from '../../src/math/rational';
+import { eq, rat, type Rational } from '../../src/math/rational';
 import { simulate } from '../../src/simulate/simulate';
 import type { ScenarioSpec } from '../../src/simulate/types';
 import { obs, project } from '../helpers/build';
@@ -36,8 +36,8 @@ describe('Beispiel der Freigabe (Abnahme AP02.1 §6.3): RPBD sinkt bei konstante
     const dir = g.statements.find((s) => s.rule === 'C-DIR')!;
     expect(dir.part).toBe('observation');
     expect(dir.params.cls).toEqual({ t: 'class', v: 'CONVERGENCE' });
-    expect(eq((dir.params.rpbdA as { v: never }).v, rat(1n, 3n))).toBe(true);
-    expect(eq((dir.params.rpbdB as { v: never }).v, rat(4n, 13n))).toBe(true);
+    expect(eq((dir.params.rpbdA as { v: Rational }).v, rat(1n, 3n))).toBe(true);
+    expect(eq((dir.params.rpbdB as { v: Rational }).v, rat(4n, 13n))).toBe(true);
     const rel = g.statements.find((s) => s.rule === 'C-REL-DOWN')!;
     expect(rel.part).toBe('relation');
     expect(rel.params.rangeA).toEqual(rel.params.rangeB);
@@ -45,8 +45,8 @@ describe('Beispiel der Freigabe (Abnahme AP02.1 §6.3): RPBD sinkt bei konstante
     // Zerlegung: Spannweiteneffekt 0, Medianeffekt = gesamte Veränderung
     const dec = g.statements.find((s) => s.rule === 'C-DECOMP')!;
     expect(dec.level).toBe('detail');
-    expect(eq((dec.params.rangeEffect as { v: never }).v, rat(0n))).toBe(true);
-    expect(eq((dec.params.medianEffect as { v: never }).v, rat(-1n, 39n))).toBe(true);
+    expect(eq((dec.params.rangeEffect as { v: Rational }).v, rat(0n))).toBe(true);
+    expect(eq((dec.params.medianEffect as { v: Rational }).v, rat(-1n, 39n))).toBe(true);
     // methodische Einschränkung: keine Gleichsetzung mit Gerechtigkeit
     expect(i.general.map((s) => s.rule)).toContain('G-FAIR');
     expect(ids(i)).not.toContain('C-REL-UP');
