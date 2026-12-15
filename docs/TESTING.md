@@ -1,4 +1,4 @@
-# RPBD INSIGHT – Testdokumentation (Stand AP02.1)
+# RPBD INSIGHT – Testdokumentation (Stand AP03)
 
 ## Ausführen
 
@@ -15,13 +15,14 @@ Einzeln:
 |---|---|
 | `npm run typecheck` | `tsc` strict: `src/` ohne UI (ohne DOM- und Node-Typen), `src/ui` mit DOM-Typen, Tests |
 | `npm run build` | Vite-Build und `tools/build-offline.ts` (Offline-Einzeldatei mit CSP-Hash, Online-Variante) |
-| `npm run e2e` | 42 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
+| `npm run e2e` | 54 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
 | `npm test` | Vitest, alle Testdateien |
 | `npm run test:coverage` | wie oben, mit Abdeckung (`out/coverage`) |
-| `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse, `reference/compare.py` vergleicht sie unabhängig |
+| `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse; `reference/compare.py` (143 Vergleiche) und `tools/compare-simulation.py` (S01–S03, 10 Vergleiche) vergleichen sie unabhängig mit der AP00-Referenz |
 | `npx tsx tools/repro-ap01_1.ts` | Reproduktion der Befunde F-01–F-04 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-f05.ts` | Reproduktion von F-05 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-ap02_1.ts` | Reproduktion von F-06 bis F-08 (gegen alten und neuen Stand lauffähig) |
+| `node tools/repro-f09.mjs <html>` | Reproduktion von F-09 im Browser (Playwright; gegen alten und neuen Build lauffähig) |
 | `python3 reference/rpbd_reference.py --json /tmp/x.json` | erzeugt die AP00-Referenz neu (muss byte-identisch mit `reference/expected_values.json` sein) |
 
 **Reproduzierbarkeit:** gepinnte Versionen und Lockfile; Eigenschaftstests mit festem Seed (20261215); deterministischer ZIP-Generator (feste Zeitstempel); keine Uhr und kein Zufall im Produktcode (Architekturtest).
@@ -65,14 +66,26 @@ Einzeln:
 | §9.2 keine duplizierten Formeln | Viewmodel übernimmt Engine-Werte unverändert | `app/viewmodel.test.ts` | ✓ |
 | §5.2 Lokalisierung | DE/EN-Schlüssel und Platzhalter gleich; jeder verwendete Schlüssel vorhanden; keiner ungenutzt; E2E ohne ⟦Schlüssel⟧ | `app/ui.test.ts`, E2E | ✓ |
 | §5.1 Kernabläufe | Demodaten, Analyse/Filter, Import XLSX und fehlerhaftes CSV, manuelle Erfassung, Projektdatei, Aggregatmodus, Einstellungen, Sprache | `e2e/flows.spec.ts` | ✓ |
-| U01 | DE/EN bei 390, 820 und 1440 px auf 9 Bildschirmen: kein Überlauf, keine fehlenden Texte; Screenshots | `e2e/quality.spec.ts` | ✓ (Chromium) |
+| U01 | DE/EN bei 390, 820 und 1440 px auf 10 Bildschirmen (inkl. Simulation): kein Überlauf, keine fehlenden Texte; Screenshots | `e2e/quality.spec.ts` | ✓ (Chromium) |
 | U02, §7.3 | CSP-Prüfung der Datei, Durchsetzung im Browser (fetch/img), null externe Anfragen in allen E2E-Tests, Web Storage nur Sprache | `e2e/quality.spec.ts`, `e2e/helpers.ts` | ✓ |
-| Barrierefreiheit | axe-core WCAG 2.1 A/AA auf 9 Bildschirmen; Tastatur (Skip-Link, Fokus, Tabs) | `e2e/quality.spec.ts` | ✓ |
+| Barrierefreiheit | axe-core WCAG 2.1 A/AA auf 10 Bildschirmen (inkl. Simulation mit geöffneter Hilfe); Tastatur (Skip-Link, Fokus, Tabs) | `e2e/quality.spec.ts` | ✓ |
 | §9.2 Leistung UI | 20.000 Beobachtungen: Filter < 1 s | `e2e/perf.spec.ts` → `out/perf-ui.json` | ✓ |
-| S01–S04 | Simulation | – | AP03 (Erwartungswerte liegen in `reference/expected_values.json`) |
+| **N5 F-09** | Hover-Index an Datenlage gebunden (Linie, Δ, Band); Szenario der Abnahme; gleiche Länge, andere Jahre; Reihenwechsel; Eigenschaftstest (300 Folgen) | `regression/ap03_f09.test.ts`, `e2e/ap03.spec.ts` | ✓ |
+| §10.2 S01–S03 | prozentual, absolut, Neueinstellung – exakt und gegen die AP00-Referenz | `simulate/simulate.test.ts`, `tools/compare-simulation.py` | ✓ |
+| §10.2 S04 | Verwerfen: Baseline, Historie, Quelldaten unverändert (Engine, Arbeitsbereich, E2E) | `simulate/simulate.test.ts`, `regression/ap03.test.ts`, `e2e/ap03.spec.ts` | ✓ |
+| N5 Regeln | Regelkombinationen je Gruppe; höchstens eine Anpassung; Neueinstellung nur in gewählten Gruppen; nur Erhöhungen; Grenzen | `simulate/simulate.test.ts` | ✓ |
+| N5 Zulagen | unbekannte Zulagen nie 0: TOTAL blockiert/ausgeschlossen, BASE rechnet; Anpassung nur auf Grundgehalt | `simulate/simulate.test.ts`, `e2e/ap03.spec.ts` | ✓ |
+| N5 Rundung | Grenzfälle bei ,5 Cent; Eigenschaftstest gegen exaktes Produkt (2.000 Fälle); unveränderte Kleinstbeträge | `simulate/simulate.test.ts` | ✓ |
+| N5 Unveränderlichkeit | tief eingefrorene Projekte, Serialisierung vorher = nachher; Eigenschaftstest (200 Szenarien, BASE/TOTAL, beide TOTAL-Regeln) | `simulate/simulate.test.ts`, `regression/ap03.test.ts` | ✓ |
+| N5 Baseline-Bindung | Änderung im Baseline-Jahr → veraltet, keine Ergebnisse, Neubeziehen; andere Jahre/Gruppen ohne Wirkung; Entwurf ebenso; SHA-256 gegen NIST und node:crypto | `simulate/simulate.test.ts`, `regression/ap03.test.ts`, `e2e/ap03.spec.ts` | ✓ |
+| N5 Projektdatei v2 | Roundtrip; Version 1 lesbar; strenge Prüfung der Szenarien; veraltete Szenarien öffnen; Zustand an allen Grenzen inkl. 20 Szenarien (64 MiB) | `regression/ap03.test.ts`, `e2e/ap03.spec.ts` | ✓ |
+| N5 Simulationsablauf | Entwurf → Gegenüberstellung (Werte = Simulationsschicht) → Speichern; Aggregatmodus gesperrt; Hilfe per Tastatur | `e2e/ap03.spec.ts` | ✓ |
+| N5.4 Sprache | Englisch beim Erstaufruf (auch bei de-DE); gespeicherte Wahl; sieben Formatprofile = CLDR (Intl); Sprache ohne Einfluss auf Ergebnisse | `unit/i18n.test.ts`, `e2e/ap03.spec.ts` | ✓ |
+| N5.4 Band | standardmäßig an, abschaltbar, bei fester Kohorte nicht verfügbar | `e2e/ap03.spec.ts` | ✓ |
+| N5 Hilfe | Register vollständig; Pilotinhalte DE/EN; Rechenbeispiele = Engine | `unit/i18n.test.ts`, `e2e/ap03.spec.ts` | ✓ |
 | P01–P05, A01–A04 | Privacy-Filter, Prompt | – | AP04 (Regeln in Policy v1.1) |
 | §10.3 Browser | Firefox, Safari, Edge | – | AP05 (in der Prüfumgebung nur Chromium verfügbar) |
 
-## Ergebnisse (15.12.2026, AP02.1)
+## Ergebnisse (15.12.2026, AP03)
 
-Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`, `out/e2e-results.json`, `out/perf-ui.json`, `out/screenshots/`, `out/repro_f05_before_cb1d259.txt`, `out/repro_f05_after.txt`, `out/repro_ap02_1_before_e05c2ca.txt`, `out/repro_ap02_1_after.txt`. Die Zahlen stehen im AP02.1-Prüfbericht, Abschnitt 5.
+Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`, `out/e2e-results.json`, `out/perf-ui.json`, `out/screenshots/`, `out/repro_f05_before_cb1d259.txt`, `out/repro_f05_after.txt`, `out/repro_ap02_1_before_e05c2ca.txt`, `out/repro_ap02_1_after.txt`, `out/repro_f09_before_e6c4ee2.txt`, `out/repro_f09_after.txt`, `out/crosscheck_simulation.md`. Die Zahlen stehen im AP03-Bericht, Abschnitt 7.
