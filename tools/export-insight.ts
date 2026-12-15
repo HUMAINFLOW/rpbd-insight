@@ -11,7 +11,7 @@ const result = {
   cases: loadInsightCases().map((c) => {
     const i = interpret({ view: 'analyst', comparisons: [c.comparison] });
     const g = i.groups[0]!;
-    return { id: c.id, interpretable: g.interpretable, statements: g.statements.map((s) => s.rule), parts: g.statements.map((s) => s.part), reasons: g.interpretable ? [] : (g.statements[0]!.params.reasons as { v: string[] }).v, general: i.general.map((s) => s.rule) };
+    return { id: c.id, interpretable: g.interpretable, statements: g.statements.map((s) => s.rule), parts: g.statements.map((s) => s.part), reasons: g.interpretable ? [] : (g.statements[0]!.params.reasons as unknown as { v: string[] }).v, general: i.general.map((s) => s.rule) };
   })
 };
 mkdirSync(dirname(out), { recursive: true });
