@@ -1,5 +1,7 @@
 # RPBD INSIGHT – Daten- und Privacy-Policy v1
 
+> **Ersetzt durch v1.1** (`DATA_PRIVACY_POLICY_v1_1.md`, Nachtrag N2). Diese Fassung bleibt nur zur Nachvollziehbarkeit erhalten.
+
 **Stand:** 15.12.2026 (AP01) · **Policy-ID:** `PRIV-POLICY-1` · **Status:** Arbeitsgrundlage nach Nachtrag N1; die Regeln P-10 bis P-12 stehen unter Bestätigungsvorbehalt (E-15 bis E-17, siehe AP01-Bericht §5)
 **Ersetzt:** Entwurf v0 (AP00). Änderungen sind mit **[neu]** bzw. **[geändert]** markiert.
 

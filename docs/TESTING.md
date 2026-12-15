@@ -1,4 +1,4 @@
-# RPBD INSIGHT – Testdokumentation (Stand AP01)
+# RPBD INSIGHT – Testdokumentation (Stand AP01.1)
 
 ## Ausführen
 
@@ -16,6 +16,7 @@ Einzeln:
 | `npm test` | Vitest, alle Testdateien |
 | `npm run test:coverage` | wie oben, mit Abdeckung (`out/coverage`) |
 | `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse, `reference/compare.py` vergleicht sie unabhängig |
+| `npx tsx tools/repro-ap01_1.ts` | Reproduktion der Befunde F-01–F-04 (gegen alten und neuen Stand lauffähig) |
 | `python3 reference/rpbd_reference.py --json /tmp/x.json` | erzeugt die AP00-Referenz neu (muss byte-identisch mit `reference/expected_values.json` sein) |
 
 **Reproduzierbarkeit:** gepinnte Versionen und Lockfile; Eigenschaftstests mit festem Seed (20261215); deterministischer ZIP-Generator (feste Zeitstempel); keine Uhr und kein Zufall im Produktcode (Architekturtest).
@@ -41,6 +42,11 @@ Einzeln:
 | N1.3 Nr. 2 | Zip-Bombe, Manipulation, DTD/XXE, Zelltypen, externe Verweise, Makros, Fuzzing | `security/container.test.ts`, Property | ✓ |
 | N1.3 Nr. 3 | exakte Arithmetik, keine Überläufe | `unit/rational.test.ts`, Property | ✓ |
 | N1.3 Nr. 6 | RPBD_Q experimentell, ersetzt RPBD nicht | `unit/engine.test.ts` | ✓ |
+| **N2 F-01** | Meldungslimit unterdrückt keine Fehler; Commit an vollständiger Fehlerzahl; manipulierte Vorschau | `regression/ap01_1.test.ts` | ✓ |
+| **N2 F-02** | Merge verletzt globale ID-Eindeutigkeit; alle Projektinvarianten; Engine-Eingang | `regression/ap01_1.test.ts` | ✓ |
+| **N2 F-03** | doppelte/widersprüchliche Zell- und Zeilenadressen | `regression/ap01_1.test.ts` | ✓ |
+| **N2 F-04** | XFD2, 20.000 × XFD, Zellgrenze (XLSX, gemeinsame Zeichenketten, CSV) | `regression/ap01_1.test.ts` | ✓ |
+| **N2.3 Nr. 2** | Jahresgrenzen vor Schleifen (intervalDelta, fixedCohort, Aggregat) | `regression/ap01_1.test.ts` | ✓ |
 | §10.2 Eigenschaften | Umordnung, Skalierung, Nichtnegativität, Identität = 0, Quantil-Konsistenz | `property/properties.test.ts` | ✓ |
 | §9.2 Leistung | 20.000 Beobachtungen | `unit/performance.test.ts` → `out/perf.json` | ✓ |
 | §9.2 Architektur | keine DOM-, Netz-, Speicher-, Uhr- und Zufalls-APIs; Schichten; i18n-Vollständigkeit | `unit/architecture.test.ts` | ✓ |
@@ -48,6 +54,6 @@ Einzeln:
 | P01–P05, A01–A04 | Privacy-Filter, Prompt | – | AP04 (Regeln in Policy v1) |
 | U01–U02 | UI, Offline-Netzwerkprüfung im Browser | – | AP02/AP05 |
 
-## Ergebnisse (15.12.2026)
+## Ergebnisse (15.12.2026, AP01.1)
 
-Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`.
+190 Tests in 11 Dateien bestanden. Gegenprüfung 143/143. Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`, `out/repro_before_e4d4b20.txt`, `out/repro_after_ap01_1.txt`.

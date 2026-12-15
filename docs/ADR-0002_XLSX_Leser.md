@@ -1,6 +1,6 @@
 # ADR-0002: Eigener XLSX-Datenleser – Umfang, Sicherheitsverhalten, Abweichung von ADR-0001
 
-**Status:** umgesetzt in AP01, zur Abnahme · **Datum:** 15.12.2026
+**Status:** umgesetzt in AP01, ergänzt in AP01.1 (Nachtrag N2) · **Datum:** 15.12.2026
 **Bezug:** Nachtrag N1, E-03 A und N1.3 Nr. 2; ADR-0001 Punkt 5
 
 ## Kontext
@@ -62,6 +62,25 @@ Von fflate wird ausschließlich `Inflate` (rohes DEFLATE) verwendet, nicht desse
 | fflate-Testgenerator | Sicherheits- und Zelltyp-Fälle | wie erwartet |
 
 **Noch nicht geprüft:** Google Sheets, Apple Numbers, Excel im Strict-OOXML-Modus. Vorschlag: In AP02 entsteht ein Kompatibilitätskorpus mit je einer Exportdatei, die erzeugt wird, sobald diese Programme verfügbar sind.
+
+## Ergänzung AP01.1 (Befunde F-03, F-04 der Gegenprüfung)
+
+| Thema | Verhalten seit AP01.1 | Code |
+|---|---|---|
+| Doppelte Zelladresse in einer Zeile (auch leere, nur formatierte Zellen; auch implizite Adresse ohne `r`, die mit einer expliziten kollidiert) | Abbruch, kein Überschreiben | `XLSX_DUPLICATE_CELL` |
+| Doppelte Zeilennummer | Abbruch | `XLSX_DUPLICATE_CELL` |
+| Absteigende Zeilennummern; Zelle, deren Adresse nicht zu ihrer Zeile passt | Abbruch | `XLSX_CELL_REF_INVALID` |
+| Eindeutige, aber unsortierte Zellen einer Zeile | zulässig | – |
+| Zellen weit rechts (bis XFD) | **durchgängig dünn besetzte Verarbeitung**: Zeilen sind `Map<Spalte, Zelle>`, keine Expansion auf die Zeilenbreite; Speicher wächst linear mit den belegten Zellen | – |
+| Belegte Zellen bzw. gemeinsame Zeichenketten > 1.000.000 | Abbruch (gilt auch für CSV) | `CELL_LIMIT_EXCEEDED` |
+| Formatvorlagen > 65.536 | Abbruch | `CELL_LIMIT_EXCEEDED` |
+| Werte in Spalten ohne Kopfzeile | nicht übernommen, als `COLUMN_IGNORED` (Grund `noHeader`) gemeldet | – |
+
+Speicherbedarf: Duplikate werden mit einer Spaltenmenge **je Zeile** erkannt (höchstens 16.384 Einträge, danach verworfen). Für Zeilen genügt die strenge Aufsteigend-Prüfung, die OOXML ohnehin vorschreibt. Es gibt keinen Satz über alle Zeilen.
+
+## Kompatibilitätsaussagen (E-18 B)
+
+Als „unterstützt“ dürfen nur Erzeuger genannt werden, für die Testdateien im Repository liegen (derzeit: Microsoft Excel über das Berechnungsbeispiel, ExcelJS, LibreOffice Calc 24.2). Der Nachweis weiterer Office-Formate ist Auflage vor AP05. Bis dahin wird keine Kompatibilität beworben, die nicht verifiziert ist.
 
 ## Schreiben (Export)
 

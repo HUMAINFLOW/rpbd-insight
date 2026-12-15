@@ -1,6 +1,6 @@
 {
   "name": "rpbd-insight",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "RPBD INSIGHT – Research Core (AP01): RPBD-Engine, Import, Tests",
   "type": "module",

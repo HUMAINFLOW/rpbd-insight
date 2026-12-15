@@ -47,12 +47,12 @@ Das Paper druckt für B in t2 −0,036. Das entspricht der Rechnung mit ungerund
 
 ### 2.2 Berechenbarkeit
 
-RPBD nur bei n ≥ 2 gültigen Werten und Median > 0. Sonst liefert die Engine **keinen Wert** (nie 0) und einen reason code (`INSUFFICIENT_N`, `NON_POSITIVE_MEDIAN` …). Der Median bei gerader Anzahl ist das arithmetische Mittel der beiden mittleren Werte.
+Die Engine rechnet nur auf Projekten, die die zentrale Validierung bestehen (`validateProject`, Policy D-13/R-08); sonst wirft sie `ProjectValidationError`, statt still mit verletzten Invarianten zu rechnen (z. B. würde eine doppelt erfasste Person doppelt zählen). RPBD nur bei n ≥ 2 gültigen Werten und Median > 0. Sonst liefert die Engine **keinen Wert** (nie 0) und einen reason code (`INSUFFICIENT_N`, `NON_POSITIVE_MEDIAN` …). Der Median bei gerader Anzahl ist das arithmetische Mittel der beiden mittleren Werte.
 
 ### 2.3 Zeitlogik (Spez. §4.2)
 
 - Das Vorjahres-Δ wird nur für benachbarte Kalenderjahre berechnet. Fehlt t−1, gibt es kein Δ (`YEAR_GAP`). Ein „Vorjahr“ über eine Lücke hinweg wird nie berechnet.
-- Intervall-Δ (Paper Gl. 5) nur auf ausdrückliche Auswahl von a < b; Durchschnitt je Jahr = Δ/(b−a) (Paper Gl. 6), keine CAGR. Fehlende Jahre innerhalb des Intervalls werden ausgewiesen.
+- Intervall-Δ (Paper Gl. 5) nur auf ausdrückliche Auswahl von a < b, beide im Bereich 2000–2100 (sonst `INTERVAL_INVALID`, geprüft vor jeder Schleife); Durchschnitt je Jahr = Δ/(b−a) (Paper Gl. 6), keine CAGR. Fehlende Jahre innerhalb des Intervalls werden ausgewiesen.
 - Ein kumulatives Δ von 0 kann Bewegung verdecken. Paper-Gruppe A: +0,046 und −0,046 ergeben kumulativ 0. Deshalb zeigt die UI immer die Zeitreihe.
 
 ### 2.4 Klassifikation
