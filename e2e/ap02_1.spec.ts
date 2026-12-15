@@ -24,7 +24,7 @@ test.describe('F-06 – Kohortendarstellung konsistent', () => {
     // Jede Darstellung nennt ihre Grundlage
     const lines = page.getByTestId('basis-line');
     expect(await lines.count()).toBeGreaterThanOrEqual(5);
-    await expect(page.locator('#ts-h + [data-testid="basis-line"]')).toContainText('feste Kohorte 2022–2026');
+    await expect(page.locator('.hh:has(#ts-h) + [data-testid="basis-line"]')).toContainText('feste Kohorte 2022–2026');
     // Diagramm (Tastatur bis 2026)
     await page.getByRole('img', { name: /Liniendiagramm/ }).focus();
     for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
@@ -44,7 +44,7 @@ test.describe('F-06 – Kohortendarstellung konsistent', () => {
     await expect(sum).not.toContainText('44,8');
     // Bewusst abweichende Sichten weisen ihre Grundlage aus
     await expect(page.getByTestId('band-unavailable')).toBeVisible();
-    await expect(page.locator('#coh-h + [data-testid="basis-line"]')).toContainText('bewusst nebeneinander');
+    await expect(page.locator('.hh:has(#coh-h) + [data-testid="basis-line"]')).toContainText('bewusst nebeneinander');
     clean(w);
   });
 
@@ -73,7 +73,7 @@ test.describe('F-06 – Kohortendarstellung konsistent', () => {
     await expect(head).not.toContainText('Einstufung');
     await expect(page.getByTestId('interval-unavailable')).toContainText('experimentellen Indikator');
     await expect(page.locator('section.summary p[data-group="DEMO-SWE"]')).toContainText('experimentelle Indikator RPBD_Q');
-    await expect(page.locator('#band-h ~ [data-testid="basis-line"]')).toContainText('unabhängig von der gewählten Kennzahl');
+    await expect(page.locator('.hh:has(#band-h) ~ [data-testid="basis-line"]')).toContainText('unabhängig von der gewählten Kennzahl');
     clean(w);
   });
 });

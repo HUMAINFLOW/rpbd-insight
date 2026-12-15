@@ -15,7 +15,7 @@ export function TableScroll(p: { label: string; children: ComponentChildren }): 
   );
 }
 
-export type IconName = 'info' | 'warning' | 'error' | 'check' | 'diverge' | 'converge' | 'stable' | 'lock' | 'break' | 'gap' | 'file' | 'trash' | 'undo' | 'help';
+export type IconName = 'info' | 'warning' | 'error' | 'check' | 'diverge' | 'converge' | 'stable' | 'lock' | 'break' | 'gap' | 'file' | 'trash' | 'undo' | 'help' | 'insight';
 
 const PATHS: Record<IconName, string> = {
   info: 'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 3.2v.1M8 7v4.4',
@@ -31,7 +31,8 @@ const PATHS: Record<IconName, string> = {
   file: 'M4 1.5h5.5L13 5v9.5H4zM9.5 1.5V5H13',
   trash: 'M2.5 4h11M6 4V2.5h4V4m-6 0 .7 10h6.6L12 4',
   undo: 'M5.5 3.5 2.5 6.5l3 3M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7',
-  help: 'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.1 6.2a1.95 1.95 0 1 1 2.7 1.8c-.5.2-.8.6-.8 1.1v.5M8 11.3v.1'
+  help: 'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.1 6.2a1.95 1.95 0 1 1 2.7 1.8c-.5.2-.8.6-.8 1.1v.5M8 11.3v.1',
+  insight: 'M6.8 2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6Zm3.5 8.3 3.7 3.7M4.3 8.3l1.7-1.9 1.4 1.1 1.9-2.4'
 };
 
 export function Icon(p: { name: IconName; title?: string }): JSX.Element {
@@ -81,10 +82,13 @@ export interface SegOption<T extends string> {
 }
 
 /** Segmentschalter als echte Radiogruppe (Tastatur: Pfeiltasten nativ). */
-export function Segmented<T extends string>(p: { name: string; legend: string; value: T; options: readonly SegOption<T>[]; onChange(v: T): void; hint?: string }): JSX.Element {
+export function Segmented<T extends string>(p: { name: string; legend: string; value: T; options: readonly SegOption<T>[]; onChange(v: T): void; hint?: string; legendExtra?: JSX.Element }): JSX.Element {
   return (
     <fieldset class="seg">
-      <legend>{p.legend}</legend>
+      <legend>
+        {p.legend}
+        {p.legendExtra}
+      </legend>
       <div class="seg-row">
         {p.options.map((o) => (
           <label key={o.value} class={`${o.value === p.value ? 'on' : ''}${o.disabled ? ' disabled' : ''}`}>

@@ -105,3 +105,88 @@ test.describe('F-11 – weitere lokalisierte Formulare', () => {
     clean(w);
   });
 });
+
+// ---------------------------------------------------------------- RPBD INSIGHT und RPBD GUIDE
+
+async function scenarioDraft(page: Page): Promise<void> {
+  await nav(page, 'Simulation');
+  await page.getByTestId('sim-new').click();
+  await page.locator('#sim-name').fill('Tarifrunde 2026');
+  for (const g of ['Logistikplanung', 'Kundenservice']) await page.getByRole('checkbox', { name: g }).check({ force: true });
+  await page.getByRole('radio', { name: 'Betrag je Person' }).check({ force: true });
+  await page.locator('#rv-uniform').fill('1.500');
+  await page.getByTestId('hire-add').click();
+  await page.locator('#hg-H1').selectOption('DEMO-SVC');
+  await page.locator('#hb-H1').fill('41.000');
+  await page.locator('#ha-H1').fill('0');
+}
+
+test.describe('RPBD INSIGHT – Interpretation in Analyse und Simulation', () => {
+  test('Analyse: Zusammenfassung je Gruppe, Vertiefung mit Belegen und Guide-Verweisen, Regelwerk-Version', async ({ page }) => {
+    const w = await open(page);
+    await page.getByTestId('start-demo').click();
+    await nav(page, 'Analyse');
+    const ins = page.getByTestId('insight-analysis');
+    await expect(ins).toBeVisible();
+    await expect(ins.getByTestId('insight-basis')).toContainText('Interpretiert wird die RPBD der dynamischen Kohorte von 2022 bis 2026');
+    await expect(ins).toContainText('RPBD-INSIGHT-RULES-1');
+    // Jede Gruppe beginnt mit der Beobachtung; Teile sind beschriftet
+    const sw = ins.locator('article[data-group="DEMO-SWE"]');
+    await expect(sw.locator('li').first()).toHaveAttribute('data-rule', 'C-DIR');
+    await expect(sw.locator('li').first()).toContainText('als Konvergenz eingestuft');
+    await expect(sw.locator('li[data-rule="C-REL-DOWN"]')).toContainText('Rechnerisch ist das nur möglich');
+    // Zusammenfassung ohne Belege; Vertiefung mit Belegen und Guide-Verweis
+    await expect(sw.locator('.ins-evidence')).toHaveCount(0);
+    await sw.getByRole('button', { name: /Vertiefung/ }).click();
+    await expect(sw.getByRole('button', { name: 'Vertiefung ausblenden' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(sw.locator('li[data-rule="C-DECOMP"]')).toContainText('Spannweiteneffekt');
+    await expect(sw.locator('li[data-rule="C-DIR"] .ins-evidence')).toHaveText('Grundlage: RPBD 2022 · RPBD 2026');
+    await sw.locator('li[data-rule="C-DIR"] .help-btn').click();
+    await expect(sw.locator('li[data-rule="C-DIR"] .help-panel')).toContainText('Konvergenz, Divergenz, stabil');
+    // Methodische Hinweise: keine Gleichsetzung sinkender RPBD mit Gerechtigkeit
+    await expect(ins.locator('.ins-general')).toContainText('Eine niedrigere RPBD bedeutet nicht mehr Gehaltsgerechtigkeit');
+    // Auswahl ändern → Interpretation folgt (ein Jahr: nur Niveau, keine Entwicklungsaussage)
+    await page.getByRole('combobox', { name: 'von', exact: true }).selectOption('2026');
+    await expect(ins.getByTestId('insight-basis')).toContainText('im Jahr 2026');
+    await expect(ins.locator('li[data-rule="C-DIR"]')).toHaveCount(0);
+    await expect(ins.locator('li[data-rule="L-LEVEL"]').first()).toContainText('Im Jahr 2026 beträgt die RPBD');
+    clean(w);
+  });
+
+  test('Simulation: Interpretation des hypothetischen Vergleichs, Richtung statt Einstufung, Szenariohinweis', async ({ page }) => {
+    const w = await open(page);
+    await page.getByTestId('start-demo').click();
+    await scenarioDraft(page);
+    const ins = page.getByTestId('insight-scenario');
+    await expect(ins).toBeVisible();
+    await expect(ins.getByTestId('insight-basis')).toContainText('Ist 2026 → Szenario');
+    const log = ins.locator('article[data-group="DEMO-LOG"]');
+    await expect(log.locator('li[data-rule="C-DIR"]')).toContainText('niedriger als Ist');
+    await expect(log.locator('li[data-rule="S-ABS"]')).toContainText('Ein gleicher Betrag für alle');
+    const svc = ins.locator('article[data-group="DEMO-SVC"]');
+    await expect(svc.locator('li[data-rule="S-ABS"]')).toHaveCount(0); // Neueinstellung: Spannweite nicht mehr allein durch die Regel bestimmt
+    await expect(ins.locator('li[data-rule="C-DIR"]').first()).not.toContainText('Konvergenz');
+    await expect(ins.locator('.ins-general [data-rule="G-SCEN"]')).toContainText('keine Empfehlung für einzelne Gehälter');
+    // Ungültige Eingabe → kein Ergebnis und keine Interpretation (keine Interpretation unzureichender Ergebnisse)
+    await page.locator('#rv-uniform').fill('1,5,0');
+    await expect(page.getByTestId('sim-pending')).toBeVisible();
+    await expect(page.getByTestId('insight-scenario')).toHaveCount(0);
+    clean(w);
+  });
+
+  test('Guide: Verzeichnis aller Themen mit berechneten Rechenbeispielen; Glossar in sieben Sprachen', async ({ page }) => {
+    const w = await open(page);
+    await nav(page, 'Methode');
+    const idx = page.getByTestId('guide-index');
+    await expect(idx.locator('details.guide-topic')).toHaveCount(28);
+    const rpbd = idx.locator('details[data-topic="rpbd"]');
+    await rpbd.locator('summary').click();
+    await expect(rpbd).toContainText('RPBD = 27.000 € / 56.000 € = 48,21 %');
+    const q = idx.locator('details[data-topic="rpbdQ"]');
+    await q.locator('summary').click();
+    await expect(q).toContainText('P10 = 41.800 €, P90 = 59.400 €');
+    await expect(page.getByTestId('glossary').locator('tbody tr')).toHaveCount(24);
+    await expect(page.getByTestId('glossary').locator('thead th')).toHaveCount(7);
+    clean(w);
+  });
+});

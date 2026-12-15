@@ -7,11 +7,12 @@
 import type { JSX } from 'preact';
 import { useId, useRef, useState } from 'preact/hooks';
 import { useApp } from '../context';
+import { exampleText } from '../guideText';
 import { helpTopic, type HelpTopicId } from '../help/topics';
 import { Icon } from './ui';
 
 export function Help(p: { topic: HelpTopicId }): JSX.Element | null {
-  const { tr } = useApp();
+  const { tr, lang } = useApp();
   const t = helpTopic(p.topic);
   const [open, setOpen] = useState(false);
   const [deep, setDeep] = useState(false);
@@ -58,7 +59,7 @@ export function Help(p: { topic: HelpTopicId }): JSX.Element | null {
                 {tr.t('help.showExample')}
               </button>
             )}
-            {t.example && deep && <span class="help-example">{tr.t(`help.${t.id}.example`)}</span>}
+            {t.example && deep && <span class="help-example">{exampleText(t.id, tr, lang)}</span>}
             <button type="button" class="btn btn-quiet btn-small help-close" onClick={close}>
               {tr.t('help.close')}
             </button>

@@ -15,7 +15,8 @@ import { applyRule } from '../../src/simulate/validate';
 import { fmtEuro, fmtPercent, localizeDecimal } from '../../src/ui/format';
 import { HELP_TOPICS, helpKeys } from '../../src/ui/help/topics';
 import { pickLang } from '../../src/ui/prefs';
-import { DICTS } from '../../src/ui/translate';
+import { DICTS, translator } from '../../src/ui/translate';
+import { exampleText } from '../../src/ui/guideText';
 
 const MINUS = (s: string): string => s.replace(/-/g, '−');
 
@@ -78,33 +79,28 @@ describe('Sprache ohne Einfluss auf Berechnung und Daten', () => {
 describe('Hilfe-Architektur (RPBD GUIDE, AP03)', () => {
   const de = uiDe as Record<string, string>;
   const en = uiEn as Record<string, string>;
-  it('alle geforderten Begriffe sind registriert; Pilotthemen haben DE/EN-Inhalte', () => {
+  it('alle geforderten Begriffe sind registriert und in DE/EN vollständig (AP03.1: Guide vollständig)', () => {
     const ids = HELP_TOPICS.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ['rpbd', 'rpbdQ', 'median', 'spread', 'cohorts', 'classification', 'tolerance', 'breaks', 'basis', 'fteModel', 'band', 'simBaseline', 'simRules', 'simHires', 'simRounding']) expect(ids).toContain(id);
+    for (const id of ['rpbd', 'rpbdQ', 'median', 'spread', 'cohorts', 'classification', 'tolerance', 'breaks', 'basis', 'fteModel', 'band', 'simBaseline', 'simRules', 'simHires', 'simRounding', 'chartLayers', 'chartSeries', 'chartDelta', 'filters', 'importFormat', 'importLocale', 'idMode', 'groups', 'aggregate', 'numberInput', 'insight', 'limits', 'privacy']) expect(ids).toContain(id);
     for (const t of HELP_TOPICS) for (const k of helpKeys(t)) {
       expect(de[k], `DE ${k}`).toBeTruthy();
       expect(en[k], `EN ${k}`).toBeTruthy();
     }
-    expect(HELP_TOPICS.filter((t) => t.status === 'pilot').map((t) => t.id)).toEqual(['basis', 'fteModel', 'simBaseline', 'simRules', 'simHires', 'simRounding']);
+    expect(HELP_TOPICS.filter((t) => t.status !== 'available')).toEqual([]);
   });
-  it('Rechenbeispiele der Hilfetexte stimmen mit der Engine überein', () => {
-    // simRounding: 3 % auf 33.333,33 € → 34.333,33 €; 0,01 % auf 50,00 € → 50,01 €
+  it('Rechenbeispiele der Hilfetexte: Werte aus der Engine, sprachgerecht formatiert', () => {
     expect(applyRule(3_333_333n, { kind: 'percent', basisPoints: 300 })).toBe(3_433_333n);
     expect(applyRule(5_000n, { kind: 'percent', basisPoints: 1 })).toBe(5_001n);
-    for (const k of ['help.simRounding.example']) {
-      expect(de[k]).toContain('34.333,33');
-      expect(de[k]).toContain('50,01');
-      expect(en[k]).toContain('34,333.33');
-    }
-    // basis (M05): 5.000 / 57.500 ≈ 8,70 %
-    expect(fmtPercent(rat(5000n, 57500n), 'de', 2)).toBe('8,70 %');
-    expect(de['help.basis.example']).toContain('8,70 %');
-    // simRules (S01/S02): 33,33 % und 30,77 %
-    expect(fmtPercent(rat(1n, 3n), 'de', 2)).toBe('33,33 %');
-    expect(fmtPercent(rat(4n, 13n), 'de', 2)).toBe('30,77 %');
-    expect(de['help.simRules.example']).toContain('30,77 %');
-    expect(en['help.simRules.example']).toContain('30.77%');
+    const ex = (topic: string, l: 'de' | 'en'): string => exampleText(topic, translator(l), l).replace(/\u00a0/g, ' ');
+    expect(ex('simRounding', 'de')).toContain('34.333,3299 € → 34.333,33 €');
+    expect(ex('simRounding', 'de')).toContain('50,005 € → 50,01 €');
+    expect(ex('simRounding', 'en')).toContain('€34,333.3299 → €34,333.33');
+    expect(ex('basis', 'de')).toContain('= 8,70 %');
+    expect(ex('basis', 'en')).toContain('= 8.70%');
+    expect(ex('simRules', 'de')).toContain('= 30,77 %');
+    expect(ex('simRules', 'en')).toContain('= 30.77%');
+    for (const t of HELP_TOPICS) if (t.example) for (const l of ['de', 'en'] as const) expect(ex(t.id, l), `${l} ${t.id}`).not.toMatch(/[{}⟦]/);
   });
 });
 

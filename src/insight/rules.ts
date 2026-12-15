@@ -24,6 +24,8 @@ export interface Rule {
   readonly scope: 'analysis' | 'scenario' | 'both';
   readonly guide?: string;
   readonly requires: readonly FactPath[];
+  /** Weitere Belege aus dem Kontext (Strukturangaben ohne Kennzahlwert), zusätzlich zu `requires`. */
+  readonly cites?: readonly FactPath[];
   readonly when: (x: Access) => boolean;
   readonly params: (x: Access) => Record<string, Param>;
 }
@@ -214,6 +216,7 @@ export const RULES: readonly Rule[] = [
     scope: 'analysis',
     guide: 'cohorts',
     requires: ['context.fixedMembers'],
+    cites: ['context.fixedLowCoverage'],
     when: (x) => ctx(x.c, 'cohort') === 'fixed' && ctx(x.c, 'fixedLowCoverage') === true,
     params: (x) => ({ members: { t: 'count', v: x.n('context.fixedMembers') } })
   },
@@ -224,6 +227,7 @@ export const RULES: readonly Rule[] = [
     scope: 'analysis',
     guide: 'classification',
     requires: CORE,
+    cites: ['context.yearSteps'],
     when: (x) => {
       const s = ctx(x.c, 'yearSteps') as readonly (Classification | null)[];
       return s.includes('CONVERGENCE') && s.includes('DIVERGENCE');
@@ -237,6 +241,7 @@ export const RULES: readonly Rule[] = [
     scope: 'analysis',
     guide: 'breaks',
     requires: [],
+    cites: ['context.breaks'],
     when: (x) => (ctx(x.c, 'breaks') as readonly number[]).length > 0,
     params: (x) => ({ years: { t: 'years', v: ctx(x.c, 'breaks') as readonly number[] } })
   },
@@ -247,6 +252,7 @@ export const RULES: readonly Rule[] = [
     scope: 'analysis',
     guide: 'classification',
     requires: [],
+    cites: ['context.missingYears'],
     when: (x) => (ctx(x.c, 'missingYears') as readonly number[]).length > 0,
     params: (x) => ({ years: { t: 'years', v: ctx(x.c, 'missingYears') as readonly number[] } })
   },
@@ -257,6 +263,7 @@ export const RULES: readonly Rule[] = [
     scope: 'analysis',
     guide: 'rpbd',
     requires: [],
+    cites: ['context.cohort'],
     when: (x) => ctx(x.c, 'cohort') === 'aggregate',
     params: () => ({})
   },
@@ -268,6 +275,7 @@ export const RULES: readonly Rule[] = [
     scope: 'scenario',
     guide: 'simRules',
     requires: CORE,
+    cites: ['context.rule', 'context.hires'],
     when: (x) => (ctx(x.c, 'rule') as { kind: string }).kind === 'percent' && ctx(x.c, 'hires') === 0,
     params: (x) => ({ bp: { t: 'bp', v: (ctx(x.c, 'rule') as { bp: number }).bp }, delta: { t: 'pp', v: delta(x) }, dir: { t: 'dir', v: dir(delta(x)) } })
   },
@@ -278,6 +286,7 @@ export const RULES: readonly Rule[] = [
     scope: 'scenario',
     guide: 'simRules',
     requires: SHAPE,
+    cites: ['context.rule', 'context.hires'],
     when: (x) => (ctx(x.c, 'rule') as { kind: string }).kind === 'absolute' && ctx(x.c, 'hires') === 0 && cmp(x.r('a.range'), x.r('b.range')) === 0,
     params: (x) => ({ range: { t: 'eur', v: x.r('a.range') }, medianA: { t: 'eur', v: x.r('a.median') }, medianB: { t: 'eur', v: x.r('b.median') } })
   },
@@ -298,6 +307,7 @@ export const RULES: readonly Rule[] = [
     scope: 'scenario',
     guide: 'simHires',
     requires: ['a.median', 'b.median', 'context.hiresBelow', 'context.hiresAbove'],
+    cites: ['context.hires'],
     when: (x) => (ctx(x.c, 'hires') as number) > 0 && x.n('context.hiresBelow') + x.n('context.hiresAbove') === 0,
     params: (x) => ({ hires: { t: 'count', v: ctx(x.c, 'hires') as number }, medianA: { t: 'eur', v: x.r('a.median') }, medianB: { t: 'eur', v: x.r('b.median') } })
   },
@@ -311,7 +321,7 @@ export const RULES: readonly Rule[] = [
     when: (x) => sign(x.r('context.sumA')) > 0,
     params: (x) => {
       const d = sub(x.r('context.sumB'), x.r('context.sumA'));
-      return { sumA: { t: 'eur', v: x.r('context.sumA') }, sumB: { t: 'eur', v: x.r('context.sumB') }, diff: { t: 'eur', v: d }, rel: { t: 'rel', v: div(d, x.r('context.sumA')) } };
+      return { sumA: { t: 'eur', v: x.r('context.sumA') }, sumB: { t: 'eur', v: x.r('context.sumB') }, diff: { t: 'eurDelta', v: d }, rel: { t: 'rel', v: div(d, x.r('context.sumA')) } };
     }
   },
   {

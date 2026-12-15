@@ -7,6 +7,7 @@ import { foreignInvalid, inputFormat, relocalize } from '../localizedInput';
 import { parseEpsilonPp } from '../../app/settings';
 import { clearAll, setSettings } from '../../app/workspace';
 import { epsilonPpText } from '../components/basis';
+import { Help } from '../components/Help';
 import { Notice, Segmented } from '../components/ui';
 import { useApp } from '../context';
 
@@ -49,7 +50,10 @@ export function Settings(): JSX.Element {
       </div>
       <div class="settings-list">
         <section aria-labelledby="set-lang">
-          <h2 id="set-lang">{tr.t('settings.language')}</h2>
+          <div class="hh">
+            <h2 id="set-lang">{tr.t('settings.language')}</h2>
+            <Help topic="numberInput" />
+          </div>
           <Segmented
             name="lang"
             legend={tr.t('settings.languageLegend')}
@@ -60,7 +64,10 @@ export function Settings(): JSX.Element {
           />
         </section>
         <section aria-labelledby="set-basis">
-          <h2 id="set-basis">{tr.t('settings.basisTitle')}</h2>
+          <div class="hh">
+            <h2 id="set-basis">{tr.t('settings.basisTitle')}</h2>
+            <Help topic="basis" />
+          </div>
           <Segmented
             name="setbasis"
             legend={tr.t('analysis.basis')}
@@ -85,7 +92,10 @@ export function Settings(): JSX.Element {
           />
         </section>
         <section aria-labelledby="set-eps">
-          <h2 id="set-eps">{tr.t('settings.toleranceTitle')}</h2>
+          <div class="hh">
+            <h2 id="set-eps">{tr.t('settings.toleranceTitle')}</h2>
+            <Help topic="tolerance" />
+          </div>
           <form class="inline-form" onSubmit={applyEps}>
             <div class={`field${epsError ? ' invalid' : ''}`}>
               <label for="eps">{tr.t('settings.tolerance')}</label>

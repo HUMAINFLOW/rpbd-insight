@@ -87,6 +87,8 @@ export type Param =
   | { readonly t: 'ratio'; readonly v: Rational }
   | { readonly t: 'pp'; readonly v: Rational }
   | { readonly t: 'eur'; readonly v: Rational }
+  /** Betragsveränderung mit Vorzeichen. */
+  | { readonly t: 'eurDelta'; readonly v: Rational }
   | { readonly t: 'rel'; readonly v: Rational }
   | { readonly t: 'count'; readonly v: number }
   | { readonly t: 'year'; readonly v: number }

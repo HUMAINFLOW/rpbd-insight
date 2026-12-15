@@ -8,6 +8,7 @@ import type { GroupView, YearCell } from '../../app/viewmodel';
 import { toNumber } from '../../math/rational';
 import { Strata } from '../charts/Strata';
 import { AnalysisBasis } from '../components/basis';
+import { Help } from '../components/Help';
 import { Classified, Icon, Notice, Swatch } from '../components/ui';
 import { useApp } from '../context';
 import { fmtInt, fmtPercent, fmtPp, localizeDecimal } from '../format';
@@ -110,7 +111,9 @@ export function OverviewScreen(): JSX.Element {
     <div class="page overview">
       <div class="page-head">
         <h1 tabIndex={-1}>{tr.t('overview.title')}</h1>
-        <p class="lead">{tr.t('overview.lead')}</p>
+        <p class="lead">
+          {tr.t('overview.lead')} <Help topic="chartLayers" />
+        </p>
       </div>
       <AnalysisBasis />
       {ws.mode === 'aggregate' && <Notice kind="info">{tr.code('AGGREGATE_MODE_LIMITATION')} {tr.t('aggregate.limitation')}</Notice>}

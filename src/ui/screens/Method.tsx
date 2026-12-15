@@ -1,9 +1,15 @@
 /** Methode (Spez. §5.1): Originalformel, Erweiterungen, Beispiel, Grenzen, Versionen, Quelle. Kein Siegel, kein Compliance-Claim. */
 import type { JSX } from 'preact';
+import { INSIGHT_RULES_VERSION } from '../../app/insightFacts';
 import { METHOD_VERSIONS, PROJECT_SCHEMA } from '../../domain/types';
+import { GLOSSARY, GLOSSARY_VERSION } from '../../i18n/glossary';
+import { LANGUAGES } from '../../i18n/languages';
 import { rat } from '../../math/rational';
 import { PRIVACY_POLICY_ID } from '../../privacy/types';
+import { exampleText } from '../guideText';
+import { TableScroll } from '../components/ui';
 import { useApp } from '../context';
+import { HELP_SECTIONS, HELP_TOPICS } from '../help/topics';
 import { fmtDecimal, fmtEuro, fmtPercent } from '../format';
 import { APP_VERSION } from '../version';
 import { Formula } from './Start';
@@ -39,6 +45,12 @@ export function Method(): JSX.Element {
               </li>
             ))}
             <li>
+              <a href="#m-guide">{tr.t('method.guide.t')}</a>
+            </li>
+            <li>
+              <a href="#m-glossary">{tr.t('method.glossary.t')}</a>
+            </li>
+            <li>
               <a href="#m-versions">{tr.t('method.versions.t')}</a>
             </li>
             <li>
@@ -73,6 +85,61 @@ export function Method(): JSX.Element {
               ))}
             </section>
           ))}
+          <section id="m-guide" aria-labelledby="m-guide-h" data-testid="guide-index">
+            <h2 id="m-guide-h">{tr.t('method.guide.t')}</h2>
+            <p>{tr.t('method.guide.1')}</p>
+            {HELP_SECTIONS.map((sec) => (
+              <div key={sec} class="guide-section">
+                <h3>{tr.t(`method.guide.section.${sec}`)}</h3>
+                {HELP_TOPICS.filter((t) => t.section === sec).map((t) => (
+                  <details key={t.id} class="guide-topic" data-topic={t.id}>
+                    <summary>{tr.t(`help.${t.id}.title`)}</summary>
+                    <p>{tr.t(`help.${t.id}.short`)}</p>
+                    {t.example && (
+                      <div class="example">
+                        <p class="example-title">{tr.t('method.example.t')}</p>
+                        <p class="guide-example">{exampleText(t.id, tr, lang)}</p>
+                      </div>
+                    )}
+                  </details>
+                ))}
+              </div>
+            ))}
+          </section>
+          <section id="m-glossary" aria-labelledby="m-glossary-h" data-testid="glossary">
+            <h2 id="m-glossary-h">{tr.t('method.glossary.t')}</h2>
+            <p>{tr.t('method.glossary.1', { version: GLOSSARY_VERSION })}</p>
+            <TableScroll label={tr.t('method.glossary.t')}>
+              <table class="data compact glossary">
+                <thead>
+                  <tr>
+                    {[lang, ...LANGUAGES.map((l) => l.code).filter((c) => c !== lang)].map((c) => (
+                      <th key={c} scope="col" lang={c}>
+                        {LANGUAGES.find((l) => l.code === c)!.native}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {GLOSSARY.map((g) => (
+                    <tr key={g.id} data-term={g.id}>
+                      {[lang, ...LANGUAGES.map((l) => l.code).filter((c) => c !== lang)].map((c, i) =>
+                        i === 0 ? (
+                          <th key={c} scope="row" lang={c}>
+                            {g.terms[c]}
+                          </th>
+                        ) : (
+                          <td key={c} lang={c}>
+                            {g.terms[c]}
+                          </td>
+                        )
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableScroll>
+          </section>
           <section id="m-versions" aria-labelledby="m-versions-h">
             <h2 id="m-versions-h">{tr.t('method.versions.t')}</h2>
             <table class="data compact versions">
@@ -106,6 +173,14 @@ export function Method(): JSX.Element {
                 <tr>
                   <th scope="row">{tr.t('method.versions.privacy')}</th>
                   <td>{PRIVACY_POLICY_ID}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{tr.t('method.versions.insight')}</th>
+                  <td>{INSIGHT_RULES_VERSION}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{tr.t('method.versions.glossary')}</th>
+                  <td>{GLOSSARY_VERSION}</td>
                 </tr>
               </tbody>
             </table>

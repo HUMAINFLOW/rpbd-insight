@@ -27,6 +27,7 @@ import {
   type ScenarioSpec,
   type SimulationResult
 } from '../../app/scenarios';
+import { interpretScenario } from '../../app/insightFacts';
 import { toOptions } from '../../app/settings';
 import { setSettings } from '../../app/workspace';
 import type { GroupView } from '../../app/viewmodel';
@@ -34,6 +35,7 @@ import type { ImportCode } from '../../domain/codes';
 import { SCENARIO_RULE_LIMITS } from '../../domain/limits';
 import { cmp, rat, toFixed, toNumber, type Rational } from '../../math/rational';
 import { Help } from '../components/Help';
+import { InsightPanel } from '../components/InsightPanel';
 import { Icon, Notice, Segmented, Swatch, TableScroll } from '../components/ui';
 import { useApp } from '../context';
 import { fmtEuro, fmtEuroExact, fmtInt, fmtPercent, fmtPp, type Lang } from '../format';
@@ -294,7 +296,7 @@ function SavedView(p: { s: SavedScenario; status: 'current' | 'baselineChanged' 
           </div>
         </>
       ) : (
-        result && <Results result={result} name={p.s.name} headingId="sim-view-h" />
+        result && <Results result={result} spec={p.s.spec} name={p.s.name} headingId="sim-view-h" />
       )}
     </section>
   );
@@ -596,7 +598,7 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
 
       <section class="sim-result" aria-labelledby="sim-res-h">
         {result ? (
-          <Results result={result} name={form.name.trim() || tr.t('sim.unnamed')} headingId="sim-res-h" />
+          <Results result={result} spec={p.draft.spec} name={form.name.trim() || tr.t('sim.unnamed')} headingId="sim-res-h" />
         ) : (
           <>
             <h2 id="sim-res-h" class="headline">
@@ -614,9 +616,11 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
 
 // ---------------------------------------------------------------- Ergebnisse
 
-function Results(p: { result: SimulationResult; name: string; headingId: string }): JSX.Element {
-  const { tr, lang, groups } = useApp();
+function Results(p: { result: SimulationResult; spec: ScenarioSpec; name: string; headingId: string }): JSX.Element {
+  const { tr, lang, groups, ws } = useApp();
   const r = p.result;
+  // RPBD INSIGHT: deterministische Interpretation desselben Ergebnisses (AP03.1)
+  const interp = useMemo(() => interpretScenario(r, p.spec, ws.settings), [r, p.spec, ws.settings]);
   const slotOf = (k: string): number => {
     const i = groups.findIndex((g) => g.key === k);
     return groups[i]?.slot ?? i;
@@ -642,6 +646,19 @@ function Results(p: { result: SimulationResult; name: string; headingId: string 
         ))}
       </div>
       {maxR !== null && <p class="scale-note">{tr.t('sim.scaleNote', { max: fmtPercent(maxR, lang, 2) })}</p>}
+
+      <InsightPanel
+        interp={interp}
+        kind="scenario"
+        slotOf={slotOf}
+        sides={() => ({ a: tr.t('insight.side.baseline', { year: r.baselineYear }), b: tr.t('insight.side.scenario') })}
+        basis={
+          <p class="panel-basis" data-testid="insight-basis">
+            <Icon name="info" />
+            <span>{tr.t('insight.basis.scenario', { year: r.baselineYear, basis: basisName })}</span>
+          </p>
+        }
+      />
 
       <section class="panel" aria-labelledby="sim-tab-h">
         <h3 id="sim-tab-h">{tr.t('sim.tableTitle')}</h3>

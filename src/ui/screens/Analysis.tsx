@@ -7,6 +7,8 @@
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { buildAnalysis, defaultSelection, MAX_CHART_SERIES, normalizeSelection, type AnalysisSelection, type AnalysisView, type PresentationBasis, type SelectionAdjustment } from '../../app/viewmodel';
+import { interpretAnalysis } from '../../app/insightFacts';
+import { languageInfo } from '../../i18n/languages';
 import { setSettings } from '../../app/workspace';
 import type { ReasonCode } from '../../domain/codes';
 import { toNumber } from '../../math/rational';
@@ -15,6 +17,8 @@ import { slotVar } from '../charts/common';
 import { DeltaChart } from '../charts/DeltaChart';
 import { LineChart } from '../charts/LineChart';
 import { AnalysisBasis, epsilonPpText } from '../components/basis';
+import { InsightPanel } from '../components/InsightPanel';
+import { Help } from '../components/Help';
 import { Classified, Icon, Notice, Segmented, Swatch, TableScroll } from '../components/ui';
 import { useApp } from '../context';
 import { fmtAxisPercent, fmtAxisPp, fmtEuro, fmtEuroExact, fmtInt, fmtPercent, fmtPp } from '../format';
@@ -69,6 +73,12 @@ export function Analysis(): JSX.Element {
   const indicatorName = q ? tr.t('indicator.quantileShort') : 'RPBD';
   const chosen = view.groups;
   const multiYear = sel.fromYear < sel.toYear;
+  // RPBD INSIGHT: lokale, regelbasierte Interpretation derselben Ergebnisse (AP03.1)
+  const interp = useMemo(() => interpretAnalysis(view, isAgg ? null : ws.project, ws.settings), [view, isAgg, ws.project, ws.settings]);
+  const slotOfGroup = (k: string): number => {
+    const i = chosen.findIndex((g) => g.key === k);
+    return chosen[i]?.slot ?? i;
+  };
 
   const toggleGroup = (key: string, on: boolean): void =>
     change({ groups: on ? groups.filter((g) => g.key === key || sel.groups.includes(g.key)).map((g) => g.key) : sel.groups.filter((k) => k !== key) });
@@ -80,7 +90,9 @@ export function Analysis(): JSX.Element {
       </div>
       <form class="filters" aria-label={tr.t('analysis.filters')} onSubmit={(e) => e.preventDefault()}>
         <fieldset class="groups-filter">
-          <legend>{tr.t('analysis.groups')}</legend>
+          <legend>
+            {tr.t('analysis.groups')} <Help topic="groups" />
+          </legend>
           <div class="chips">
             {groups.map((g, i) => (
               <label key={g.key} class={`chip${sel.groups.includes(g.key) ? ' on' : ''}`}>
@@ -92,7 +104,9 @@ export function Analysis(): JSX.Element {
           </div>
         </fieldset>
         <fieldset class="period">
-          <legend>{tr.t('analysis.period')}</legend>
+          <legend>
+            {tr.t('analysis.period')} <Help topic="filters" />
+          </legend>
           <div class="period-row">
             <div class="field">
               <label for="sel-from">{tr.t('analysis.from')}</label>
@@ -119,6 +133,7 @@ export function Analysis(): JSX.Element {
         <Segmented
           name="basis"
           legend={tr.t('analysis.basis')}
+          legendExtra={<Help topic="basis" />}
           value={ws.settings.basis}
           options={[
             { value: 'BASE', label: tr.t('basisName.BASE') },
@@ -129,6 +144,7 @@ export function Analysis(): JSX.Element {
         <Segmented
           name="cohort"
           legend={tr.t('analysis.cohort')}
+          legendExtra={<Help topic="cohorts" />}
           value={sel.cohort}
           options={[
             { value: 'dynamic', label: tr.t('cohort.dynamic') },
@@ -140,6 +156,7 @@ export function Analysis(): JSX.Element {
         <Segmented
           name="indicator"
           legend={tr.t('analysis.indicator')}
+          legendExtra={<Help topic="rpbdQ" />}
           value={sel.indicator}
           options={[
             { value: 'original', label: tr.t('indicator.original') },
@@ -174,7 +191,10 @@ export function Analysis(): JSX.Element {
       {chosen.length > 0 && (
         <>
           <section class="panel" aria-labelledby="ts-h">
-            <h3 id="ts-h">{tr.t('analysis.seriesTitle', { indicator: indicatorName, from: sel.fromYear, to: sel.toYear })}</h3>
+            <div class="hh">
+              <h3 id="ts-h">{tr.t('analysis.seriesTitle', { indicator: indicatorName, from: sel.fromYear, to: sel.toYear })}</h3>
+              <Help topic="chartSeries" />
+            </div>
             <BasisLine basis={basis} />
             <p class="panel-sub">{tr.t('analysis.seriesSub')}</p>
             <LineChart
@@ -191,7 +211,10 @@ export function Analysis(): JSX.Element {
           </section>
 
           <section class="panel" aria-labelledby="d-h">
-            <h3 id="d-h">{tr.t('analysis.deltaTitle', { indicator: indicatorName })}</h3>
+            <div class="hh">
+              <h3 id="d-h">{tr.t('analysis.deltaTitle', { indicator: indicatorName })}</h3>
+              <Help topic="chartDelta" />
+            </div>
             <BasisLine basis={basis} />
             <p class="panel-sub">{q ? tr.t('analysis.deltaSubQ') : tr.t('analysis.deltaSub', { eps: epsText })}</p>
             {multiYear ? (
@@ -213,9 +236,34 @@ export function Analysis(): JSX.Element {
             )}
           </section>
 
+          <InsightPanel
+            interp={interp}
+            kind="analysis"
+            slotOf={slotOfGroup}
+            sides={() => ({ a: String(sel.fromYear), b: String(sel.toYear) })}
+            note={q ? tr.t('insight.quantileModeNote') : undefined}
+            basis={
+              <p class="panel-basis" data-testid="insight-basis">
+                <Icon name="info" />
+                <span>
+                  {tr.t(multiYear ? 'insight.basis.analysis' : 'insight.basis.analysisSingle', {
+                    cohort: tr.t(`insight.cohortName.${basis.cohort}`),
+                    basis: tr.t(`basisName.${ws.settings.basis}`),
+                    from: sel.fromYear,
+                    to: sel.toYear,
+                    eps: `${epsText}\u00a0${languageInfo(lang).number.percentPoint}`
+                  })}
+                </span>
+              </p>
+            }
+          />
+
           {!isAgg && (
             <section class="panel" aria-labelledby="band-h">
-              <h3 id="band-h">{tr.t('analysis.bandTitle')}</h3>
+              <div class="hh">
+                <h3 id="band-h">{tr.t('analysis.bandTitle')}</h3>
+                <Help topic="band" />
+              </div>
               {basis.cohort === 'fixed' ? (
                 <p class="hint" data-testid="band-unavailable">
                   {tr.t('analysis.bandFixedUnavailable')}
@@ -263,7 +311,10 @@ function CohortComparison(p: { view: AnalysisView }): JSX.Element {
   const span = view.years;
   return (
     <section class="panel" aria-labelledby="coh-h">
-      <h3 id="coh-h">{tr.t('analysis.cohortTitle', { from: span[0]!, to: span[span.length - 1]! })}</h3>
+      <div class="hh">
+        <h3 id="coh-h">{tr.t('analysis.cohortTitle', { from: span[0]!, to: span[span.length - 1]! })}</h3>
+        <Help topic="cohorts" />
+      </div>
       <BasisLine basis={view.basis} override={tr.t('basisLine.comparison', { from: span[0]!, to: span[span.length - 1]! })} />
       <p class="panel-sub">{tr.t('analysis.cohortSub')}</p>
       <div class="cohort-grid">
@@ -327,7 +378,10 @@ function IntervalPanel(p: { view: AnalysisView }): JSX.Element {
   const fixed = view.basis.cohort === 'fixed';
   return (
     <section class="panel" aria-labelledby="iv-h">
-      <h3 id="iv-h">{tr.t('analysis.intervalTitle', { from: sel.fromYear, to: sel.toYear })}</h3>
+      <div class="hh">
+        <h3 id="iv-h">{tr.t('analysis.intervalTitle', { from: sel.fromYear, to: sel.toYear })}</h3>
+        <Help topic="classification" />
+      </div>
       {view.intervals === null ? (
         <p class="hint" data-testid="interval-unavailable">
           {view.basis.cohort === 'aggregate' ? tr.t('analysis.intervalNoAggregate') : tr.t('analysis.intervalNoQuantile')}
@@ -391,7 +445,10 @@ function ResultsTable(p: { view: AnalysisView }): JSX.Element {
   const showClass = !q;
   return (
     <section class="panel confidential-panel" aria-labelledby="res-h">
-      <h3 id="res-h">{tr.t('analysis.tableTitle')}</h3>
+      <div class="hh">
+        <h3 id="res-h">{tr.t('analysis.tableTitle')}</h3>
+        <Help topic="rpbd" />
+      </div>
       <BasisLine basis={b} />
       <p class="panel-sub">
         <Icon name="lock" /> {tr.t('analysis.tableSub')}
@@ -470,7 +527,10 @@ function Summary(p: { view: AnalysisView; epsText: string }): JSX.Element {
   const q = b.indicator === 'quantile';
   return (
     <section class="panel summary" aria-labelledby="sum-h">
-      <h3 id="sum-h">{tr.t('analysis.summaryTitle')}</h3>
+      <div class="hh">
+        <h3 id="sum-h">{tr.t('analysis.summaryTitle')}</h3>
+        <Help topic="tolerance" />
+      </div>
       <BasisLine basis={b} />
       {view.summaries.map((s) => {
         const last = s.last;

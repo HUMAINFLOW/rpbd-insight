@@ -1,41 +1,62 @@
 /**
- * RPBD GUIDE – Themenregister (Grundarchitektur AP03, Nachtrag N5; vollständige Inhalte in AP03.1).
+ * RPBD GUIDE – Themenregister (Grundarchitektur AP03, vollständig in AP03.1, Nachtrag N6).
  * Jedes Thema hat eine feste Kennung; Texte liegen ausschließlich in den Sprachkatalogen:
  *   help.<id>.title   Begriff
  *   help.<id>.short   kurze Erläuterung im Anwendungskontext
- *   help.<id>.example vertiefende Erklärung mit Rechenbeispiel (optional, auf Anforderung)
- * Status „pilot“: Inhalte in AP03 vorhanden (Begriffe der Simulation). Status „planned“: Inhalte folgen in AP03.1;
- * die Hilfeschaltfläche erscheint für ein Thema erst, wenn seine Inhalte vorhanden sind. Keine Internet- oder KI-Abhängigkeit.
+ *   help.<id>.example vertiefende Erklärung mit Rechenbeispiel (optional, auf Anforderung). Platzhalter darin werden
+ *                     mit Werten aus src/app/guideExamples.ts gefüllt, die die Engine berechnet.
+ * Der Guide erklärt Begriffe und Methode; die Interpretation (RPBD INSIGHT) ordnet konkrete Ergebnisse ein und
+ * verweist je Aussage auf das passende Thema. Keine Internet- oder KI-Abhängigkeit.
  */
 
 export interface HelpTopic {
   readonly id: string;
-  readonly status: 'pilot' | 'planned';
+  readonly status: 'available' | 'planned';
   /** Vertiefung mit Rechenbeispiel vorhanden. */
   readonly example: boolean;
+  /** Rubrik im Guide-Verzeichnis (Methodenseite). */
+  readonly section: 'concepts' | 'charts' | 'data' | 'simulation' | 'interpretation';
 }
 
 export const HELP_TOPICS = [
-  // Begriffe nach Abnahme AP02.1 §5.2
-  { id: 'rpbd', status: 'planned', example: true },
-  { id: 'rpbdQ', status: 'planned', example: true },
-  { id: 'median', status: 'planned', example: true },
-  { id: 'spread', status: 'planned', example: true },
-  { id: 'cohorts', status: 'planned', example: true },
-  { id: 'classification', status: 'planned', example: false },
-  { id: 'tolerance', status: 'planned', example: true },
-  { id: 'breaks', status: 'planned', example: false },
-  { id: 'basis', status: 'pilot', example: true },
-  { id: 'fteModel', status: 'pilot', example: true },
-  { id: 'band', status: 'planned', example: true },
-  // Simulationsparameter (Pilot)
-  { id: 'simBaseline', status: 'pilot', example: false },
-  { id: 'simRules', status: 'pilot', example: true },
-  { id: 'simHires', status: 'pilot', example: false },
-  { id: 'simRounding', status: 'pilot', example: true }
+  // Begriffe und Kennzahlen
+  { id: 'rpbd', status: 'available', example: true, section: 'concepts' },
+  { id: 'median', status: 'available', example: true, section: 'concepts' },
+  { id: 'spread', status: 'available', example: true, section: 'concepts' },
+  { id: 'rpbdQ', status: 'available', example: true, section: 'concepts' },
+  { id: 'cohorts', status: 'available', example: true, section: 'concepts' },
+  { id: 'classification', status: 'available', example: true, section: 'concepts' },
+  { id: 'tolerance', status: 'available', example: true, section: 'concepts' },
+  { id: 'breaks', status: 'available', example: false, section: 'concepts' },
+  { id: 'basis', status: 'available', example: true, section: 'concepts' },
+  // Diagramme und Auswahl
+  { id: 'chartLayers', status: 'available', example: false, section: 'charts' },
+  { id: 'chartSeries', status: 'available', example: false, section: 'charts' },
+  { id: 'chartDelta', status: 'available', example: false, section: 'charts' },
+  { id: 'band', status: 'available', example: true, section: 'charts' },
+  { id: 'filters', status: 'available', example: false, section: 'charts' },
+  // Daten
+  { id: 'importFormat', status: 'available', example: true, section: 'data' },
+  { id: 'importLocale', status: 'available', example: true, section: 'data' },
+  { id: 'idMode', status: 'available', example: true, section: 'data' },
+  { id: 'groups', status: 'available', example: true, section: 'data' },
+  { id: 'aggregate', status: 'available', example: true, section: 'data' },
+  { id: 'numberInput', status: 'available', example: true, section: 'data' },
+  // Simulation
+  { id: 'simBaseline', status: 'available', example: false, section: 'simulation' },
+  { id: 'simRules', status: 'available', example: true, section: 'simulation' },
+  { id: 'simHires', status: 'available', example: false, section: 'simulation' },
+  { id: 'simRounding', status: 'available', example: true, section: 'simulation' },
+  { id: 'fteModel', status: 'available', example: true, section: 'simulation' },
+  // Interpretation und Grenzen
+  { id: 'insight', status: 'available', example: true, section: 'interpretation' },
+  { id: 'limits', status: 'available', example: false, section: 'interpretation' },
+  { id: 'privacy', status: 'available', example: false, section: 'interpretation' }
 ] as const satisfies readonly HelpTopic[];
 
 export type HelpTopicId = (typeof HELP_TOPICS)[number]['id'];
+
+export const HELP_SECTIONS = ['concepts', 'charts', 'data', 'simulation', 'interpretation'] as const;
 
 export const helpTopic = (id: HelpTopicId): HelpTopic => HELP_TOPICS.find((t) => t.id === id)!;
 

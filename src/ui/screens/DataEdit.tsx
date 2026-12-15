@@ -13,6 +13,7 @@ import { setConfirmed, setDraft } from '../../app/workspace';
 import type { ImportIssue } from '../../domain/codes';
 import type { GroupMeta, Observation, Project } from '../../domain/types';
 import { isValidYear } from '../../domain/validate';
+import { Help } from '../components/Help';
 import { Icon, IssueTable, Notice, TableScroll } from '../components/ui';
 import { useApp } from '../context';
 import { fmtEuro, fmtInt, localizeDecimal } from '../format';
@@ -275,7 +276,10 @@ export function DataEdit(): JSX.Element {
     <div class="stack">
       <Notice kind="info">{tr.t('edit.intro')}</Notice>
       <section aria-labelledby="add-h">
-        <h2 id="add-h">{tr.t('edit.addTitle')}</h2>
+        <div class="hh">
+          <h2 id="add-h">{tr.t('edit.addTitle')}</h2>
+          <Help topic="numberInput" />
+        </div>
         <form class="add-form" onSubmit={add} noValidate>
           <ObservationFields state={form} errors={errors} onChange={setForm} groups={groups} idPrefix="add" />
           <p class="hint">{tr.t('edit.formHint')}</p>
@@ -387,7 +391,9 @@ export function DataGroups(): JSX.Element {
   };
   return (
     <div class="stack">
-      <Notice kind="info">{tr.t('groups.intro')}</Notice>
+      <Notice kind="info">
+        {tr.t('groups.intro')} <Help topic="groups" />
+      </Notice>
       <ChangesBar />
       <div class="group-list">
         {groups.map((g) => {
@@ -424,7 +430,10 @@ export function DataGroups(): JSX.Element {
                     <input value={form.basis} maxLength={2000} onInput={(e) => setForm({ ...form, basis: (e.currentTarget as HTMLInputElement).value })} />
                   </label>
                   <div class={`field${form.error ? ' invalid' : ''}`}>
-                    <label for={`breaks-${g.key}`}>{tr.t('groups.breaks')}</label>
+                    <span class="hh-inline">
+                      <label for={`breaks-${g.key}`}>{tr.t('groups.breaks')}</label>
+                      <Help topic="breaks" />
+                    </span>
                     <input
                       id={`breaks-${g.key}`}
                       value={form.breaks}

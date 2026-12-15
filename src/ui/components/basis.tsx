@@ -2,10 +2,10 @@
 import type { JSX } from 'preact';
 import { mul, rat } from '../../math/rational';
 import { useApp } from '../context';
-import { localizeDecimal } from '../format';
+import { localizeDecimal, type Lang } from '../format';
 import { toFixed } from '../../math/rational';
 
-export function epsilonPpText(e: { n: bigint; d: bigint }, lang: 'de' | 'en'): string {
+export function epsilonPpText(e: { n: bigint; d: bigint }, lang: Lang): string {
   // bis zu 4 Nachkommastellen, ohne nachgestellte Nullen
   const s = toFixed(mul(e, rat(100n)), 4).replace(/\.?0+$/, '');
   return localizeDecimal(s === '' ? '0' : s, lang);

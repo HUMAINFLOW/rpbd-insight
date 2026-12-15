@@ -1,4 +1,5 @@
 /** UI-Hilfen ohne DOM: exakte, lokalisierte Formatierung; vollständige DE/EN-Wörterbücher; Version. */
+import { GENERAL, RULES } from '../../src/insight/rules';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +10,7 @@ import uiEn from '../../src/i18n/ui.en.json';
 import { fmtEuro, fmtInt, fmtPercent, fmtPp, localizeDecimal } from '../../src/ui/format';
 import { safeFileName } from '../../src/ui/files';
 import { translate, translator } from '../../src/ui/translate';
-import { HELP_TOPICS, helpKeys } from '../../src/ui/help/topics';
+import { HELP_SECTIONS, HELP_TOPICS, helpKeys } from '../../src/ui/help/topics';
 import { APP_VERSION } from '../../src/ui/version';
 
 const NB = ' ';
@@ -83,6 +84,14 @@ describe('Lokalisierung (Spez. §5.2, vollständige Übersetzungsdateien)', () =
     for (const [prefix, values] of Object.entries(dynamic)) for (const v of values) used.add(`${prefix}.${v}`);
     // Hilfethemen (AP03): Schlüssel aus dem Themenregister
     for (const t of HELP_TOPICS) for (const k of helpKeys(t)) used.add(k);
+    for (const sec of HELP_SECTIONS) used.add(`method.guide.section.${sec}`);
+    // Interpretation (AP03.1): ein Text je Regel (C-DIR/C-EXCL je Analyse/Szenario), Teile, Belege, Kohortennamen
+    const VARIANTS: Record<string, readonly string[]> = { 'C-DIR': ['analysis', 'scenario'], 'C-EXCL': ['analysis', 'scenario'], 'L-LEVEL': ['', 'noN'] };
+    for (const id of [...RULES.map((r) => r.id), ...GENERAL.map((g) => g.id), 'NA', 'L-LEVEL', 'L-SMALLN', 'L-EXCL'])
+      for (const v of VARIANTS[id] ?? ['']) used.add(v ? `insight.${id}.${v}` : `insight.${id}`);
+    for (const part of ['observation', 'relation', 'explanation', 'limitation']) used.add(`insight.part.${part}`);
+    for (const r of RULES) for (const f of [...r.requires, ...(r.cites ?? [])]) used.add(`insight.fact.${f.split('.')[1]}`);
+    for (const c of ['dynamic', 'fixed', 'aggregate']) used.add(`insight.cohortName.${c}`);
     const missing = [...used].filter((k) => !(k in de));
     expect(missing).toEqual([]);
     const unused = Object.keys(de).filter((k) => !used.has(k));

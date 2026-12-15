@@ -70,7 +70,7 @@ function interpretOne(c: Comparison): GroupInterpretation {
   const fired: Statement[] = [];
   for (const r of RULES) {
     if (!applicable(r) || !r.requires.every((p) => available(c, p)) || !r.when(x)) continue;
-    const evidence: Evidence[] = r.requires.map((p) => {
+    const evidence: Evidence[] = [...r.requires, ...(r.cites ?? [])].map((p) => {
       const [side, fact] = p.split('.') as ['a' | 'b' | 'context', string];
       return { side, fact };
     });

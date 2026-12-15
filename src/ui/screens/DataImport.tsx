@@ -12,6 +12,7 @@ import type { ImportIssue } from '../../domain/codes';
 import { LIMITS } from '../../import/base';
 import { importFile, type ImportPreview } from '../../import/pipeline';
 import type { NumberLocale } from '../../import/values';
+import { Help } from '../components/Help';
 import { IssueTable, Notice, Segmented } from '../components/ui';
 import { useApp } from '../context';
 import { fmtInt } from '../format';
@@ -102,7 +103,9 @@ export function DataImport(): JSX.Element {
           <span class="step-no">1</span>
           {tr.t('import.step1')}
         </h2>
-        <p>{tr.t('import.formatHelp')}</p>
+        <p>
+          {tr.t('import.formatHelp')} <Help topic="importFormat" />
+        </p>
         <label class="filepick">
           <input type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onChange={(e) => void onFile(e.currentTarget as HTMLInputElement)} data-testid="import-file" />
           <span class="btn">{tr.t('import.choose')}</span>
@@ -122,6 +125,7 @@ export function DataImport(): JSX.Element {
             <Segmented
               name="locale"
               legend={tr.t('import.locale')}
+              legendExtra={<Help topic="importLocale" />}
               value={locale}
               options={[
                 { value: 'de', label: tr.t('locale.de') },
@@ -136,6 +140,7 @@ export function DataImport(): JSX.Element {
             <Segmented
               name="idmode"
               legend={tr.t('import.idMode')}
+              legendExtra={<Help topic="idMode" />}
               value={idMode}
               options={[
                 { value: 'global', label: tr.t('idMode.global') },

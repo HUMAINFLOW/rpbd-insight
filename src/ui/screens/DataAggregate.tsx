@@ -12,6 +12,7 @@ import { isValidYear } from '../../domain/validate';
 import type { LangCode } from '../../i18n/languages';
 import { ForeignFormat, useOnLangChange } from '../components/NumberInput';
 import { foreignInvalid, inputFormat, parseValue, relocalize, type NumberKind } from '../localizedInput';
+import { Help } from '../components/Help';
 import { Notice, Segmented, TableScroll } from '../components/ui';
 import { useApp } from '../context';
 import { fmtEuro, fmtEuroExact, fmtPercent } from '../format';
@@ -124,7 +125,7 @@ export function DataAggregate(): JSX.Element {
   return (
     <div class="stack">
       <Notice kind="info">
-        {tr.code('AGGREGATE_MODE_LIMITATION')} {tr.t('aggregate.limitation')}
+        {tr.code('AGGREGATE_MODE_LIMITATION')} {tr.t('aggregate.limitation')} <Help topic="aggregate" />
       </Notice>
       <section aria-labelledby="agg-add">
         <h2 id="agg-add">{tr.t('aggregate.addTitle')}</h2>

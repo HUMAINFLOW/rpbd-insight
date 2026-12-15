@@ -1656,6 +1656,7 @@ table.data {
   font-size: 16px;
 }
 .help-example {
+  white-space: pre-line;
   padding: 8px 10px;
   background: var(--plane);
   border-radius: 4px;
@@ -1664,6 +1665,187 @@ table.data {
 .help-more,
 .help-close {
   margin-left: -10px;
+}
+
+/* RPBD Guide – Verzeichnis aller Themen und Glossar auf der Methodenseite (AP03.1) */
+.guide-section {
+  margin: 22px 0 8px;
+}
+.guide-section h3 {
+  font-family: var(--sans);
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.guide-topic {
+  border-top: 1px solid var(--rule-soft);
+}
+.guide-topic:last-child {
+  border-bottom: 1px solid var(--rule-soft);
+}
+.guide-topic summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-family: var(--sans);
+  font-weight: 600;
+  color: var(--ink);
+}
+.guide-topic summary:hover {
+  color: var(--petrol-ink);
+}
+.guide-topic[open] summary {
+  color: var(--petrol-ink);
+}
+.guide-topic > p {
+  margin-top: 0;
+}
+.guide-topic .example {
+  margin-bottom: 14px;
+}
+.guide-example {
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+}
+.glossary th[scope='row'] {
+  font-weight: 600;
+}
+.glossary td,
+.glossary th {
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ RPBD INSIGHT (AP03.1)
+   Interpretation ist eine eigene Fläche (Ebene statt Papier), der Guide bleibt das weiße Kästchen mit Petrol-Kante.
+   Die vier Teile tragen ihren Namen als Text; mögliche Erklärungen sind zusätzlich gestrichelt markiert (Hypothese),
+   analog zur Schraffur hypothetischer Szenariowerte – nie nur über Farbe. */
+.panel.insight {
+  border-top: 0;
+  background: var(--plane);
+  border-radius: 8px;
+  padding: 22px clamp(16px, 2.4vw, 28px) 16px;
+}
+.insight h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ins-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--petrol-deep);
+  color: var(--paper);
+}
+.ins-mark .icon {
+  width: 16px;
+  height: 16px;
+}
+.insight .panel-sub {
+  margin-bottom: 8px;
+}
+.insight .panel-basis {
+  margin-bottom: 4px;
+}
+.ins-groups {
+  margin-top: 10px;
+}
+.ins-group {
+  padding: 14px 0 12px;
+  border-top: 1px solid var(--rule);
+}
+.ins-group h4,
+.ins-general h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 16px;
+}
+.ins-list {
+  list-style: none;
+  margin: 10px 0 4px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.ins-item {
+  display: grid;
+  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
+  gap: 2px 18px;
+  align-items: start;
+}
+.ins-part {
+  font-size: 14px;
+  line-height: 1.5;
+  padding-top: 1px;
+  color: var(--ink-2);
+}
+.ins-text {
+  margin: 0;
+  max-width: 78ch;
+  font-size: 16px;
+}
+.ins-explanation .ins-text {
+  padding-left: 10px;
+  border-left: 2px dashed var(--rule-strong);
+}
+.ins-limitation .ins-part {
+  color: var(--ink-2);
+}
+.ins-repeat .ins-part {
+  visibility: hidden;
+}
+.ins-notes {
+  gap: 6px;
+}
+.ins-evidence {
+  grid-column: 2;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  max-width: 78ch;
+}
+/* Guide-Verweise im Fließtext: Symbol in Zeilenhöhe, damit der Zeilenabstand ruhig bleibt */
+.ins-text .help-btn,
+.lead .help-btn,
+.notice .help-btn {
+  width: 24px;
+  height: 24px;
+  vertical-align: -6px;
+}
+.ins-na .ins-text {
+  color: var(--ink-2);
+}
+.ins-toggle {
+  margin-left: -10px;
+}
+.ins-general {
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+}
+.ins-general h4 {
+  font-size: 15px;
+}
+.ins-general .ins-text {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.ins-version {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+@media (max-width: 560px) {
+  .ins-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ins-evidence {
+    grid-column: 1;
+  }
+  .ins-repeat .ins-part {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------ Simulation (AP03) */
