@@ -93,5 +93,10 @@
  "CELL_LIMIT_EXCEEDED": "Zu viele belegte Zellen oder Zeichenketten (Zellgrenze).",
  "ISSUES_TRUNCATED": "Nicht alle Meldungen werden angezeigt; die Zählung ist vollständig.",
  "IMPORT_INCONSISTENT": "Interne Prüfung: Zeilen und Beobachtungen stimmen nicht überein. Import gesperrt.",
- "PROJECT_INVALID": "Projekt verletzt eine Grundregel (Schema, Währung, ID-Modus oder Gruppenangaben)."
+ "PROJECT_INVALID": "Projekt verletzt eine Grundregel (Schema, Währung, ID-Modus oder Gruppenangaben).",
+ "PROJECT_FILE_INVALID": "Die Projektdatei ist beschädigt oder entspricht nicht dem Format RPBD INSIGHT.",
+ "PROJECT_FILE_VERSION_UNSUPPORTED": "Diese Version der Projektdatei wird nicht unterstützt.",
+ "PROJECT_FILE_TOO_LARGE": "Die Projektdatei überschreitet das Größenlimit.",
+ "AGGREGATE_ROW_INVALID": "Aggregatzeile unvollständig oder ungültig.",
+ "AGGREGATE_DUPLICATE": "Für diese Gruppe, dieses Jahr und diese Basis gibt es bereits eine Aggregatzeile."
 }

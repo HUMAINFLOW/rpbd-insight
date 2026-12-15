@@ -1,0 +1,94 @@
+/** UI-Hilfen ohne DOM: exakte, lokalisierte Formatierung; vollständige DE/EN-Wörterbücher; Version. */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { REASON_CODES } from '../../src/domain/codes';
+import { rat } from '../../src/math/rational';
+import uiDe from '../../src/i18n/ui.de.json';
+import uiEn from '../../src/i18n/ui.en.json';
+import { fmtEuro, fmtInt, fmtPercent, fmtPp, localizeDecimal } from '../../src/ui/format';
+import { safeFileName } from '../../src/ui/files';
+import { translate, translator } from '../../src/ui/translate';
+import { APP_VERSION } from '../../src/ui/version';
+
+const NB = ' ';
+
+describe('Formatierung (exakt, kaufmännisch gerundet, lokalisiert)', () => {
+  it('Prozent und Prozentpunkte aus Brüchen, Grenze bei ,05 korrekt (keine Gleitkommarundung)', () => {
+    expect(fmtPercent(rat(1n, 3n), 'de')).toBe(`33,3${NB}%`);
+    expect(fmtPercent(rat(1n, 3n), 'en')).toBe('33.3%');
+    expect(fmtPercent(rat(13n, 10n), 'de')).toBe(`130,0${NB}%`);
+    // 0,00345 → 0,345 % → 0,3 % ; 0,0035 → 0,35 → 0,4 (half away from zero) ; −0,0035 → −0,4
+    expect(fmtPercent(rat(35n, 10000n), 'de')).toBe(`0,4${NB}%`);
+    expect(fmtPp(rat(-35n, 10000n), 'de')).toBe(`−0,4${NB}Pp`);
+    expect(fmtPp(rat(947058824n, 1000000000n), 'de', 2)).toBe(`+94,71${NB}Pp`);
+    expect(fmtPp(rat(-4n, 100000n), 'en')).toBe(`0.0${NB}pp`);
+    expect(fmtPp(rat(0n), 'de')).toBe(`0,0${NB}Pp`);
+    expect(fmtPp(null, 'de')).toBe('–');
+  });
+  it('Euro aus Cent und aus halben Cent (Median), Gruppierung', () => {
+    expect(fmtEuro(5_500_000n, 'de')).toBe(`55.000,00${NB}€`);
+    expect(fmtEuro(5_500_000n, 'en')).toBe('€55,000.00');
+    expect(fmtEuro(rat(11n, 2n), 'de')).toBe(`0,06${NB}€`);
+    expect(fmtEuro(123_456_789_00n, 'de', 0)).toBe(`123.456.789${NB}€`);
+    expect(localizeDecimal('-1234.5', 'de')).toBe('−1.234,5');
+    expect(localizeDecimal('1234', 'de')).toBe('1.234');
+    expect(localizeDecimal('1234.5', 'de', false)).toBe('1234,5');
+    expect(fmtInt(50000, 'de')).toBe('50.000');
+  });
+  it('Dateinamen für Projektdateien: nur unbedenkliche Zeichen, Endung erzwungen', () => {
+    expect(safeFileName('../../etc/passwd', '.json')).toBe('etcpasswd.json');
+    expect(safeFileName('Projekt „Q4“ 2026', '.json')).toBe('Projekt Q4 2026.json');
+    expect(safeFileName('', '.json')).toBe('RPBD-Projekt.json');
+    expect(safeFileName('x.json', '.json')).toBe('x.json');
+  });
+});
+
+describe('Lokalisierung (Spez. §5.2, vollständige Übersetzungsdateien)', () => {
+  const de = uiDe as Record<string, string>;
+  const en = uiEn as Record<string, string>;
+  const ph = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+  it('DE und EN haben dieselben Schlüssel, keine leeren Texte, dieselben Platzhalter', () => {
+    expect(Object.keys(de).sort()).toEqual(Object.keys(en).sort());
+    for (const k of Object.keys(de)) {
+      expect(de[k]!.trim(), k).not.toBe('');
+      expect(en[k]!.trim(), k).not.toBe('');
+      expect(ph(en[k]!), k).toEqual(ph(de[k]!));
+    }
+  });
+  it('jeder im UI-Code verwendete Schlüssel existiert; dynamische Schlüssel vollständig', () => {
+    const SRC = new URL('../../src/ui', import.meta.url).pathname;
+    const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : /\.tsx?$/.test(f) ? [join(d, f)] : []));
+    const code = files(SRC).map((f) => readFileSync(f, 'utf8')).join('\n');
+    const used = new Set([...code.matchAll(/\bt\(\s*'([^']+)'/g)].map((m) => m[1]!));
+    for (const m of code.matchAll(/\?\s*'([a-z]+\.[A-Za-z.]+)'\s*:\s*'([a-z]+\.[A-Za-z.]+)'/g)) used.add(m[1]!).add(m[2]!);
+    const dynamic: Record<string, readonly string[]> = {
+      basisName: ['BASE', 'TOTAL'],
+      class: ['DIVERGENCE', 'CONVERGENCE', 'STABLE'],
+      cohort: ['dynamic', 'fixed'],
+      'edit.state': ['added', 'updated', 'removed'],
+      change: ['add', 'update', 'remove'],
+      idMode: ['global', 'perGroup'],
+      locale: ['de', 'en'],
+      severity: ['error', 'warning', 'info'],
+      source: ['demo', 'import', 'manual', 'file', 'aggregate']
+    };
+    for (const [prefix, values] of Object.entries(dynamic)) for (const v of values) used.add(`${prefix}.${v}`);
+    const missing = [...used].filter((k) => !(k in de));
+    expect(missing).toEqual([]);
+    const unused = Object.keys(de).filter((k) => !used.has(k));
+    expect(unused).toEqual([]);
+  });
+  it('Übersetzer: Platzhalter, fehlende Schlüssel sichtbar, Codes in beiden Sprachen', () => {
+    expect(translate({ a: 'Hallo {n}' }, 'a', { n: 3 })).toBe('Hallo 3');
+    expect(translate({}, 'fehlt')).toBe('⟦fehlt⟧');
+    for (const c of REASON_CODES) {
+      expect(translator('de').code(c)).not.toContain('⟦');
+      expect(translator('en').code(c)).not.toContain('⟦');
+    }
+  });
+  it('Versionskennung der Oberfläche entspricht package.json', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+    expect(APP_VERSION).toBe(pkg.version);
+  });
+});

@@ -1,0 +1,196 @@
+/** App-Hülle: Kopfzeile, Navigation, Vertraulichkeitsleiste, Bildschirme, Fußzeile. Zustand ausschließlich im RAM. */
+import type { JSX } from 'preact';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { aggregateOverview, buildOverview, type GroupView, type Overview } from '../app/viewmodel';
+import { hasData, initialWorkspace, loadDemo, type Workspace } from '../app/workspace';
+import { METHOD_VERSIONS } from '../domain/types';
+import { AppContext, type AppState, type DataTab, type Route } from './context';
+import type { Lang } from './format';
+import { initialLang, saveLang } from './prefs';
+import { Analysis } from './screens/Analysis';
+import { Data } from './screens/Data';
+import { Method } from './screens/Method';
+import { OverviewScreen } from './screens/Overview';
+import { Settings } from './screens/Settings';
+import { Start } from './screens/Start';
+import { translator } from './translate';
+import { APP_VERSION } from './version';
+
+export function BrandMark(): JSX.Element {
+  // Drei Schichten unterschiedlicher Breite: das Bohrkern-Motiv der Übersicht
+  return (
+    <svg class="brandmark" width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">
+      <rect x="6" y="1" width="16" height="5" rx="2.5" />
+      <rect x="2" y="8.5" width="24" height="5" rx="2.5" />
+      <rect x="9" y="16" width="10" height="5" rx="2.5" />
+    </svg>
+  );
+}
+
+export function App(): JSX.Element {
+  const [lang, setLangState] = useState<Lang>(initialLang);
+  const [ws, setWs] = useState<Workspace>(initialWorkspace);
+  const [route, setRoute] = useState<Route>('start');
+  const [dataTab, setDataTab] = useState<DataTab>('import');
+  const [live, setLive] = useState('');
+  const mainRef = useRef<HTMLElement>(null);
+  const routeRef = useRef<Route>('start');
+  const tr = useMemo(() => translator(lang), [lang]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = tr.t('app.documentTitle');
+  }, [lang, tr]);
+
+  const update = useCallback((f: (w: Workspace) => Workspace) => setWs((w) => f(w)), []);
+
+  const setLang = useCallback(
+    (l: Lang) => {
+      setLangState(l);
+      saveLang(l);
+      // Unveränderte Demodaten: Bezeichnungen in der neuen Sprache (Werte identisch, E-09)
+      setWs((w) => (w.source?.kind === 'demo' && !w.source.modified && w.draft === null ? { ...loadDemo(w, l), settings: w.settings, revision: w.revision } : w));
+    },
+    []
+  );
+
+  const go = useCallback((r: Route, tab?: DataTab) => {
+    const pageChange = r !== routeRef.current;
+    routeRef.current = r;
+    setRoute(r);
+    if (tab) setDataTab(tab);
+    if (!pageChange) return; // Tabwechsel innerhalb einer Seite: Fokus bleibt in der Tab-Leiste
+    window.scrollTo(0, 0);
+    // Seitenwechsel: Fokus auf die neue Seitenüberschrift (Screenreader, Tastatur)
+    requestAnimationFrame(() => mainRef.current?.querySelector<HTMLElement>('h1')?.focus());
+  }, []);
+
+  const announce = useCallback((m: string) => {
+    setLive('');
+    requestAnimationFrame(() => setLive(m));
+  }, []);
+
+  const derived = useMemo((): { overview: Overview | null; groups: readonly GroupView[]; years: readonly number[]; error: string | null } => {
+    try {
+      if (ws.mode === 'individual' && ws.project && ws.project.observations.length > 0) {
+        const o = buildOverview(ws.project, ws.settings);
+        return { overview: o, groups: o.groups, years: o.years, error: null };
+      }
+      if (ws.mode === 'aggregate' && ws.aggregates.length > 0) {
+        const a = aggregateOverview(ws.aggregates, ws.settings);
+        return { overview: null, groups: a.groups, years: a.years, error: null };
+      }
+    } catch {
+      return { overview: null, groups: [], years: [], error: 'compute' };
+    }
+    return { overview: null, groups: [], years: [], error: null };
+  }, [ws.project, ws.aggregates, ws.mode, ws.settings]);
+
+  const data = hasData(ws);
+  const state: AppState = { tr, lang, setLang, ws, update, route, dataTab, go, announce, ...derived };
+  const nav: { r: Route; label: string; needsData: boolean }[] = [
+    { r: 'overview', label: tr.t('nav.overview'), needsData: true },
+    { r: 'data', label: tr.t('nav.data'), needsData: false },
+    { r: 'analysis', label: tr.t('nav.analysis'), needsData: true },
+    { r: 'method', label: tr.t('nav.method'), needsData: false }
+  ];
+  const visibleNav = nav.filter((n) => (n.r === 'data' ? ws.mode !== null : !n.needsData || data));
+
+  const screen = (() => {
+    switch (route) {
+      case 'overview':
+        return data ? <OverviewScreen /> : <Start />;
+      case 'analysis':
+        return data ? <Analysis /> : <Start />;
+      case 'data':
+        return ws.mode !== null ? <Data /> : <Start />;
+      case 'method':
+        return <Method />;
+      case 'settings':
+        return <Settings />;
+      default:
+        return <Start />;
+    }
+  })();
+
+  return (
+    <AppContext.Provider value={state}>
+      <a class="skip" href="#main">
+        {tr.t('app.skip')}
+      </a>
+      <header class="masthead">
+        <div class="masthead-inner">
+          <button class="brand" onClick={() => go(data ? 'overview' : 'start')}>
+            <BrandMark />
+            <span class="brand-text">
+              <span class="product">RPBD INSIGHT</span>
+              <span class="lab">HUMAINFLOW Research Lab</span>
+            </span>
+            <span class="sr-only">, {tr.t('app.homeLabel')}</span>
+          </button>
+          <nav class="mainnav" aria-label={tr.t('nav.label')}>
+            <ul>
+              {!data && ws.mode === null && (
+                <li>
+                  <a href="#start" aria-current={route === 'start' ? 'page' : undefined} onClick={(e) => (e.preventDefault(), go('start'))}>
+                    {tr.t('nav.start')}
+                  </a>
+                </li>
+              )}
+              {visibleNav.map((n) => (
+                <li key={n.r}>
+                  <a href={`#${n.r}`} aria-current={route === n.r ? 'page' : undefined} onClick={(e) => (e.preventDefault(), go(n.r))}>
+                    {n.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div class="masthead-tools">
+            <div class="langswitch" role="group" aria-label={tr.t('settings.language')}>
+              {(['de', 'en'] as const).map((l) => (
+                <button key={l} lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <a href="#settings" class={`toollink${route === 'settings' ? ' active' : ''}`} aria-current={route === 'settings' ? 'page' : undefined} onClick={(e) => (e.preventDefault(), go('settings'))}>
+              {tr.t('nav.settings')}
+            </a>
+          </div>
+        </div>
+      </header>
+      {ws.mode !== null && (
+        <div class="confidential" role="note">
+          <div class="confidential-inner">
+            <span class="conf-label">{tr.t('app.analystView')}</span>
+            <span>{tr.t('app.confidentialNote')}</span>
+          </div>
+        </div>
+      )}
+      <main id="main" ref={mainRef} tabIndex={-1}>
+        {derived.error && (
+          <div class="page">
+            <p class="notice notice-error" role="alert">
+              {tr.t('app.computeError')}
+            </p>
+          </div>
+        )}
+        {screen}
+      </main>
+      <footer class="colophon">
+        <div class="colophon-inner">
+          <p>
+            <strong>RPBD INSIGHT</strong> {tr.t('app.version', { version: APP_VERSION })}
+          </p>
+          <p>{tr.t('app.methodVersion', { version: METHOD_VERSIONS.core })}</p>
+          <p>{tr.t('app.localOnly')}</p>
+          <p>{tr.t('app.lab')}</p>
+        </div>
+      </footer>
+      <div class="sr-only" aria-live="polite" role="status">
+        {live}
+      </div>
+    </AppContext.Provider>
+  );
+}

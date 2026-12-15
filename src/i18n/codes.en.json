@@ -93,5 +93,10 @@
  "CELL_LIMIT_EXCEEDED": "Too many populated cells or strings.",
  "ISSUES_TRUNCATED": "Not all messages are shown; the count is complete.",
  "IMPORT_INCONSISTENT": "Internal check: rows and observations do not match. Import blocked.",
- "PROJECT_INVALID": "Project violates a basic rule (schema, currency, ID mode or group data)."
+ "PROJECT_INVALID": "Project violates a basic rule (schema, currency, ID mode or group data).",
+ "PROJECT_FILE_INVALID": "The project file is damaged or not in the RPBD INSIGHT format.",
+ "PROJECT_FILE_VERSION_UNSUPPORTED": "This project file version is not supported.",
+ "PROJECT_FILE_TOO_LARGE": "The project file exceeds the size limit.",
+ "AGGREGATE_ROW_INVALID": "Aggregate row is incomplete or invalid.",
+ "AGGREGATE_DUPLICATE": "There is already an aggregate row for this group, year and basis."
 }

@@ -7,7 +7,7 @@
  */
 declare const PRIVACY_SAFE: unique symbol;
 
-export const PRIVACY_POLICY_ID = 'PRIV-POLICY-1' as const;
+export const PRIVACY_POLICY_ID = 'PRIV-POLICY-1.1' as const;
 
 export interface PrivacySafeResult {
   readonly [PRIVACY_SAFE]: true;

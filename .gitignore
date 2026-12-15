@@ -1,2 +1,6 @@
 node_modules/
 out/
+dist/
+dist-offline/
+test-results/
+playwright-report/

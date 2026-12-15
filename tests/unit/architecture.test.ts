@@ -1,8 +1,11 @@
 /**
- * Architekturregeln (ADR-0001, Spez. §9.2, §7.3):
- *  - Engine/Import ohne DOM, Netzwerk, Speicher-APIs, Uhr, Zufall, eval, Konsolenausgaben.
- *  - Schichtrichtung: math ← domain ← engine; import → domain/math; privacy → domain/math.
- *  - Einzige Laufzeitabhängigkeit: fflate, nur in src/import/zip.ts.
+ * Architekturregeln (ADR-0001, ADR-0003, Spez. §9.2, §7.3):
+ *  - Engine/Import/App ohne DOM, Netzwerk, Speicher-APIs, Uhr, Zufall, eval, Konsolenausgaben.
+ *  - UI ohne Netzwerk, eval, Worker, Service Worker, HTML-Strings (innerHTML u. ä.) und Konsolenausgaben;
+ *    Web Storage ausschließlich in ui/prefs.ts (nur UI-Präferenzen, Spez. §5.3).
+ *  - Schichtrichtung: math ← domain ← engine ← app ← ui; import → domain/math; privacy → domain/math.
+ *    Die UI greift nie direkt auf die Engine zu, sondern über src/app.
+ *  - Laufzeitabhängigkeiten: fflate nur in src/import/zip.ts, preact nur in src/ui.
  *  - Künftige Ausgabemodule (reports, advisor, ui/communication) dürfen nicht aus engine importieren.
  *  - Jeder Code hat DE- und EN-Text (keine hart codierten UI-Texte in der Engine).
  */
@@ -17,7 +20,7 @@ const SRC = new URL('../../src', import.meta.url).pathname;
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
-    return statSync(p).isDirectory() ? files(p) : p.endsWith('.ts') ? [p] : [];
+    return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(p) ? [p] : [];
   });
 }
 const all = files(SRC).map((p) => ({ path: relative(SRC, p), code: readFileSync(p, 'utf8') }));
@@ -26,10 +29,28 @@ const imports = (s: string): string[] => [...s.matchAll(/^\s*(?:import|export)[^
 const layer = (path: string): string => path.split('/')[0]!;
 
 describe('Architekturregeln', () => {
-  it('keine verbotenen Laufzeit-APIs in src/', () => {
+  it('keine verbotenen Laufzeit-APIs in src/ (außerhalb der UI)', () => {
     const forbidden = /\b(window|document|fetch|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|caches|navigator|importScripts|eval|Date\.now|Math\.random|console)\b|new\s+(Date|Function|Worker)\b/;
-    const hits = all.filter((f) => forbidden.test(stripComments(f.code))).map((f) => `${f.path}: ${stripComments(f.code).match(forbidden)![0]}`);
+    const hits = all
+      .filter((f) => layer(f.path) !== 'ui')
+      .filter((f) => forbidden.test(stripComments(f.code)))
+      .map((f) => `${f.path}: ${stripComments(f.code).match(forbidden)![0]}`);
     expect(hits).toEqual([]);
+  });
+  it('UI: kein Netzwerk, kein eval, keine Worker/Service Worker, keine HTML-Strings, keine Konsolenausgaben', () => {
+    const forbidden = /\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|serviceWorker|indexedDB|caches|importScripts|eval|console|innerHTML|outerHTML|insertAdjacentHTML|dangerouslySetInnerHTML|Math\.random)\b|document\.write|new\s+(Function|Worker|SharedWorker|Image)\b|\bimport\(/;
+    const hits = all
+      .filter((f) => layer(f.path) === 'ui')
+      .filter((f) => forbidden.test(stripComments(f.code)))
+      .map((f) => `${f.path}: ${stripComments(f.code).match(forbidden)![0]}`);
+    expect(hits).toEqual([]);
+  });
+  it('Web Storage nur in ui/prefs.ts und dort nur der Sprachschlüssel', () => {
+    const users = all.filter((f) => /\b(localStorage|sessionStorage)\b/.test(stripComments(f.code))).map((f) => f.path);
+    expect(users).toEqual(['ui/prefs.ts']);
+    const prefs = all.find((f) => f.path === 'ui/prefs.ts')!.code;
+    expect(prefs).not.toMatch(/sessionStorage/);
+    expect(prefs).toMatch(/lang/);
   });
   it('Schichtrichtung wird eingehalten', () => {
     const allowed: Record<string, string[]> = {
@@ -38,6 +59,8 @@ describe('Architekturregeln', () => {
       engine: ['engine', 'domain', 'math'],
       import: ['import', 'domain', 'math'],
       privacy: ['privacy', 'domain', 'math'],
+      app: ['app', 'domain', 'math', 'engine', 'import'],
+      ui: ['ui', 'app', 'domain', 'math', 'import', 'privacy', 'i18n'],
       i18n: ['i18n'],
       'index.ts': ['domain', 'math', 'engine', 'import', 'privacy']
     };
@@ -46,7 +69,8 @@ describe('Architekturregeln', () => {
       const from = layer(f.path);
       for (const imp of imports(f.code)) {
         if (!imp.startsWith('.')) {
-          if (!(imp === 'fflate' && f.path === 'import/zip.ts')) violations.push(`${f.path} → Paket ${imp}`);
+          const ok = (imp === 'fflate' && f.path === 'import/zip.ts') || (/^preact(\/hooks)?$/.test(imp) && layer(f.path) === 'ui');
+          if (!ok) violations.push(`${f.path} → Paket ${imp}`);
           continue;
         }
         const target = layer(relative(SRC, join(SRC, f.path, '..', imp)));

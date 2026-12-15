@@ -1,26 +1,37 @@
 {
   "name": "rpbd-insight",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
-  "description": "RPBD INSIGHT – Research Core (AP01): RPBD-Engine, Import, Tests",
+  "description": "RPBD INSIGHT – Research Core und Analytics (AP02): Engine, Import, Analystenoberfläche",
   "type": "module",
-  "engines": { "node": ">=22.0.0" },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tests.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json && tsc -p tsconfig.tests.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "crosscheck": "tsx tools/export-results.ts out/engine_results.json && python3 reference/compare.py out/engine_results.json reference/expected_values.json",
-    "verify": "npm run typecheck && npm run test:coverage && npm run crosscheck"
+    "build": "vite build && tsx tools/build-offline.ts",
+    "e2e": "playwright test",
+    "verify": "npm run typecheck && npm run test:coverage && npm run crosscheck && npm run build",
+    "verify:e2e": "npm run build && playwright test"
   },
   "dependencies": {
-    "fflate": "0.8.3"
+    "fflate": "0.8.3",
+    "preact": "11.3.0"
   },
   "devDependencies": {
+    "@fontsource-variable/source-sans-3": "5.3.2",
+    "@fontsource-variable/source-serif-4": "5.3.2",
+    "@playwright/test": "1.63.0",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
+    "axe-core": "4.14.1",
     "fast-check": "4.11.0",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   }
 }
