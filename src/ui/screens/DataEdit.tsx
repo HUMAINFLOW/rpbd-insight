@@ -5,7 +5,7 @@
  */
 import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import { addObservation, applyDraft, confirmDraft, currentGroups, newDraft, parseObservationForm, removeObservation, revertChange, setGroup, updateAdded, updateObservation, type Change, type Draft, type FieldErrors, type ObservationForm } from '../../app/editor';
+import { addObservation, applyDraft, confirmDraft, currentGroups, emptyProject, newDraft, parseObservationForm, removeObservation, revertChange, setGroup, updateAdded, updateObservation, type Change, type Draft, type FieldErrors, type ObservationForm } from '../../app/editor';
 import { setConfirmed, setDraft } from '../../app/workspace';
 import type { ImportIssue } from '../../domain/codes';
 import type { GroupMeta, Observation, Project } from '../../domain/types';
@@ -18,11 +18,12 @@ import { fmtEuro, fmtInt, localizeDecimal } from '../format';
 const PAGE = 25;
 const EMPTY_FORM: ObservationForm = { groupKey: '', employeeId: '', year: '', base: '', allowance: '' };
 
+/** Entwurf zum aktuellen Projekt; ohne Projekt (Einstieg über „Daten importieren“) beginnt die Erfassung leer. */
 function useDraft(): { draft: Draft; project: Project; apply(f: (d: Draft) => Draft): void } {
   const { ws, update } = useApp();
-  const project = ws.project!;
+  const project = ws.project ?? emptyProject();
   const draft = ws.draft ?? newDraft(project);
-  return { draft, project, apply: (f) => update((w) => setDraft(w, f(w.draft ?? newDraft(w.project!)))) };
+  return { draft, project, apply: (f) => update((w) => setDraft(w, f(w.draft ?? newDraft(w.project ?? emptyProject())))) };
 }
 
 const amountInput = (c: bigint | null, lang: 'de' | 'en'): string => (c === null ? '' : localizeDecimal(toFixed(rat(c, 100n), 2), lang, false));
@@ -72,7 +73,7 @@ export function ChangesBar(): JSX.Element | null {
   const { tr, lang, ws, update, announce } = useApp();
   const [violations, setViolations] = useState<readonly (ImportIssue & { index?: number })[] | null>(null);
   const d = ws.draft;
-  if (!d || d.changes.length === 0) return violations ? null : null;
+  if (!d || d.changes.length === 0) return null;
   const applied = applyDraft(d);
   const describe = (c: Change): string => {
     if (c.kind === 'group') return tr.t(c.before ? 'change.groupUpdated' : 'change.groupAdded', { group: c.key });

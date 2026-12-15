@@ -143,6 +143,25 @@ test('Manuelle Erfassung: Entwurf, Verstoß sichtbar, Rücknahme, Übernahme nac
   clean(w);
 });
 
+test('Einstieg „Daten importieren“, dann Erfassen: leeres Projekt, Erfassung und Übernahme funktionieren', async ({ page }) => {
+  const w = await open(page);
+  await page.getByTestId('start-import').click();
+  await page.getByRole('tab', { name: 'Erfassen und bearbeiten' }).click();
+  await expect(page.locator('table.editable')).toContainText('Noch keine Beobachtungen');
+  for (const [id, base] of [['P1', '40.000'], ['P2', '60.000']] as const) {
+    await page.getByLabel('Gruppe', { exact: true }).first().fill('G');
+    await page.getByLabel('Mitarbeiter-ID', { exact: true }).first().fill(id);
+    await page.getByLabel('Jahr', { exact: true }).first().fill('2026');
+    await page.getByLabel('Grundgehalt p. a.', { exact: true }).first().fill(base);
+    await page.getByLabel('Zulagen p. a.', { exact: true }).first().fill('0');
+    await page.getByTestId('add-observation').click();
+  }
+  await page.getByTestId('draft-confirm').click();
+  await nav(page, 'Übersicht');
+  await expect(page.locator('.figure-value')).toHaveText('40,0\u00a0%');
+  clean(w);
+});
+
 test('Projektdatei: Speichern nur nach Bestätigung, Öffnen mit Prüfung, manipulierte Datei abgelehnt', async ({ page }) => {
   const w = await open(page);
   await page.getByTestId('start-demo').click();
