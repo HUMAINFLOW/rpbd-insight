@@ -4,7 +4,7 @@
  * Alle Zellen sind Text; Zahlen werden erst mit ausdrücklich gewählter Locale interpretiert.
  */
 import type { ImportIssue } from '../domain/codes';
-import { ImportError, LIMITS, decodeUtf8Strict, hasUtf16Bom, type Cell, type Grid, type Limits } from './base';
+import { ImportError, LIMITS, decodeUtf8Strict, hasUtf16Bom, type Cell, type Grid, type Limits, type SparseRow } from './base';
 
 export type CsvDelimiter = ';' | ',' | '\t';
 
@@ -115,11 +115,20 @@ export function parseCsv(bytes: Uint8Array, opts: { delimiter?: CsvDelimiter } =
 
   // Gleiche Spaltenzahl wie die Kopfzeile; überzählige Felder nur, wenn leer
   const width = rows[0]?.length ?? 0;
-  const cells: Cell[][] = rows.map((r, idx) => {
+  let stored = 0;
+  const cells: SparseRow[] = rows.map((r, idx) => {
     if (r.length < width || r.slice(width).some((x) => x.trim() !== '')) {
       throw new ImportError('CSV_RAGGED_ROW', undefined, { row: rowNumbers[idx]! });
     }
-    return r.slice(0, width).map((x): Cell => (x === '' ? { kind: 'empty' } : { kind: 'text', text: x }));
+    // dünn besetzt wie bei XLSX: nur belegte Felder, mit Zellgrenze (F-04)
+    const m = new Map<number, Cell>();
+    for (let c = 0; c < width; c++) {
+      const x = r[c]!;
+      if (x === '') continue;
+      if (++stored > limits.cells) throw new ImportError('CELL_LIMIT_EXCEEDED', { limit: limits.cells });
+      m.set(c, { kind: 'text', text: x });
+    }
+    return m;
   });
   return { grid: { source: 'csv', rows: cells, rowNumbers }, delimiter, issues: [] };
 }

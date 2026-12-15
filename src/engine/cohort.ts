@@ -4,6 +4,7 @@
  */
 import type { ReasonCode } from '../domain/codes';
 import { METHOD_VERSIONS, type AnalysisOptions, type Classification, type Project } from '../domain/types';
+import { assertValidProject, isValidYear } from '../domain/validate';
 import { cmp, div, rat, sub, type Rational } from '../math/rational';
 import { DEFAULT_OPTIONS, classify, definitionChangedBetween, payOf, personKey, validateOptions } from './analyze';
 import { mean, median, sortCents } from './stats';
@@ -67,9 +68,11 @@ export function fixedCohort(
     definitionChanged,
     memberKeys: []
   };
-  if (!Number.isInteger(fromYear) || !Number.isInteger(toYear) || fromYear >= toYear) {
+  // Jahresgrenzen VOR der jahresweisen Schleife (AP01.1)
+  if (!isValidYear(fromYear) || !isValidYear(toYear) || fromYear >= toYear) {
     return { ...empty, reasons: ['INTERVAL_INVALID'] };
   }
+  assertValidProject(project);
   const years: number[] = [];
   for (let y = fromYear; y <= toYear; y++) years.push(y);
 

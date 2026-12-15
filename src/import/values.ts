@@ -4,6 +4,7 @@
  */
 import type { ImportCode } from '../domain/codes';
 import { YEAR_MAX, YEAR_MIN } from '../domain/types';
+import { MAX_AMOUNT_CENTS } from '../domain/validate';
 import { CONTROL_CHARS, type Cell } from './base';
 
 export type NumberLocale = 'de' | 'en';
@@ -12,8 +13,7 @@ export type Parsed<T> =
   | { readonly ok: true; readonly value: T; readonly note?: ImportCode }
   | { readonly ok: false; readonly code: ImportCode; readonly params?: Readonly<Record<string, string | number>> };
 
-/** Obergrenze für Beträge: 10^12 € = 10^14 Cent (AMOUNT_OUT_OF_RANGE). */
-export const MAX_AMOUNT_CENTS = 10n ** 14n;
+export { MAX_AMOUNT_CENTS };
 const SPACES = /[    ]/;
 const CURRENCY_OTHER = /[$£¥₣₤₹₽]|\b(USD|GBP|CHF|JPY)\b/i;
 

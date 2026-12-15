@@ -17,6 +17,9 @@ export interface XlsxResult {
   readonly issues: readonly ImportIssue[];
 }
 
+/** Obergrenze für Formatvorlagen (Excel selbst erlaubt rund 64.000 Zellformate). */
+const MAX_STYLES = 65_536;
+
 const BUILTIN_DATE_FORMATS = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58]);
 
 /** Erkennt Datums-/Zeitformate in benutzerdefinierten Formatcodes. */
@@ -145,6 +148,8 @@ export function readXlsx(bytes: Uint8Array, opts: { sheetName?: string } = {}, l
         if (ln === 'si') {
           inSi = true;
           buf = '';
+          // Gemeinsame Zeichenketten zählen gegen die Zellgrenze (keine Speicherverstärkung, F-04)
+          if (shared.length >= limits.cells) throw new ImportError('CELL_LIMIT_EXCEEDED', { limit: limits.cells });
           if (self) shared.push('');
         } else if (ln === 'rPh') phonetic++;
         else if (ln === 't' && inSi && phonetic === 0 && !self) inT = true;
@@ -177,6 +182,7 @@ export function readXlsx(bytes: Uint8Array, opts: { sheetName?: string } = {}, l
         if (ln === 'numFmt') custom.set(Number(a.numFmtId), a.formatCode ?? '');
         else if (ln === 'cellXfs' && !self) inCellXfs = true;
         else if (ln === 'xf' && inCellXfs) xfIds.push(Number(a.numFmtId ?? '0'));
+        if (custom.size + xfIds.length > MAX_STYLES) throw new ImportError('CELL_LIMIT_EXCEEDED', { limit: MAX_STYLES });
       },
       close(name) {
         if (localName(name) === 'cellXfs') inCellXfs = false;
@@ -193,7 +199,11 @@ export function readXlsx(bytes: Uint8Array, opts: { sheetName?: string } = {}, l
   if (sheetXml === null) throw new ImportError('XLSX_PART_MISSING', { part: sheetPath });
   const rowsMap = new Map<number, Map<number, Cell>>();
   let curRow = -1;
+  let lastRow = -1;
   let nextCol = 0;
+  let storedCells = 0;
+  /** Alle Spaltenadressen der aktuellen Zeile, auch leere Zellen: Doppelte werden erkannt (F-03). */
+  let seenCols = new Set<number>();
   let cell: { r: number; c: number; t: string; s: number; f: boolean; v: string | null; is: string | null } | null = null;
   let inV = false;
   let inIs = false;
@@ -205,8 +215,12 @@ export function readXlsx(bytes: Uint8Array, opts: { sheetName?: string } = {}, l
       if (ln === 'row') {
         const rn = a.r !== undefined ? Number(a.r) : curRow + 2;
         if (!Number.isInteger(rn) || rn < 1 || rn > 1048576) throw new ImportError('XLSX_CELL_REF_INVALID');
-        curRow = rn - 1;
+        // Zeilen müssen streng aufsteigen (OOXML); gleiche Zeilennummer = doppelte Adresse (F-03)
+        if (rn - 1 === lastRow) throw new ImportError('XLSX_DUPLICATE_CELL', { row: rn });
+        if (rn - 1 < lastRow) throw new ImportError('XLSX_CELL_REF_INVALID', { row: rn });
+        curRow = lastRow = rn - 1;
         nextCol = 0;
+        seenCols = new Set();
         if (rowsMap.size > limits.dataRows + 50) throw new ImportError('ROW_LIMIT_EXCEEDED', { limit: limits.dataRows });
       } else if (ln === 'c') {
         let r = curRow;
@@ -216,7 +230,10 @@ export function readXlsx(bytes: Uint8Array, opts: { sheetName?: string } = {}, l
           if (!ref) throw new ImportError('XLSX_CELL_REF_INVALID');
           [r, c] = ref;
         }
-        if (r < 0) throw new ImportError('XLSX_CELL_REF_INVALID');
+        // Zelle muss in ihrer Zeile stehen; jede Adresse nur einmal (F-03)
+        if (r < 0 || r !== curRow) throw new ImportError('XLSX_CELL_REF_INVALID', { cell: a.r ?? '' });
+        if (seenCols.has(c)) throw new ImportError('XLSX_DUPLICATE_CELL', { cell: a.r ?? `${r + 1}:${c + 1}` });
+        seenCols.add(c);
         nextCol = c + 1;
         cell = { r, c, t: a.t ?? 'n', s: a.s !== undefined ? Number(a.s) : 0, f: false, v: null, is: null };
         if (self) finishCell();
@@ -271,21 +288,15 @@ export function readXlsx(bytes: Uint8Array, opts: { sheetName?: string } = {}, l
     } else out = { kind: 'unsupported', type: t.slice(0, 8) };
     if (out.kind === 'text' && out.text.length > limits.cellTextChars) throw new ImportError('XML_TOO_LARGE');
     if (out.kind === 'empty') return;
+    if (++storedCells > limits.cells) throw new ImportError('CELL_LIMIT_EXCEEDED', { limit: limits.cells });
     let row = rowsMap.get(r);
     if (!row) rowsMap.set(r, (row = new Map()));
     row.set(c, out);
   }
 
+  // Durchgängig dünn besetzt: keine Expansion auf die Zeilenbreite (F-04)
   const rowIdx = [...rowsMap.keys()].sort((a, b) => a - b);
-  const rows: Cell[][] = [];
-  const rowNumbers: number[] = [];
-  for (const r of rowIdx) {
-    const m = rowsMap.get(r)!;
-    const maxC = Math.max(...m.keys());
-    const arr: Cell[] = [];
-    for (let c = 0; c <= maxC; c++) arr.push(m.get(c) ?? { kind: 'empty' });
-    rows.push(arr);
-    rowNumbers.push(r + 1);
-  }
+  const rows = rowIdx.map((r) => rowsMap.get(r)!);
+  const rowNumbers = rowIdx.map((r) => r + 1);
   return { grid: { source: 'xlsx', sheet: chosen.name, rows, rowNumbers }, sheets: worksheets.map((s) => s.name), issues };
 }

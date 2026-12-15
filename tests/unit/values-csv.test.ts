@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseAmountText, parseIdCell, parseXlsxNumber, parseYearCell, localeEvidence } from '../../src/import/values';
 import { detectDelimiter, parseCsv } from '../../src/import/csv';
-import { ImportError } from '../../src/import/base';
+import { ImportError, cellAt } from '../../src/import/base';
 import { enc } from '../helpers/build';
 
 const ok = (r: ReturnType<typeof parseAmountText>) => (r.ok ? r.value : r.code);
@@ -85,14 +85,14 @@ describe('CSV nach RFC 4180', () => {
   it('Semikolon, BOM, CRLF, verdoppelte Anführungszeichen', () => {
     const r = parseCsv(enc('﻿' + H + '\r\n"Team ""A""";001;2026;"55.000,00";0\r\n'));
     expect(r.delimiter).toBe(';');
-    expect(r.grid.rows[1]![0]).toEqual({ kind: 'text', text: 'Team "A"' });
-    expect(r.grid.rows[1]![1]).toEqual({ kind: 'text', text: '001' });
+    expect(cellAt(r.grid, 1, 0)).toEqual({ kind: 'text', text: 'Team "A"' });
+    expect(cellAt(r.grid, 1, 1)).toEqual({ kind: 'text', text: '001' });
     expect(r.grid.rowNumbers).toEqual([1, 2]);
   });
   it('I05: Zeilenumbruch innerhalb von Anführungszeichen bleibt Teil des Feldes; Zeilennummern stimmen', () => {
     const r = parseCsv(enc(`${H}\n"Team\nNord";MA1;2026;50000;0\n"Team\nNord";MA2;2026;60000;0\n`));
     expect(r.grid.rows).toHaveLength(3);
-    expect(r.grid.rows[1]![0]).toEqual({ kind: 'text', text: 'Team\nNord' });
+    expect(cellAt(r.grid, 1, 0)).toEqual({ kind: 'text', text: 'Team\nNord' });
     expect(r.grid.rowNumbers).toEqual([1, 2, 4]);
   });
   it('Komma-Trenner werden erkannt; unklare Trenner abgelehnt', () => {

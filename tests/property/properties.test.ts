@@ -31,9 +31,14 @@ describe('RPBD-Invarianten', () => {
     );
   });
   it('invariant gegen Multiplikation aller Beträge mit derselben positiven Konstante (exakt)', () => {
-    fc.assert(fc.property(sample, fc.bigInt({ min: 1n, max: 10n ** 6n }), (vals, k) => {
-          expect(R.eq(rpbdOf(vals).rpbd!, rpbdOf(vals.map((v) => v * k)).rpbd!)).toBe(true);
-        }), params);
+    // Werte ≤ 10^8 Cent und k ≤ 10^6 halten das Produkt innerhalb der Betragsobergrenze von 10^14 Cent
+    const small = fc.array(fc.bigInt({ min: 1n, max: 10n ** 8n }), { minLength: 2, maxLength: 40 });
+    fc.assert(
+      fc.property(small, fc.bigInt({ min: 1n, max: 10n ** 6n }), (vals, k) => {
+        expect(R.eq(rpbdOf(vals).rpbd!, rpbdOf(vals.map((v) => v * k)).rpbd!)).toBe(true);
+      }),
+      params
+    );
   });
   it('nicht negativ; genau dann 0, wenn alle Werte gleich sind', () => {
     fc.assert(

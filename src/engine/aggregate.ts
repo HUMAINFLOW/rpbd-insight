@@ -9,6 +9,7 @@
  */
 import type { ReasonCode } from '../domain/codes';
 import { METHOD_VERSIONS, type AnalysisOptions, type Basis, type Classification } from '../domain/types';
+import { isValidYear } from '../domain/validate';
 import { add, cmp, div, mul, rat, sub, type Rational } from '../math/rational';
 import { DEFAULT_OPTIONS, classify, validateOptions } from './analyze';
 
@@ -58,7 +59,7 @@ export function feasibleMeanRange(n: number, min: bigint, median2: bigint, max: 
 export function checkAggregate(a: AggregateInput): AggregateCheck {
   const reasons: ReasonCode[] = [];
   if (!Number.isSafeInteger(a.n) || a.n < 2) return { ok: false, reasons: ['INSUFFICIENT_N'], meanRange: null };
-  if (a.minCents <= 0n) return { ok: false, reasons: ['INVALID_VALUE'], meanRange: null };
+  if (a.minCents <= 0n || !isValidYear(a.year)) return { ok: false, reasons: ['INVALID_VALUE'], meanRange: null };
   const twoMin = 2n * a.minCents;
   const twoMax = 2n * a.maxCents;
   if (a.minCents > a.maxCents || a.median2Cents < twoMin || a.median2Cents > twoMax) {

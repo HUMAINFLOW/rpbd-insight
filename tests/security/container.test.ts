@@ -4,7 +4,7 @@
  * externe Referenzen, nicht unterstützte Zelltypen, Makros.
  */
 import { describe, expect, it } from 'vitest';
-import { ImportError, LIMITS } from '../../src/import/base';
+import { ImportError, LIMITS, cellAt } from '../../src/import/base';
 import { crc32, extractEntry, readZip } from '../../src/import/zip';
 import { scanXml } from '../../src/import/xml';
 import { readXlsx } from '../../src/import/xlsx';
@@ -178,8 +178,8 @@ describe('XLSX – Umfang und sichere Behandlung', () => {
       [{ t: 's', v: '1' }, { t: 's', v: '2' }, 2026, 50000, 0]
     ]);
     const r = readXlsx(buildXlsx({ sheets: [{ name: 'Daten', xml }], sharedStrings: ss }));
-    expect(r.grid.rows[1]![0]).toEqual({ kind: 'text', text: 'Team Nord' });
-    expect(r.grid.rows[1]![1]).toEqual({ kind: 'text', text: 'MA1' });
+    expect(cellAt(r.grid, 1, 0)).toEqual({ kind: 'text', text: 'Team Nord' });
+    expect(cellAt(r.grid, 1, 1)).toEqual({ kind: 'text', text: 'MA1' });
   });
   it('externe Verknüpfungen und Beziehungen werden ignoriert und gemeldet, nie abgerufen', () => {
     const x = xlsxLong([row(50000), ['G', 'P2', 2026, 60000, 0] as never[]], {

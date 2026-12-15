@@ -19,6 +19,7 @@ import {
   type QuantileResult,
   type YearResult
 } from '../domain/types';
+import { assertValidProject, isValidYear } from '../domain/validate';
 import { cmp, div, neg, rat, sign, sub, toFractionString, type Rational } from '../math/rational';
 import { mean, median, quantileType7, sortCents } from './stats';
 
@@ -245,9 +246,13 @@ function groupMetas(project: Project): GroupMeta[] {
   return [...metas.values()].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
 
-/** Hauptfunktion: analysiert alle Gruppen eines Projekts (dynamische Kohorte). */
+/**
+ * Hauptfunktion: analysiert alle Gruppen eines Projekts (dynamische Kohorte).
+ * Wirft ProjectValidationError, wenn das Projekt eine Invariante verletzt (AP01.1: keine Rechnung auf ungültigen Daten).
+ */
 export function analyze(project: Project, opts: AnalysisOptions = DEFAULT_OPTIONS): AnalysisResult {
   validateOptions(opts);
+  assertValidProject(project);
   const groups = groupMetas(project).map((m) => computeGroup(m, project.observations, opts, project.idMode).result);
   return {
     kind: 'AnalysisResult',
@@ -286,11 +291,13 @@ export function intervalDelta(
   opts: AnalysisOptions = DEFAULT_OPTIONS
 ): IntervalDeltaResult {
   validateOptions(opts);
-  const meta = groupMetas(project).find((g) => g.key === groupKey) ?? { key: groupKey, label: groupKey };
   const base = { groupKey, fromYear, toYear, value: null, perYear: null, classification: null, missingYearsInside: [], composition: null, definitionChanged: false };
-  if (!Number.isInteger(fromYear) || !Number.isInteger(toYear) || fromYear >= toYear) {
+  // Jahresgrenzen VOR jeder jahresweisen Schleife (AP01.1): höchstens YEAR_MAX − YEAR_MIN Iterationen
+  if (!isValidYear(fromYear) || !isValidYear(toYear) || fromYear >= toYear) {
     return { ...base, reasons: ['INTERVAL_INVALID'] };
   }
+  assertValidProject(project);
+  const meta = groupMetas(project).find((g) => g.key === groupKey) ?? { key: groupKey, label: groupKey };
   const gc = computeGroup(meta, project.observations, opts, project.idMode);
   const a = gc.years.get(fromYear);
   const b = gc.years.get(toYear);

@@ -88,5 +88,10 @@
  "LEGACY_BLOCK_FORMAT": "Altes Blockformat erkannt und übernommen.",
  "LEGACY_BLOCK_AMBIGUOUS": "Altes Blockformat nicht eindeutig: bitte Vorlage verwenden.",
  "LEGACY_SUM_COLUMN_IGNORED": "Summenspalten ignoriert; Werte werden neu berechnet.",
- "MERGE_CONFLICT": "Konflikt beim Zusammenführen."
+ "MERGE_CONFLICT": "Konflikt beim Zusammenführen.",
+ "XLSX_DUPLICATE_CELL": "Doppelte Zellen- oder Zeilenadresse: Datei abgewiesen.",
+ "CELL_LIMIT_EXCEEDED": "Zu viele belegte Zellen oder Zeichenketten (Zellgrenze).",
+ "ISSUES_TRUNCATED": "Nicht alle Meldungen werden angezeigt; die Zählung ist vollständig.",
+ "IMPORT_INCONSISTENT": "Interne Prüfung: Zeilen und Beobachtungen stimmen nicht überein. Import gesperrt.",
+ "PROJECT_INVALID": "Projekt verletzt eine Grundregel (Schema, Währung, ID-Modus oder Gruppenangaben)."
 }

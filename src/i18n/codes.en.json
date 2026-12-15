@@ -88,5 +88,10 @@
  "LEGACY_BLOCK_FORMAT": "Legacy block format detected and imported.",
  "LEGACY_BLOCK_AMBIGUOUS": "Legacy block format ambiguous: please use the template.",
  "LEGACY_SUM_COLUMN_IGNORED": "Sum columns ignored; values are recomputed.",
- "MERGE_CONFLICT": "Conflict while merging."
+ "MERGE_CONFLICT": "Conflict while merging.",
+ "XLSX_DUPLICATE_CELL": "Duplicate cell or row address: file rejected.",
+ "CELL_LIMIT_EXCEEDED": "Too many populated cells or strings.",
+ "ISSUES_TRUNCATED": "Not all messages are shown; the count is complete.",
+ "IMPORT_INCONSISTENT": "Internal check: rows and observations do not match. Import blocked.",
+ "PROJECT_INVALID": "Project violates a basic rule (schema, currency, ID mode or group data)."
 }

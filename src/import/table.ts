@@ -4,7 +4,7 @@
  */
 import type { ImportCode, ImportIssue } from '../domain/codes';
 import type { GroupMeta, IdMode, Observation } from '../domain/types';
-import { ImportError, LIMITS, cellAt, columnName, issue, type Cell, type Grid, type Limits } from './base';
+import { ImportError, IssueCollector, LIMITS, cellAt, columnName, isBlank, issue, rowEntries, rowIsBlank, type Cell, type Grid, type Limits } from './base';
 import { localeEvidence, parseAmountCell, parseIdCell, parseLabelCell, parseYearCell, type NumberLocale } from './values';
 
 export type Field = 'group' | 'groupId' | 'id' | 'year' | 'base' | 'allowance';
@@ -47,22 +47,21 @@ export interface HeaderMap {
 export function findHeader(grid: Grid): { map: HeaderMap; issues: ImportIssue[] } | null {
   const maxScan = Math.min(grid.rows.length, 10);
   for (let r = 0; r < maxScan; r++) {
-    const row = grid.rows[r]!;
     const cols: Partial<Record<Field, number>> = {};
     const issues: ImportIssue[] = [];
     const ignored: string[] = [];
     let dup = false;
-    row.forEach((cell, c) => {
+    for (const [c, cell] of rowEntries(grid, r)) {
       const t = cellText(cell).trim();
-      if (t === '') return;
+      if (t === '') continue;
       const f = fieldOf(t);
       if (f === null) {
         ignored.push(t);
-        return;
+        continue;
       }
       if (cols[f] !== undefined) dup = true;
       cols[f] = c;
-    });
+    }
     const required: Field[] = ['group', 'id', 'year', 'base'];
     if (required.every((f) => cols[f] !== undefined)) {
       if (dup) throw new ImportError('HEADER_DUPLICATE', undefined, { row: grid.rowNumbers[r]! });
@@ -86,14 +85,19 @@ export interface RawRecord {
   readonly columns: Readonly<Record<'group' | 'id' | 'year' | 'base' | 'allowance', string>>;
 }
 
-export function recordsFromLongFormat(grid: Grid, map: HeaderMap): RawRecord[] {
+export function recordsFromLongFormat(grid: Grid, map: HeaderMap): { records: RawRecord[]; issues: ImportIssue[] } {
   const col = map.columns;
   const name = (f: Field): string => (col[f] !== undefined ? columnName(col[f]!) : '');
   const columns = { group: name('group'), id: name('id'), year: name('year'), base: name('base'), allowance: name('allowance') };
+  const mapped = new Set(Object.values(col));
+  const headerCols = new Set(rowEntries(grid, map.headerRow).filter(([, c]) => !isBlank(c)).map(([c]) => c));
+  const strayCols = new Map<number, number>(); // Datenzellen in Spalten ohne Kopfzeile → Spalte, erste Zeile
   const out: RawRecord[] = [];
   for (let r = map.headerRow + 1; r < grid.rows.length; r++) {
-    const row = grid.rows[r]!;
-    if (row.every((c) => c.kind === 'empty' || (c.kind === 'text' && c.text.trim() === ''))) continue;
+    if (rowIsBlank(grid, r)) continue;
+    for (const [c, cell] of rowEntries(grid, r)) {
+      if (!mapped.has(c) && !headerCols.has(c) && !isBlank(cell) && !strayCols.has(c)) strayCols.set(c, grid.rowNumbers[r]!);
+    }
     out.push({
       row: grid.rowNumbers[r]!,
       group: cellAt(grid, r, col.group!),
@@ -105,7 +109,11 @@ export function recordsFromLongFormat(grid: Grid, map: HeaderMap): RawRecord[] {
       columns
     });
   }
-  return out;
+  // Werte in Spalten ohne Kopfzeile werden nicht übernommen, aber offen gemeldet (keine stille Auslassung)
+  const issues = [...strayCols.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([c, row]) => issue('COLUMN_IGNORED', 'info', { row, column: columnName(c), params: { reason: 'noHeader' } }));
+  return { records: out, issues };
 }
 
 const textOf = (c: Cell): string => (c.kind === 'text' ? c.text.trim() : '');
@@ -120,32 +128,28 @@ export function recordsFromLegacyBlocks(grid: Grid): { records: RawRecord[]; iss
   const records: RawRecord[] = [];
   let blocks = 0;
   for (let r = 0; r < grid.rows.length; r++) {
-    const row = grid.rows[r]!;
-    const gi = row.findIndex((c) => /^(vergleichs)?gruppe:?$/i.test(textOf(c)) && textOf(c).endsWith(':'));
+    const entries = rowEntries(grid, r);
+    const gi = entries.find(([, c]) => /^(vergleichs)?gruppe:?$/i.test(textOf(c)) && textOf(c).endsWith(':'))?.[0] ?? -1;
     if (gi < 0) continue;
     blocks++;
-    const labelCol = row.findIndex((c, i) => i > gi && textOf(c) !== '');
+    const labelCol = entries.find(([i, c]) => i > gi && textOf(c) !== '')?.[0] ?? -1;
     const fail = (): never => {
       throw new ImportError('LEGACY_BLOCK_AMBIGUOUS', undefined, { row: grid.rowNumbers[r]! });
     };
     if (labelCol < 0) fail();
-    const groupCell = row[labelCol]!;
+    const groupCell = cellAt(grid, r, labelCol);
     // Kalenderjahr-Zeile
     let yr = r + 1;
-    while (yr < grid.rows.length && grid.rows[yr]!.every((c) => c.kind === 'empty')) yr++;
-    const yrow = grid.rows[yr];
-    const ycol = yrow ? yrow.findIndex((c) => /^(kalender)?jahr$/i.test(textOf(c))) : -1;
-    if (!yrow || ycol < 0) fail();
-    const yearCols: number[] = [];
-    yrow!.forEach((c, i) => {
-      if (i > ycol && c.kind !== 'empty') yearCols.push(i);
-    });
+    while (yr < grid.rows.length && rowEntries(grid, yr).every(([, c]) => c.kind === 'empty')) yr++;
+    const yentries = yr < grid.rows.length ? rowEntries(grid, yr) : [];
+    const ycol = yentries.find(([, c]) => /^(kalender)?jahr$/i.test(textOf(c)))?.[0] ?? -1;
+    if (ycol < 0) fail();
+    const yearCols: number[] = yentries.filter(([i, c]) => i > ycol && c.kind !== 'empty').map(([i]) => i);
     if (yearCols.length === 0) fail();
     for (let k = 1; k < yearCols.length; k++) if (yearCols[k]! - yearCols[k - 1]! !== 3) fail();
     // Kopfzeile
     const hr = yr + 1;
-    const hrow = grid.rows[hr];
-    if (!hrow || !/^mitarbeiter/i.test(textOf(cellAt(grid, hr, ycol)))) fail();
+    if (hr >= grid.rows.length || !/^mitarbeiter/i.test(textOf(cellAt(grid, hr, ycol)))) fail();
     for (const c of yearCols) {
       if (!/gehalt/i.test(textOf(cellAt(grid, hr, c))) || !/zulage/i.test(textOf(cellAt(grid, hr, c + 1)))) fail();
       if (/summe/i.test(textOf(cellAt(grid, hr, c + 2)))) {
@@ -194,6 +198,9 @@ export interface ValidationResult {
   readonly observations: Observation[];
   readonly groups: GroupMeta[];
   readonly issues: ImportIssue[];
+  /** Vollständige Zahl der Fehler (unabhängig vom Anzeigelimit, F-01). */
+  readonly errorCount: number;
+  readonly counts: Readonly<Record<'error' | 'warning' | 'info', number>>;
   readonly suggestedIdMode: IdMode | null;
   readonly suggestedLocale: NumberLocale | null;
 }
@@ -202,11 +209,11 @@ const IMPLAUSIBLE_LOW = 100_000n; // 1.000 €
 const IMPLAUSIBLE_HIGH = 1_000_000_000n; // 10 Mio. €
 
 export function validateRecords(records: readonly RawRecord[], opts: ValidationOptions, limits: Limits = LIMITS): ValidationResult {
-  const issues: ImportIssue[] = [];
+  const collector = new IssueCollector(limits.issues);
   const sheet = opts.sheet !== undefined ? { sheet: opts.sheet } : {};
+  // Jede Meldung wird gezählt; nur die Anzeige ist begrenzt (F-01)
   const add = (code: ImportCode, severity: ImportIssue['severity'], row: number, column?: string, params?: Record<string, string | number>): void => {
-    if (issues.length >= limits.issues) return;
-    issues.push(issue(code, severity, { row, ...(column ? { column } : {}), ...sheet, ...(params ? { params } : {}) }));
+    collector.add(issue(code, severity, { row, ...(column ? { column } : {}), ...sheet, ...(params ? { params } : {}) }));
   };
   if (records.length > limits.dataRows) throw new ImportError('ROW_LIMIT_EXCEEDED', { limit: limits.dataRows });
 
@@ -222,7 +229,7 @@ export function validateRecords(records: readonly RawRecord[], opts: ValidationO
     }
   }
   const suggestedLocale: NumberLocale | null = evDe > 0 && evEn === 0 ? 'de' : evEn > 0 && evDe === 0 ? 'en' : null;
-  if (evDe > 0 && evEn > 0) issues.push(issue('LOCALE_CONFLICT', 'warning', { params: { de: evDe, en: evEn } }));
+  if (evDe > 0 && evEn > 0) collector.add(issue('LOCALE_CONFLICT', 'warning', { params: { de: evDe, en: evEn } }));
 
   const observations: Observation[] = [];
   const groups = new Map<string, GroupMeta>();
@@ -314,7 +321,7 @@ export function validateRecords(records: readonly RawRecord[], opts: ValidationO
       source: { row: rec.row, ...sheet }
     });
   }
-  if (unknownAllowance > 0) issues.push(issue('ALLOWANCE_UNKNOWN', 'info', { params: { count: unknownAllowance, firstRow: firstUnknownRow } }));
+  if (unknownAllowance > 0) collector.add(issue('ALLOWANCE_UNKNOWN', 'info', { params: { count: unknownAllowance, firstRow: firstUnknownRow } }));
 
   // Gruppenwechsel nur bei globalen IDs ausweisen
   if (opts.idMode === 'global' && !multiGroup) {
@@ -329,7 +336,7 @@ export function validateRecords(records: readonly RawRecord[], opts: ValidationO
       const ys = [...m.keys()].sort((a, b) => a - b);
       for (let i = 1; i < ys.length; i++) if (m.get(ys[i]!) !== m.get(ys[i - 1]!)) changes++;
     }
-    if (changes > 0) issues.push(issue('ID_GROUP_CHANGE', 'info', { params: { count: changes } }));
+    if (changes > 0) collector.add(issue('ID_GROUP_CHANGE', 'info', { params: { count: changes } }));
   }
 
   observations.sort((a, b) =>
@@ -338,7 +345,9 @@ export function validateRecords(records: readonly RawRecord[], opts: ValidationO
   return {
     observations,
     groups: [...groups.values()].sort((a, b) => (a.key < b.key ? -1 : 1)),
-    issues,
+    issues: collector.issues(),
+    errorCount: collector.errorCount,
+    counts: { ...collector.counts },
     suggestedIdMode: multiGroup ? 'perGroup' : null,
     suggestedLocale
   };

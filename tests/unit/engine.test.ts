@@ -1,6 +1,7 @@
 /** Engine: Spez. §4.1–4.2, §4.4–4.5, Tests M01–M11, C02 und reason codes. */
 import { describe, expect, it } from 'vitest';
-import { analyze, classify, DEFAULT_OPTIONS, intervalDelta, validateOptions } from '../../src/engine/analyze';
+import { analyze, classify, DEFAULT_OPTIONS, intervalDelta, payOf, validateOptions } from '../../src/engine/analyze';
+import { ProjectValidationError } from '../../src/domain/validate';
 import { eq, rat, toFractionString, ZERO } from '../../src/math/rational';
 import type { AnalysisOptions, Basis, GroupResult } from '../../src/domain/types';
 import { deepFreeze, obs, project } from '../helpers/build';
@@ -86,11 +87,11 @@ describe('Entgeltbasis und fehlende Komponenten (M05, M06)', () => {
     expect(t.excluded).toEqual({ MISSING_COMPONENT: 1 });
     expect(t.reasons).toContain('MISSING_COMPONENT');
   });
-  it('Gesamtvergütung wird nie ohne Grundgehalt gebildet', () => {
+  it('Gesamtvergütung wird nie ohne Grundgehalt gebildet: Projekt ohne gültiges Grundgehalt wird abgewiesen', () => {
     const bad = project([{ ...obs('X', '1', 2026, 1, 5000), baseCents: 0n }, obs('X', '2', 2026, 60000), obs('X', '3', 2026, 65000)]);
-    const t = group(analyze(bad, o('TOTAL')), 'X').years[0]!;
-    expect(t.excluded).toEqual({ MISSING_BASE: 1 });
-    expect(t.minCents).toBe(6000000n);
+    expect(() => analyze(bad, o('TOTAL'))).toThrow(ProjectValidationError);
+    // zusätzlich defensiv in der Rechenfunktion selbst
+    expect(payOf({ ...obs('X', '1', 2026, 1, 5000), baseCents: 0n }, 'TOTAL')).toEqual({ reason: 'MISSING_BASE' });
   });
 });
 

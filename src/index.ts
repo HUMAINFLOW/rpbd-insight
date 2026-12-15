@@ -1,6 +1,8 @@
 /** Öffentliche API des Research Core (AP01). */
 export * from './domain/codes';
 export * from './domain/types';
+export { validateProject, assertValidProject, ProjectValidationError, isValidYear, MAX_AMOUNT_CENTS } from './domain/validate';
+export type { ProjectViolation } from './domain/validate';
 export * as R from './math/rational';
 export { analyze, intervalDelta, classify, validateOptions, DEFAULT_OPTIONS, DEFAULT_EPSILON, QUANTILE_MIN_N } from './engine/analyze';
 export type { IntervalDeltaResult } from './engine/analyze';
