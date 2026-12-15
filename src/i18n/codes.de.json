@@ -100,5 +100,18 @@
  "AGGREGATE_ROW_INVALID": "Aggregatzeile unvollständig oder ungültig.",
  "AGGREGATE_DUPLICATE": "Für diese Gruppe, dieses Jahr und diese Basis gibt es bereits eine Aggregatzeile.",
  "GROUP_LIMIT_EXCEEDED": "Zu viele Vergleichsgruppen für ein Projekt.",
- "IMPORT_NOT_CONFIRMED": "Zahlenformat und ID-Modus wurden nicht ausdrücklich bestätigt."
+ "IMPORT_NOT_CONFIRMED": "Zahlenformat und ID-Modus wurden nicht ausdrücklich bestätigt.",
+ "SCENARIO_INVALID": "Das Szenario ist unvollständig oder fehlerhaft aufgebaut.",
+ "SCENARIO_LIMIT_EXCEEDED": "Die zulässige Anzahl für Szenarien, Gruppen oder Neueinstellungen ist überschritten.",
+ "SCENARIO_NAME_INVALID": "Bitte einen Szenarionamen ohne Steuerzeichen und mit höchstens 120 Zeichen angeben.",
+ "SCENARIO_YEAR_INVALID": "Das Baseline-Jahr muss ein Ist-Jahr mit Beobachtungen sein.",
+ "SCENARIO_GROUPS_EMPTY": "Bitte mindestens eine Vergleichsgruppe für das Szenario auswählen.",
+ "SCENARIO_GROUP_UNKNOWN": "Die Vergleichsgruppe ist im Projekt nicht vorhanden.",
+ "SCENARIO_GROUP_DUPLICATE": "Je Vergleichsgruppe ist höchstens eine allgemeine Gehaltsanpassung zulässig.",
+ "SCENARIO_RULE_INVALID": "Die Anpassung muss eine Erhöhung sein: 0,01 % bis 100 % oder 0,01 € bis 1.000.000 € je Person.",
+ "SCENARIO_HIRE_INVALID": "Die hypothetische Neueinstellung braucht ein Grundgehalt größer 0; Zulagen sind 0 oder mehr oder ausdrücklich unbekannt.",
+ "SCENARIO_HIRE_GROUP_NOT_SELECTED": "Neueinstellungen sind nur in ausgewählten Szenariogruppen möglich.",
+ "SCENARIO_AMOUNT_OUT_OF_RANGE": "Ein Betrag des Szenarios liegt außerhalb des zulässigen Bereichs.",
+ "SCENARIO_AGGREGATE_MODE": "Aus Aggregatdaten lassen sich keine Einzelanpassungen oder Neueinstellungen simulieren.",
+ "SCENARIO_BASELINE_CHANGED": "Die Ist-Daten des Baseline-Jahres haben sich seit dem Speichern des Szenarios geändert."
 }

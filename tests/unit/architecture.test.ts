@@ -3,7 +3,7 @@
  *  - Engine/Import/App ohne DOM, Netzwerk, Speicher-APIs, Uhr, Zufall, eval, Konsolenausgaben.
  *  - UI ohne Netzwerk, eval, Worker, Service Worker, HTML-Strings (innerHTML u. ä.) und Konsolenausgaben;
  *    Web Storage ausschließlich in ui/prefs.ts (nur UI-Präferenzen, Spez. §5.3).
- *  - Schichtrichtung: math ← domain ← engine ← app ← ui; import → domain/math; privacy → domain/math.
+ *  - Schichtrichtung: math ← domain ← engine ← simulate ← app ← ui; import → domain/math; privacy → domain/math.
  *    Die UI greift nie direkt auf die Engine zu, sondern über src/app.
  *  - Laufzeitabhängigkeiten: fflate nur in src/import/zip.ts, preact nur in src/ui.
  *  - Künftige Ausgabemodule (reports, advisor, ui/communication) dürfen nicht aus engine importieren.
@@ -59,7 +59,8 @@ describe('Architekturregeln', () => {
       engine: ['engine', 'domain', 'math'],
       import: ['import', 'domain', 'math'],
       privacy: ['privacy', 'domain', 'math'],
-      app: ['app', 'domain', 'math', 'engine', 'import'],
+      simulate: ['simulate', 'engine', 'domain', 'math'],
+      app: ['app', 'domain', 'math', 'engine', 'import', 'simulate'],
       ui: ['ui', 'app', 'domain', 'math', 'import', 'privacy', 'i18n'],
       i18n: ['i18n'],
       'index.ts': ['domain', 'math', 'engine', 'import', 'privacy']

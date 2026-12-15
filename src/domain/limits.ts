@@ -23,7 +23,21 @@ export const PROJECT_LIMITS = Object.freeze({
   aggregateRows: 5_000,
   aggregateGroups: 1_000,
   /** Größte Stückzahl n in einer Aggregatzeile. */
-  aggregateN: 1_000_000
+  aggregateN: 1_000_000,
+  /** Gespeicherte Szenarien je Projekt (AP03, Nachtrag N5). */
+  scenarios: 20,
+  /** Hypothetische Neueinstellungen je Szenario. */
+  hiresPerScenario: 200,
+  /** Zeichen für den Szenarionamen. */
+  scenarioNameChars: 120
+});
+
+/** Parametergrenzen der Szenarioregeln (AP03): nur Erhöhungen (Entscheidung N5). */
+export const SCENARIO_RULE_LIMITS = Object.freeze({
+  /** Prozentuale Erhöhung in Basispunkten (1 bp = 0,01 %): 1 bp bis 100 %. */
+  maxBasisPoints: 10_000,
+  /** Absolute Erhöhung je Person: bis 1.000.000,00 € p. a. = 10^8 Cent. */
+  maxAbsoluteCents: 100_000_000n
 });
 
 /** Betragsobergrenze: 10^12 € = 10^14 Cent (15 Dezimalstellen). */
@@ -41,8 +55,12 @@ export function maxProjectFileBytes(): number {
   const perObservation = 3 * (L.groupKeyChars + L.idChars) + 2 * MAX_AMOUNT_DIGITS + 160;
   const perGroup = 3 * (2 * L.groupKeyChars + 2 * L.groupTextChars) + L.definitionBreaks * 16 + 200;
   const perAggregate = 3 * L.groupKeyChars + 3 * (MAX_AMOUNT_DIGITS + 1) + 200;
+  // Szenario (AP03): Name, Fingerabdruck, je Gruppe Schlüssel + Regel, je Neueinstellung Gruppe, ID und zwei Beträge
+  const perScenarioGroup = 3 * L.groupKeyChars + MAX_AMOUNT_DIGITS + 120;
+  const perHire = 3 * L.groupKeyChars + 2 * MAX_AMOUNT_DIGITS + 160;
+  const perScenario = 3 * L.scenarioNameChars + 64 + 400 + L.groups * perScenarioGroup + L.hiresPerScenario * perHire;
   const header = 4_096;
-  return header + L.observations * perObservation + L.groups * perGroup + L.aggregateRows * perAggregate;
+  return header + L.observations * perObservation + L.groups * perGroup + L.aggregateRows * perAggregate + L.scenarios * perScenario;
 }
 
 /** Größengrenze beim Öffnen: Schranke aufgerundet auf volle MiB. */

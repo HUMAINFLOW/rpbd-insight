@@ -100,5 +100,18 @@
  "AGGREGATE_ROW_INVALID": "Aggregate row is incomplete or invalid.",
  "AGGREGATE_DUPLICATE": "There is already an aggregate row for this group, year and basis.",
  "GROUP_LIMIT_EXCEEDED": "Too many comparison groups for one project.",
- "IMPORT_NOT_CONFIRMED": "Number format and ID mode have not been explicitly confirmed."
+ "IMPORT_NOT_CONFIRMED": "Number format and ID mode have not been explicitly confirmed.",
+ "SCENARIO_INVALID": "The scenario is incomplete or malformed.",
+ "SCENARIO_LIMIT_EXCEEDED": "The permitted number of scenarios, groups or new hires has been exceeded.",
+ "SCENARIO_NAME_INVALID": "Please enter a scenario name without control characters and with at most 120 characters.",
+ "SCENARIO_YEAR_INVALID": "The baseline year must be an actual year with observations.",
+ "SCENARIO_GROUPS_EMPTY": "Please select at least one comparison group for the scenario.",
+ "SCENARIO_GROUP_UNKNOWN": "The comparison group does not exist in the project.",
+ "SCENARIO_GROUP_DUPLICATE": "At most one general pay adjustment is permitted per comparison group.",
+ "SCENARIO_RULE_INVALID": "The adjustment must be an increase: 0.01% to 100%, or €0.01 to €1,000,000 per person.",
+ "SCENARIO_HIRE_INVALID": "A hypothetical new hire needs a base salary above 0; allowances are 0 or more, or explicitly unknown.",
+ "SCENARIO_HIRE_GROUP_NOT_SELECTED": "New hires are only possible in selected scenario groups.",
+ "SCENARIO_AMOUNT_OUT_OF_RANGE": "An amount in the scenario is outside the permitted range.",
+ "SCENARIO_AGGREGATE_MODE": "Individual adjustments or new hires cannot be simulated from aggregate data.",
+ "SCENARIO_BASELINE_CHANGED": "The actual data of the baseline year have changed since the scenario was saved."
 }
