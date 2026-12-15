@@ -142,23 +142,29 @@ export function readXlsx(bytes: Uint8Array, opts: { sheetName?: string } = {}, l
     let inT = false;
     let phonetic = 0;
     let buf = '';
+    let siElements = 0;
+    // Jedes <si>-Element belegt genau einen Index (F-05). Der Scanner ruft bei <si/> erst open (self = true)
+    // und dann close auf; der Eintrag entsteht deshalb ausschließlich in close – für <si/> und <si>…</si> gleich.
     scanXml(ssXml, {
       open(name, _a, self) {
         const ln = localName(name);
         if (ln === 'si') {
+          // <si> ist in OOXML nicht verschachtelt; ein verschachteltes <si> würde Indizes verschieben
+          if (inSi) throw new ImportError('XML_MALFORMED');
           inSi = true;
           buf = '';
+          siElements++;
           // Gemeinsame Zeichenketten zählen gegen die Zellgrenze (keine Speicherverstärkung, F-04)
-          if (shared.length >= limits.cells) throw new ImportError('CELL_LIMIT_EXCEEDED', { limit: limits.cells });
-          if (self) shared.push('');
+          if (siElements > limits.cells) throw new ImportError('CELL_LIMIT_EXCEEDED', { limit: limits.cells });
         } else if (ln === 'rPh') phonetic++;
         else if (ln === 't' && inSi && phonetic === 0 && !self) inT = true;
       },
       close(name) {
         const ln = localName(name);
-        if (ln === 'si' && inSi) {
+        if (ln === 'si') {
           shared.push(unescapeXstring(buf));
           inSi = false;
+          inT = false;
         } else if (ln === 'rPh') phonetic--;
         else if (ln === 't') inT = false;
       },
@@ -166,6 +172,8 @@ export function readXlsx(bytes: Uint8Array, opts: { sheetName?: string } = {}, l
         if (inT) buf += t;
       }
     });
+    // Invariante: genau ein Index je <si>-Element
+    if (shared.length !== siElements) throw new ImportError('XML_MALFORMED');
   }
 
   // Formatvorlagen: Index → (isDate, formatCode)
@@ -245,7 +253,7 @@ export function readXlsx(bytes: Uint8Array, opts: { sheetName?: string } = {}, l
         } else if (ln === 'is') {
           inIs = true;
           cell.is = '';
-        } else if (ln === 'rPh' && inIs) isPhonetic++;
+        } else if (ln === 'rPh') isPhonetic++; // symmetrisch zu close: jedes rPh zählt, auch außerhalb von <is>
         else if (ln === 't' && inIs && isPhonetic === 0 && !self) inIsT = true;
       }
     },
