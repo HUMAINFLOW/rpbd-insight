@@ -1,0 +1,126 @@
+# RPBD INSIGHT – Methodendokument (Entwurf, Stand AP01)
+
+**Methodenversionen:** RPBD-ORIGINAL-1 · COHORT-1 · RPBD-Q10-Q90-EXP-1 (experimentell) · RPBD-AGGREGATE-1
+**Primärquelle:** Logara, T. (2026). *Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics.* IJPREMS 6(1), 126–138. doi:10.58257/IJPREMS50931
+**Grundlage:** Spezifikation v1 + Nachtrag N1
+
+Dieses Dokument trennt strikt zwischen der **publizierten Methode** (Abschnitt 1) und **Erweiterungen von RPBD INSIGHT** (Abschnitte 2–5). Erweiterungen sind vorgeschlagene Operationalisierungen und nicht empirisch validiert.
+
+---
+
+## 1. Publizierte Methode (Paper)
+
+Für eine Vergleichsgruppe g im Zeitraum t:
+
+| Größe | Definition | Paper |
+|---|---|---|
+| RPBD | (Max − Min) / Median der Vergütungen | Gl. 1, 4, 7 |
+| ΔRPBD | RPBD_t − RPBD_{t−1} | Gl. 2, 3, 8, 9 |
+| kumulative Differenz | RPBD_n − RPBD_0 | Gl. 5 |
+| Durchschnitt je Periode | (RPBD_n − RPBD_0) / n | Gl. 6 |
+| Lesart | Δ < 0 Konvergenz, Δ = 0 Stabilisierung, Δ > 0 Divergenz | Abschnitt 3 |
+
+Das Paper legt keine Toleranz fest und versteht die Kennzahl als Monitoring- und Frühwarnsignal. Sie ist keine Fairnessbewertung und keine Ursachenanalyse.
+
+**Reproduktion:** Die Beispieldaten des Papers (Tabellen 3–4) liegen als Fixture `tests/fixtures/PAPER-1.csv` vor. Die Engine reproduziert die Tabellen 5–6 exakt:
+
+| Gruppe | RPBD (exakt) | gerundet | Δ (gerundet) |
+|---|---|---|---|
+| A | 1/3 → 11/29 → 1/3 | 0,333 → 0,379 → 0,333 | +0,046 / −0,046 |
+| B | 14/117 → 5/59 → 3/62 | 0,120 → 0,085 → 0,048 | −0,035 / −0,036 |
+
+Das Paper druckt für B in t2 −0,036. Das entspricht der Rechnung mit ungerundeten Werten; aus den gerundeten Tabellenwerten ergäbe sich −0,037. RPBD INSIGHT rechnet daher nur ungerundet.
+
+**Nicht umgesetzt (E-08):** Gl. 10 (relative Veränderung RPBD_t/RPBD_{t−1} − 1) und Gl. 12 (ln(RPBD_n/RPBD_0)). Gründe:
+
+- Die Spezifikation stellt Veränderungen in Prozentpunkten dar, nicht als relative Raten.
+- Beide Maße sind bei RPBD = 0 nicht definiert und werden in der Nähe von 0 instabil.
+- Gl. 11 ist algebraisch identisch mit Gl. 2 und braucht keine eigene Umsetzung.
+
+## 2. Operationalisierung in RPBD INSIGHT
+
+### 2.1 Entgeltbasis
+
+- **BASE:** nur das Grundgehalt.
+- **TOTAL:** Grundgehalt + vollständig bekannte Zulagen. Eine leere Zulage bedeutet „unbekannt“ (nicht 0). Sobald eine Zulage einer Person unbekannt ist, ist TOTAL für dieses Gruppen-Jahr standardmäßig **blockiert** (`MISSING_COMPONENT`). Ausdrücklich wählbar ist `excludeRows`: Die Zeilen werden ausgeschlossen, Anzahl und Grund bleiben sichtbar.
+- Ohne Grundgehalt entsteht nie eine Gesamtvergütung (`MISSING_BASE`).
+
+### 2.2 Berechenbarkeit
+
+RPBD nur bei n ≥ 2 gültigen Werten und Median > 0. Sonst liefert die Engine **keinen Wert** (nie 0) und einen reason code (`INSUFFICIENT_N`, `NON_POSITIVE_MEDIAN` …). Der Median bei gerader Anzahl ist das arithmetische Mittel der beiden mittleren Werte.
+
+### 2.3 Zeitlogik (Spez. §4.2)
+
+- Das Vorjahres-Δ wird nur für benachbarte Kalenderjahre berechnet. Fehlt t−1, gibt es kein Δ (`YEAR_GAP`). Ein „Vorjahr“ über eine Lücke hinweg wird nie berechnet.
+- Intervall-Δ (Paper Gl. 5) nur auf ausdrückliche Auswahl von a < b; Durchschnitt je Jahr = Δ/(b−a) (Paper Gl. 6), keine CAGR. Fehlende Jahre innerhalb des Intervalls werden ausgewiesen.
+- Ein kumulatives Δ von 0 kann Bewegung verdecken. Paper-Gruppe A: +0,046 und −0,046 ergeben kumulativ 0. Deshalb zeigt die UI immer die Zeitreihe.
+
+### 2.4 Klassifikation
+
+Konvergenz: Δ < −ε · Stabilität: −ε ≤ Δ ≤ ε · Divergenz: Δ > ε.
+
+- Standard ε = 0,01 (1 Pp). Das ist eine Produktannahme zur Orientierung aus dem Prototyp und keine Signifikanzschwelle.
+- **ε = 0 entspricht dem Paper** (nur Vorzeichen).
+- Die Vergleiche sind exakt (siehe §5). Grenzwerte gelten als stabil.
+- Eine Konvergenz ist nicht automatisch „gut“, eine Divergenz nicht automatisch „schlecht“.
+
+### 2.5 Zusammensetzung und Strukturbruch
+
+Je Vorjahresvergleich zählt die Engine die beobachteten Zu- und Abgänge (`COMPOSITION_CHANGED`). Das sind Änderungen der Gruppenzuordnung in den Daten, keine festgestellten Ein- oder Austritte aus dem Unternehmen. Eine geänderte Gruppendefinition (`definitionBreaks`) wird als `GROUP_DEFINITION_CHANGED` markiert und nie still fortgeschrieben.
+
+## 3. Feste Kohorte (COHORT-1, Spez. §4.3)
+
+- **Mitglieder:** Personen mit gültigem Wert in **jedem** Jahr von a bis b.
+- Fehlt ein Jahr vollständig, ist die Analyse blockiert (`COHORT_NOT_COMPARABLE`).
+- Je Jahr werden n fest, n dynamisch und die Abdeckung (n fest / n dynamisch) ausgegeben. Bei einer Abdeckung unter ½ kommt der Hinweis `COHORT_LOW_COVERAGE`.
+- Die feste Kohorte verringert einen Teil des Zusammensetzungseffekts, beweist aber keine Kausalität.
+
+## 4. Experimenteller Kontrollindikator (RPBD-Q10-Q90-EXP-1)
+
+RPBD_Q = (P90 − P10) / Median, Quantile nach Hyndman/Fan Typ 7 (h = (n−1)·p, nullbasiert, lineare Interpolation).
+
+- Nur ab n ≥ 10. Die Grenze ist im Code erzwungen und lässt sich nicht absenken.
+- Immer als `experimental: true` gekennzeichnet. RPBD_Q **ersetzt die Kernmethode nicht** (N1.3 Nr. 6).
+- Laufen RPBD und RPBD_Q gegenläufig (das eine konvergiert, das andere divergiert), erscheint die Prüffrage `EXTREME_TREND_DIVERGENCE`. Das ist keine Ursache und kein Fehler.
+- Es gilt stets RPBD_Q ≤ RPBD (durch Eigenschaftstests geprüft).
+
+## 5. Rechengenauigkeit (N1.3 Nr. 3)
+
+- Beträge sind ganze Cent (BigInt). Mediane sind exakte Brüche (halbe Cent möglich).
+- RPBD, Δ, Mittelwerte und Quantile sind exakte Brüche auf BigInt. Es gibt keine Überläufe und keine Rundung in Zwischenschritten.
+- Gleitkomma entsteht nur in `toNumber` (Anzeige, Diagrammgeometrie). Klassifikation, Gleichheit und Grenzwerte nutzen es nie.
+- Gerundet wird nur in der Ausgabe, kaufmännisch (half away from zero), ohne negative Null.
+- Beispiel: Exakt Δ = +0,01 (0,30 → 0,31) ist stabil. Mit Gleitkomma ergäbe sich 0,010000000000000009 und damit fälschlich „divergiert“.
+
+## 6. Aggregatmodus (RPBD-AGGREGATE-1, Spez. §3.4)
+
+Eingabe je Gruppe/Jahr/Basis: n, Min, Max, Median, optional der Mittelwert. Die RPBD ist identisch mit der Kernformel.
+
+**Konsistenzprüfung, über die Spezifikation hinaus exakt:**
+
+- n ganzzahlig ≥ 2, 0 < Min ≤ Median ≤ Max.
+- n = 2 ⇒ Median = (Min+Max)/2.
+- Bei ungeradem n ist der Median ein Einzelwert in ganzen Cent.
+- Der Mittelwert muss im zulässigen Bereich liegen, der sich exakt aus n, Min, Median und Max ergibt (Toleranz ±½ Cent für gerundete Eingaben):
+
+| n | zulässiger Mittelwert (Min = a, Median = m, Max = b) |
+|---|---|
+| 2 | = m |
+| ungerade, n = 2k+1 | [ (a+m+b + (k−1)(a+m)) / n , (a+m+b + (k−1)(m+b)) / n ] |
+| gerade, n = 2k ≥ 4 | [ (a+b+2m + (k−2)(a+m)) / n , (a+b+2m + (k−2)(m+b)) / n ] |
+
+Folgerungen: Bei n = 3 ist der Mittelwert genau (a+m+b)/3, bei n = 4 genau (a+b+2m)/4. Dass der wahre Mittelwert stets im Bereich liegt, ist durch Eigenschaftstests mit Individualdaten geprüft.
+
+**Nicht verfügbar** (`AGGREGATE_MODE_LIMITATION`): feste Kohorte, Zusammensetzung, RPBD_Q, Simulation. Das Δ wird berechnet, trägt aber den Hinweis, dass die Zusammensetzung unbekannt ist.
+
+## 7. Grenzen
+
+- Die RPBD hängt nur an Minimum, Median und Maximum. Ein einzelner Wechsel kann den Wert stark bewegen.
+- Konstante absolute Spannweite und steigender Median senken die RPBD, ohne dass der Abstand kleiner wird (M10). Deshalb zeigt die Analystenansicht beide Größen.
+- Gleiche RPBD heißt gleiche relative Spannweite, nicht gleiche Struktur (M11).
+- Die RPBD misst keinen Gender Pay Gap, keine Diskriminierung und keine Rechtmäßigkeit. Sie ist keine gesetzlich geforderte Kennzahl.
+- Etablierte Spreizungsmaße existieren (z. B. Shaw 2014, *Pay Dispersion*). Der Beitrag ist die zeitbezogene, datensparsame Nutzung als Governance-Instrument, keine neue Streuungskennzahl.
+
+## 8. Reason codes
+
+Die vollständige Liste mit deutschen und englischen Texten steht in `src/i18n/codes.de.json` und `codes.en.json`; ein Test prüft die Vollständigkeit.
