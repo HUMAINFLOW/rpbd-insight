@@ -1,0 +1,492 @@
+{
+ "method_version": "RPBD-ORIGINAL-1",
+ "generator": "rpbd_reference.py (Fraction, exakt)",
+ "T10_1_template_TOTAL": {
+  "A": {
+   "2025": {
+    "n": 2,
+    "min": "7000.00",
+    "max": "10000.00",
+    "median": "8500.00",
+    "mean": "8500.00",
+    "range": "3000.00",
+    "rpbd": "0.352941176471",
+    "rpbd_exact": "6/17",
+    "reason": null,
+    "delta_prev": null,
+    "delta_exact": null,
+    "class_eps_0.01": null,
+    "delta_reason": "FIRST_PERIOD",
+    "joined": null,
+    "left": null,
+    "excluded": []
+   },
+   "2026": {
+    "n": 3,
+    "min": "7000.00",
+    "max": "20000.00",
+    "median": "10000.00",
+    "mean": "12333.33",
+    "range": "13000.00",
+    "rpbd": "1.300000000000",
+    "rpbd_exact": "13/10",
+    "reason": null,
+    "delta_prev": "0.947058823529",
+    "delta_exact": "161/170",
+    "class_eps_0.01": "DIVERGENCE",
+    "delta_reason": null,
+    "joined": 1,
+    "left": 0,
+    "excluded": []
+   },
+   "2027": {
+    "n": 3,
+    "min": "60000.00",
+    "max": "80000.00",
+    "median": "60000.00",
+    "mean": "66666.67",
+    "range": "20000.00",
+    "rpbd": "0.333333333333",
+    "rpbd_exact": "1/3",
+    "reason": null,
+    "delta_prev": "-0.966666666667",
+    "delta_exact": "-29/30",
+    "class_eps_0.01": "CONVERGENCE",
+    "delta_reason": null,
+    "joined": 0,
+    "left": 0,
+    "excluded": []
+   }
+  },
+  "B": {
+   "2025": {
+    "n": 3,
+    "min": "55000.00",
+    "max": "62000.00",
+    "median": "58500.00",
+    "mean": "58500.00",
+    "range": "7000.00",
+    "rpbd": "0.119658119658",
+    "rpbd_exact": "14/117",
+    "reason": null,
+    "delta_prev": null,
+    "delta_exact": null,
+    "class_eps_0.01": null,
+    "delta_reason": "FIRST_PERIOD",
+    "joined": null,
+    "left": null,
+    "excluded": []
+   },
+   "2026": {
+    "n": 3,
+    "min": "57000.00",
+    "max": "62000.00",
+    "median": "59000.00",
+    "mean": "59333.33",
+    "range": "5000.00",
+    "rpbd": "0.084745762712",
+    "rpbd_exact": "5/59",
+    "reason": null,
+    "delta_prev": "-0.034912356946",
+    "delta_exact": "-241/6903",
+    "class_eps_0.01": "CONVERGENCE",
+    "delta_reason": null,
+    "joined": 0,
+    "left": 0,
+    "excluded": []
+   },
+   "2027": {
+    "n": 3,
+    "min": "62000.00",
+    "max": "65000.00",
+    "median": "62000.00",
+    "mean": "63000.00",
+    "range": "3000.00",
+    "rpbd": "0.048387096774",
+    "rpbd_exact": "3/62",
+    "reason": null,
+    "delta_prev": "-0.036358665938",
+    "delta_exact": "-133/3658",
+    "class_eps_0.01": "CONVERGENCE",
+    "delta_reason": null,
+    "joined": 0,
+    "left": 0,
+    "excluded": []
+   }
+  }
+ },
+ "T10_1_template_BASE": {
+  "A": {
+   "2025": {
+    "n": 2,
+    "min": "7000.00",
+    "max": "10000.00",
+    "median": "8500.00",
+    "mean": "8500.00",
+    "range": "3000.00",
+    "rpbd": "0.352941176471",
+    "rpbd_exact": "6/17",
+    "reason": null,
+    "delta_prev": null,
+    "delta_exact": null,
+    "class_eps_0.01": null,
+    "delta_reason": "FIRST_PERIOD",
+    "joined": null,
+    "left": null,
+    "excluded": []
+   },
+   "2026": {
+    "n": 3,
+    "min": "7000.00",
+    "max": "20000.00",
+    "median": "10000.00",
+    "mean": "12333.33",
+    "range": "13000.00",
+    "rpbd": "1.300000000000",
+    "rpbd_exact": "13/10",
+    "reason": null,
+    "delta_prev": "0.947058823529",
+    "delta_exact": "161/170",
+    "class_eps_0.01": "DIVERGENCE",
+    "delta_reason": null,
+    "joined": 1,
+    "left": 0,
+    "excluded": []
+   },
+   "2027": {
+    "n": 3,
+    "min": "55000.00",
+    "max": "80000.00",
+    "median": "60000.00",
+    "mean": "65000.00",
+    "range": "25000.00",
+    "rpbd": "0.416666666667",
+    "rpbd_exact": "5/12",
+    "reason": null,
+    "delta_prev": "-0.883333333333",
+    "delta_exact": "-53/60",
+    "class_eps_0.01": "CONVERGENCE",
+    "delta_reason": null,
+    "joined": 0,
+    "left": 0,
+    "excluded": []
+   }
+  },
+  "B": {
+   "2025": {
+    "n": 3,
+    "min": "55000.00",
+    "max": "62000.00",
+    "median": "58500.00",
+    "mean": "58500.00",
+    "range": "7000.00",
+    "rpbd": "0.119658119658",
+    "rpbd_exact": "14/117",
+    "reason": null,
+    "delta_prev": null,
+    "delta_exact": null,
+    "class_eps_0.01": null,
+    "delta_reason": "FIRST_PERIOD",
+    "joined": null,
+    "left": null,
+    "excluded": []
+   },
+   "2026": {
+    "n": 3,
+    "min": "57000.00",
+    "max": "62000.00",
+    "median": "59000.00",
+    "mean": "59333.33",
+    "range": "5000.00",
+    "rpbd": "0.084745762712",
+    "rpbd_exact": "5/59",
+    "reason": null,
+    "delta_prev": "-0.034912356946",
+    "delta_exact": "-241/6903",
+    "class_eps_0.01": "CONVERGENCE",
+    "delta_reason": null,
+    "joined": 0,
+    "left": 0,
+    "excluded": []
+   },
+   "2027": {
+    "n": 3,
+    "min": "60000.00",
+    "max": "63000.00",
+    "median": "60000.00",
+    "mean": "61000.00",
+    "range": "3000.00",
+    "rpbd": "0.050000000000",
+    "rpbd_exact": "1/20",
+    "reason": null,
+    "delta_prev": "-0.034745762712",
+    "delta_exact": "-41/1180",
+    "class_eps_0.01": "CONVERGENCE",
+    "delta_reason": null,
+    "joined": 0,
+    "left": 0,
+    "excluded": []
+   }
+  }
+ },
+ "PAPER_TOTAL": {
+  "A": {
+   "2023": {
+    "n": 2,
+    "min": "50000.00",
+    "max": "70000.00",
+    "median": "60000.00",
+    "mean": "60000.00",
+    "range": "20000.00",
+    "rpbd": "0.333333333333",
+    "rpbd_exact": "1/3",
+    "reason": null,
+    "delta_prev": null,
+    "delta_exact": null,
+    "class_eps_0.01": null,
+    "delta_reason": "FIRST_PERIOD",
+    "joined": null,
+    "left": null,
+    "excluded": []
+   },
+   "2024": {
+    "n": 3,
+    "min": "55000.00",
+    "max": "77000.00",
+    "median": "58000.00",
+    "mean": "63333.33",
+    "range": "22000.00",
+    "rpbd": "0.379310344828",
+    "rpbd_exact": "11/29",
+    "reason": null,
+    "delta_prev": "0.045977011494",
+    "delta_exact": "4/87",
+    "class_eps_0.01": "DIVERGENCE",
+    "delta_reason": null,
+    "joined": 1,
+    "left": 0,
+    "excluded": []
+   },
+   "2025": {
+    "n": 3,
+    "min": "60000.00",
+    "max": "80000.00",
+    "median": "60000.00",
+    "mean": "66666.67",
+    "range": "20000.00",
+    "rpbd": "0.333333333333",
+    "rpbd_exact": "1/3",
+    "reason": null,
+    "delta_prev": "-0.045977011494",
+    "delta_exact": "-4/87",
+    "class_eps_0.01": "CONVERGENCE",
+    "delta_reason": null,
+    "joined": 0,
+    "left": 0,
+    "excluded": []
+   }
+  },
+  "B": {
+   "2023": {
+    "n": 3,
+    "min": "55000.00",
+    "max": "62000.00",
+    "median": "58500.00",
+    "mean": "58500.00",
+    "range": "7000.00",
+    "rpbd": "0.119658119658",
+    "rpbd_exact": "14/117",
+    "reason": null,
+    "delta_prev": null,
+    "delta_exact": null,
+    "class_eps_0.01": null,
+    "delta_reason": "FIRST_PERIOD",
+    "joined": null,
+    "left": null,
+    "excluded": []
+   },
+   "2024": {
+    "n": 3,
+    "min": "57000.00",
+    "max": "62000.00",
+    "median": "59000.00",
+    "mean": "59333.33",
+    "range": "5000.00",
+    "rpbd": "0.084745762712",
+    "rpbd_exact": "5/59",
+    "reason": null,
+    "delta_prev": "-0.034912356946",
+    "delta_exact": "-241/6903",
+    "class_eps_0.01": "CONVERGENCE",
+    "delta_reason": null,
+    "joined": 0,
+    "left": 0,
+    "excluded": []
+   },
+   "2025": {
+    "n": 3,
+    "min": "62000.00",
+    "max": "65000.00",
+    "median": "62000.00",
+    "mean": "63000.00",
+    "range": "3000.00",
+    "rpbd": "0.048387096774",
+    "rpbd_exact": "3/62",
+    "reason": null,
+    "delta_prev": "-0.036358665938",
+    "delta_exact": "-133/3658",
+    "class_eps_0.01": "CONVERGENCE",
+    "delta_reason": null,
+    "joined": 0,
+    "left": 0,
+    "excluded": []
+   }
+  }
+ },
+ "C01_fixed_cohort_A_2025_2027": {
+  "members": [
+   "MA1",
+   "MA2"
+  ],
+  "years": {
+   "2025": {
+    "n_fixed": 2,
+    "n_dynamic": 2,
+    "rpbd": "0.352941176471"
+   },
+   "2026": {
+    "n_fixed": 2,
+    "n_dynamic": 3,
+    "rpbd": "0.352941176471"
+   },
+   "2027": {
+    "n_fixed": 2,
+    "n_dynamic": 3,
+    "rpbd": "0.285714285714"
+   }
+  },
+  "cum_delta": "-0.067226890756"
+ },
+ "C01b_fixed_cohort_A_2026_2027": {
+  "members": [
+   "MA1",
+   "MA2",
+   "MA3"
+  ],
+  "years": {
+   "2026": {
+    "n_fixed": 3,
+    "rpbd": "1.300000000000"
+   },
+   "2027": {
+    "n_fixed": 3,
+    "rpbd": "0.333333333333"
+   }
+  },
+  "cum_delta": "-0.966666666667"
+ },
+ "PAPER_multi_period": {
+  "A_2023_2025": {
+   "eq5_cum": "0.000000000000",
+   "eq6_avg_per_period": "0.000000000000",
+   "eq10_rel_last": "-0.121212121212",
+   "eq12_log": "0.000000000000"
+  },
+  "B_2023_2025": {
+   "eq5_cum": "-0.071271022884",
+   "eq6_avg_per_period": "-0.035635511442",
+   "eq10_rel_last": "-0.429032258065",
+   "eq12_log": "-0.905405491194"
+  }
+ },
+ "M": {
+  "M01": {
+   "rpbd": "0.333333333333",
+   "median": "60000.00"
+  },
+  "M02": {
+   "rpbd": "0.000000000000"
+  },
+  "M03": {
+   "one": "INSUFFICIENT_N",
+   "none": "INSUFFICIENT_N"
+  },
+  "M04": {
+   "delta_prev_2026": null,
+   "delta_reason_2026": "YEAR_GAP",
+   "interval_delta_2024_2026": "0.128205128205"
+  },
+  "M05": {
+   "BASE": "0.086956521739",
+   "TOTAL": "0.000000000000"
+  },
+  "M06": {
+   "TOTAL_blocked_by_default": true,
+   "TOTAL_excluded": [
+    [
+     "1",
+     "MISSING_COMPONENT"
+    ]
+   ],
+   "TOTAL_partial_if_user_allows": "0.080000000000",
+   "BASE_rpbd": "0.166666666667"
+  },
+  "M07": {
+   "median": "62500.00",
+   "P10": "44500.00",
+   "P90": "80500.00",
+   "rpbd": "0.720000000000",
+   "rpbd_q": "0.576000000000"
+  },
+  "M08": {
+   "rpbd_q_reason": "QUANTILE_N_TOO_SMALL"
+  },
+  "M09": {
+   "+0.01": "STABLE",
+   "-0.01": "STABLE",
+   "+0.01001": "DIVERGENCE",
+   "-0.01001": "CONVERGENCE"
+  },
+  "M09_float_boundary": {
+   "exact_delta": "1/100",
+   "class_exact": "STABLE",
+   "float_delta": "0.010000000000000009"
+  },
+  "M10": {
+   "rpbd_before": "0.333333333333",
+   "rpbd_after": "0.322580645161",
+   "abs_range_before_after": "20000.00 / 20000.00"
+  },
+  "M11": {
+   "rpbd_year1": "0.181818181818",
+   "rpbd_year2": "0.181818181818"
+  }
+ },
+ "S": {
+  "S01": {
+   "values": [
+    "55000.00",
+    "77000.00"
+   ],
+   "rpbd": "0.333333333333",
+   "model_sum": "120000.00 -> 132000.00"
+  },
+  "S02": {
+   "median": "65000.00",
+   "rpbd": "0.307692307692",
+   "model_sum": "130000.00"
+  },
+  "S03": {
+   "n": 3,
+   "median": "70000.00",
+   "rpbd": "0.571428571429",
+   "model_sum": "210000.00"
+  }
+ },
+ "properties": {
+  "permutation_invariant": true,
+  "scale_invariant_x3": true,
+  "non_negative": true,
+  "identical_values_zero": true
+ }
+}

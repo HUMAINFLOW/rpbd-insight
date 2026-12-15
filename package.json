@@ -1,0 +1,26 @@
+{
+  "name": "rpbd-insight",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RPBD INSIGHT – Research Core (AP01): RPBD-Engine, Import, Tests",
+  "type": "module",
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tests.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "crosscheck": "tsx tools/export-results.ts out/engine_results.json && python3 reference/compare.py out/engine_results.json reference/expected_values.json",
+    "verify": "npm run typecheck && npm run test:coverage && npm run crosscheck"
+  },
+  "dependencies": {
+    "fflate": "0.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "fast-check": "4.11.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

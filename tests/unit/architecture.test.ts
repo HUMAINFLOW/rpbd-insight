@@ -1,0 +1,79 @@
+/**
+ * Architekturregeln (ADR-0001, Spez. §9.2, §7.3):
+ *  - Engine/Import ohne DOM, Netzwerk, Speicher-APIs, Uhr, Zufall, eval, Konsolenausgaben.
+ *  - Schichtrichtung: math ← domain ← engine; import → domain/math; privacy → domain/math.
+ *  - Einzige Laufzeitabhängigkeit: fflate, nur in src/import/zip.ts.
+ *  - Künftige Ausgabemodule (reports, advisor, ui/communication) dürfen nicht aus engine importieren.
+ *  - Jeder Code hat DE- und EN-Text (keine hart codierten UI-Texte in der Engine).
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { IMPORT_CODES, REASON_CODES } from '../../src/domain/codes';
+import de from '../../src/i18n/codes.de.json';
+import en from '../../src/i18n/codes.en.json';
+
+const SRC = new URL('../../src', import.meta.url).pathname;
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? files(p) : p.endsWith('.ts') ? [p] : [];
+  });
+}
+const all = files(SRC).map((p) => ({ path: relative(SRC, p), code: readFileSync(p, 'utf8') }));
+const stripComments = (s: string): string => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+const imports = (s: string): string[] => [...s.matchAll(/^\s*(?:import|export)[^'"]*?from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1]!);
+const layer = (path: string): string => path.split('/')[0]!;
+
+describe('Architekturregeln', () => {
+  it('keine verbotenen Laufzeit-APIs in src/', () => {
+    const forbidden = /\b(window|document|fetch|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|caches|navigator|importScripts|eval|Date\.now|Math\.random|console)\b|new\s+(Date|Function|Worker)\b/;
+    const hits = all.filter((f) => forbidden.test(stripComments(f.code))).map((f) => `${f.path}: ${stripComments(f.code).match(forbidden)![0]}`);
+    expect(hits).toEqual([]);
+  });
+  it('Schichtrichtung wird eingehalten', () => {
+    const allowed: Record<string, string[]> = {
+      math: ['math'],
+      domain: ['domain', 'math'],
+      engine: ['engine', 'domain', 'math'],
+      import: ['import', 'domain', 'math'],
+      privacy: ['privacy', 'domain', 'math'],
+      i18n: ['i18n'],
+      'index.ts': ['domain', 'math', 'engine', 'import', 'privacy']
+    };
+    const violations: string[] = [];
+    for (const f of all) {
+      const from = layer(f.path);
+      for (const imp of imports(f.code)) {
+        if (!imp.startsWith('.')) {
+          if (!(imp === 'fflate' && f.path === 'import/zip.ts')) violations.push(`${f.path} → Paket ${imp}`);
+          continue;
+        }
+        const target = layer(relative(SRC, join(SRC, f.path, '..', imp)));
+        if (!(allowed[from] ?? []).includes(target)) violations.push(`${f.path} → ${target}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+  it('Ausgabemodule importieren nie aus der Engine (Regel für AP02–AP04 vorbereitet)', () => {
+    const outputs = all.filter((f) => /^(reports|advisor|ui\/communication)\//.test(f.path));
+    const bad = outputs.filter((f) => imports(f.code).some((i) => /\/engine\//.test(i)));
+    expect(bad.map((f) => f.path)).toEqual([]);
+  });
+  it('kein Code erzeugt ein PrivacySafeResult vor AP04', () => {
+    const creators = all.filter((f) => /as\s+PrivacySafeResult|:\s*PrivacySafeResult\s*=/.test(stripComments(f.code)));
+    expect(creators.map((f) => f.path)).toEqual([]);
+  });
+});
+
+describe('Lokalisierung der Codes', () => {
+  const codes = [...REASON_CODES, ...IMPORT_CODES];
+  it('jeder Code hat einen deutschen und englischen Text; keine verwaisten Texte', () => {
+    for (const c of codes) {
+      expect((de as Record<string, string>)[c], `DE ${c}`).toBeTruthy();
+      expect((en as Record<string, string>)[c], `EN ${c}`).toBeTruthy();
+    }
+    expect(Object.keys(de).sort()).toEqual([...codes].sort());
+    expect(Object.keys(en).sort()).toEqual([...codes].sort());
+  });
+});
