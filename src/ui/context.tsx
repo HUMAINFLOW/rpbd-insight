@@ -6,7 +6,7 @@ import type { Workspace } from '../app/workspace';
 import type { Lang } from './format';
 import type { Translator } from './translate';
 
-export type Route = 'start' | 'overview' | 'data' | 'analysis' | 'method' | 'settings';
+export type Route = 'start' | 'overview' | 'data' | 'analysis' | 'simulation' | 'method' | 'settings';
 export type DataTab = 'import' | 'edit' | 'groups' | 'project' | 'aggregate';
 
 export interface AppState {

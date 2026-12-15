@@ -73,6 +73,10 @@ export interface GroupSimulation {
   readonly hires: number;
   readonly baseline: YearResult;
   readonly scenario: YearResult;
+  /** Veränderungen Szenario − Baseline (exakt): Personen, Median (Cent als Bruch), Spannweite (Cent). */
+  readonly deltaN: number;
+  readonly deltaMedian: Rational | null;
+  readonly deltaRangeCents: bigint | null;
   /** RPBD(Szenario) − RPBD(Baseline), exakt. */
   readonly deltaRpbd: Rational | null;
   readonly direction: Direction | null;

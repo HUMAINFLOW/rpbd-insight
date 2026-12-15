@@ -106,6 +106,20 @@ const SCREENS: Screen[] = [
       await p.getByRole('tab', { name: L(l, 'Vergleichsgruppen', 'Comparison groups') }).click();
     }
   },
+  {
+    name: 'simulation',
+    go: async (p, l) => {
+      await p.getByTestId('start-demo').click();
+      await nav(p, 'Simulation');
+      await p.getByTestId('sim-new').click();
+      await p.getByRole('button', { name: L(l, 'Alle auswählen', 'Select all') }).click();
+      await p.locator('#rv-uniform').fill('3');
+      await p.getByTestId('hire-add').click();
+      await p.locator('#hb-H1').fill(L(l, '41.000', '41,000'));
+      await p.locator('#ha-H1').fill('0');
+      await p.getByRole('button', { name: L(l, 'Hilfe: Anpassungsregeln', 'Help: Adjustment rules') }).click();
+    }
+  },
   { name: 'method', go: async (p, l) => nav(p, L(l, 'Methode', 'Method')) },
   { name: 'settings', go: async (p, l) => p.getByRole('link', { name: L(l, 'Einstellungen', 'Settings') }).click() },
   { name: 'aggregate', go: async (p) => p.getByTestId('start-aggregate').click() }

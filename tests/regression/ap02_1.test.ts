@@ -337,11 +337,10 @@ describe('Ergänzende Absicherungen (N4)', () => {
     expect(fmtEuroExact(rat(10_000_000n, 2n), 'de')).toBe('50.000,00 €');
   });
 
-  it('Entscheidung 7: gespeicherte Wahl, sonst erste unterstützte Browsersprache, sonst Englisch', () => {
-    expect(pickLang('de', ['en-US'])).toBe('de');
-    expect(pickLang(null, ['fr-FR', 'de-AT', 'en'])).toBe('de');
-    expect(pickLang(null, ['EN-gb'])).toBe('en');
-    expect(pickLang(null, ['fr-FR', 'es'])).toBe('en');
-    expect(pickLang(null, [])).toBe('en');
+  // Entscheidung 7 (N4) ist durch Abnahme AP02.1 §4.1 ersetzt (N5): gespeicherte Wahl, sonst Englisch – ohne Browsersprache
+  it('Startsprache: gespeicherte ausdrückliche Wahl, sonst Englisch (ersetzt Entscheidung 7)', () => {
+    expect(pickLang('de')).toBe('de');
+    expect(pickLang('en')).toBe('en');
+    expect(pickLang(null)).toBe('en');
   });
 });

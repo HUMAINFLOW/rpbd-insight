@@ -150,12 +150,13 @@ test.describe('Ergänzende Absicherungen', () => {
     clean(w);
   });
 
+  // Ersetzt durch Abnahme AP02.1 §4.1 (N5): ohne gespeicherte Wahl immer Englisch, auch bei deutscher Browsersprache
   for (const [locale, expected] of [
     ['fr-FR', 'Understand pay structures.'],
-    ['de-AT', 'Vergütungsstrukturen verstehen.'],
+    ['de-AT', 'Understand pay structures.'],
     ['en-GB', 'Understand pay structures.']
   ] as const) {
-    test(`Startsprache ohne gespeicherte Wahl: ${locale} → ${expected.startsWith('U') ? 'Englisch' : 'Deutsch'}`, async ({ browser }) => {
+    test(`Startsprache ohne gespeicherte Wahl: ${locale} → Englisch`, async ({ browser }) => {
       const ctx = await browser.newContext({ locale });
       const page = await ctx.newPage();
       await page.goto(APP_URL);

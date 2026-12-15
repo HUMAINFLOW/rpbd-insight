@@ -1,4 +1,5 @@
 /** Einstellungen (Spez. §5.1): Sprache, Entgeltbasis, Stabilitätstoleranz, TOTAL-Regel, Datenschutzhinweis, Alles löschen. */
+import { AVAILABLE_LANGS, languageInfo } from '../../i18n/languages';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { parseEpsilonPp } from '../../app/settings';
@@ -36,10 +37,7 @@ export function Settings(): JSX.Element {
             name="lang"
             legend={tr.t('settings.languageLegend')}
             value={lang}
-            options={[
-              { value: 'de', label: 'Deutsch' },
-              { value: 'en', label: 'English' }
-            ]}
+            options={AVAILABLE_LANGS.map((l) => ({ value: l, label: languageInfo(l).native }))}
             onChange={setLang}
             hint={tr.t('settings.languageHint')}
           />
@@ -84,7 +82,7 @@ export function Settings(): JSX.Element {
                   onInput={(e) => setEps((e.currentTarget as HTMLInputElement).value)}
                   data-testid="epsilon"
                 />
-                <span aria-hidden="true">{lang === 'de' ? 'Pp' : 'pp'}</span>
+                <span aria-hidden="true">{languageInfo(lang).number.percentPoint}</span>
               </span>
               {epsError && (
                 <span class="field-error" id="eps-err" role="alert">

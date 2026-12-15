@@ -15,7 +15,7 @@ export function TableScroll(p: { label: string; children: ComponentChildren }): 
   );
 }
 
-export type IconName = 'info' | 'warning' | 'error' | 'check' | 'diverge' | 'converge' | 'stable' | 'lock' | 'break' | 'gap' | 'file' | 'trash' | 'undo';
+export type IconName = 'info' | 'warning' | 'error' | 'check' | 'diverge' | 'converge' | 'stable' | 'lock' | 'break' | 'gap' | 'file' | 'trash' | 'undo' | 'help';
 
 const PATHS: Record<IconName, string> = {
   info: 'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 3.2v.1M8 7v4.4',
@@ -30,7 +30,8 @@ const PATHS: Record<IconName, string> = {
   gap: 'M2 8h2.5m3 0h1m3 0H14',
   file: 'M4 1.5h5.5L13 5v9.5H4zM9.5 1.5V5H13',
   trash: 'M2.5 4h11M6 4V2.5h4V4m-6 0 .7 10h6.6L12 4',
-  undo: 'M5.5 3.5 2.5 6.5l3 3M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7'
+  undo: 'M5.5 3.5 2.5 6.5l3 3M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7',
+  help: 'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.1 6.2a1.95 1.95 0 1 1 2.7 1.8c-.5.2-.8.6-.8 1.1v.5M8 11.3v.1'
 };
 
 export function Icon(p: { name: IconName; title?: string }): JSX.Element {

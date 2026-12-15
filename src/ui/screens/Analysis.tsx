@@ -45,7 +45,8 @@ export function Analysis(): JSX.Element {
   const mode = ws.mode === 'aggregate' ? 'aggregate' : 'individual';
   const ctx = { years, groupKeys: groups.map((g) => g.key), mode } as const;
   const [state, setState] = useState<{ sel: AnalysisSelection; adjustments: readonly SelectionAdjustment[] }>(() => ({ sel: normalizeSelection(defaultSelection({ years, groups }), ctx).selection, adjustments: [] }));
-  const [showBand, setShowBand] = useState(false);
+  // Normiertes Band in der Analystenansicht standardmäßig an, abschaltbar (Abnahme AP02.1 §4.2, N5)
+  const [showBand, setShowBand] = useState(true);
   // Jede Änderung wird sofort normalisiert: eine nicht verfügbare Option bleibt nie aktiv (F-06)
   const change = (patch: Partial<AnalysisSelection>): void => {
     const n = normalizeSelection({ ...state.sel, ...patch }, ctx);

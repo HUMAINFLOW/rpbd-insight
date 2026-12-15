@@ -9,6 +9,7 @@ import uiEn from '../../src/i18n/ui.en.json';
 import { fmtEuro, fmtInt, fmtPercent, fmtPp, localizeDecimal } from '../../src/ui/format';
 import { safeFileName } from '../../src/ui/files';
 import { translate, translator } from '../../src/ui/translate';
+import { HELP_TOPICS, helpKeys } from '../../src/ui/help/topics';
 import { APP_VERSION } from '../../src/ui/version';
 
 const NB = ' ';
@@ -75,9 +76,13 @@ describe('Lokalisierung (Spez. §5.2, vollständige Übersetzungsdateien)', () =
       source: ['demo', 'import', 'manual', 'file', 'aggregate'],
       adjust: ['FIXED_NEEDS_TWO_YEARS', 'FIXED_NOT_IN_AGGREGATE', 'QUANTILE_NOT_FOR_FIXED', 'QUANTILE_NOT_IN_AGGREGATE', 'PERIOD_ADJUSTED'],
       basisLine: ['dynamic', 'fixed', 'aggregate'],
-      'basisLine.indicator': ['original', 'quantile']
+      'basisLine.indicator': ['original', 'quantile'],
+      'sim.direction': ['lower', 'unchanged', 'higher'],
+      'sim.policy': ['block', 'excludeRows']
     };
     for (const [prefix, values] of Object.entries(dynamic)) for (const v of values) used.add(`${prefix}.${v}`);
+    // Hilfethemen (AP03): Schlüssel aus dem Themenregister
+    for (const t of HELP_TOPICS) for (const k of helpKeys(t)) used.add(k);
     const missing = [...used].filter((k) => !(k in de));
     expect(missing).toEqual([]);
     const unused = Object.keys(de).filter((k) => !used.has(k));

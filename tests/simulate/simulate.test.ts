@@ -50,6 +50,9 @@ describe('Spezifikationstests S01–S04 (Spez. v1 §10.2)', () => {
     expect(g.sum.scenarioCents).toBe(cents(130000));
     expect(g.direction).toBe('lower');
     expect(eq(g.deltaRpbd!, rat(-1n, 39n))).toBe(true); // 4/13 − 1/3
+    expect(eq(g.deltaMedian!, rat(cents(5000)))).toBe(true);
+    expect(g.deltaRangeCents).toBe(0n);
+    expect(g.deltaN).toBe(0);
   });
 
   it('S03: Baseline [50.000, 70.000] + fiktiver Zugang 90.000 → n = 3; Median 70.000; RPBD 40.000/70.000 ≈ 0,571428571; Modellsumme 210.000', () => {
@@ -61,6 +64,9 @@ describe('Spezifikationstests S01–S04 (Spez. v1 §10.2)', () => {
     expect(g.sum.scenarioCents).toBe(cents(210000));
     expect(g.hires).toBe(1);
     expect(g.baseline.n).toBe(2);
+    expect(g.deltaN).toBe(1);
+    expect(eq(g.deltaMedian!, rat(cents(10000)))).toBe(true);
+    expect(g.deltaRangeCents).toBe(cents(20000));
   });
 
   it('S04 (Engine-Ebene): Simulation verändert Projekt, Historie und Quelldaten nicht – auch tief eingefroren', () => {

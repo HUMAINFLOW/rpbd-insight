@@ -1,8 +1,9 @@
 /**
  * UI-Präferenzen (Spez. §5.3): getrennt von Projektdaten gespeichert, ausschließlich die Sprache.
  * Keine Gehalts-, Projekt- oder KI-Daten in Web Storage (Policy S-01, durch den Architekturtest abgesichert).
- * Speicher kann fehlen oder Fehler werfen (z. B. file:// oder private Fenster) – dann gilt die Standardsprache.
+ * Speicher kann fehlen oder Fehler werfen (z. B. file:// oder private Fenster) – dann gilt die Standardsprache Englisch.
  */
+import { DEFAULT_LANG, isAvailableLang } from '../i18n/languages';
 import type { Lang } from './format';
 
 const KEY = 'rpbd-insight.ui-prefs';
@@ -13,7 +14,7 @@ export function loadLang(): Lang | null {
     if (raw === null) return null;
     const v: unknown = JSON.parse(raw);
     const lang = typeof v === 'object' && v !== null ? (v as { lang?: unknown }).lang : null;
-    return lang === 'de' || lang === 'en' ? lang : null;
+    return isAvailableLang(lang) ? lang : null;
   } catch {
     return null;
   }
@@ -28,19 +29,13 @@ export function saveLang(lang: Lang): void {
 }
 
 /**
- * Startsprache (Entscheidung 7, bestätigt mit N4): gespeicherte Sprachwahl, sonst die erste unterstützte Sprache aus den
- * Browsersprachen (in deren Reihenfolge), sonst Englisch als Rückfallsprache.
+ * Startsprache (Abnahme AP02.1 §4.1, Nachtrag N5; ersetzt Entscheidung 7 aus N4): eine gespeicherte ausdrückliche
+ * Sprachwahl, sonst Englisch – unabhängig von der Browsersprache.
  */
-export function pickLang(stored: Lang | null, browserLanguages: readonly string[]): Lang {
-  if (stored) return stored;
-  for (const l of browserLanguages) {
-    const base = l.toLowerCase().split('-')[0];
-    if (base === 'de' || base === 'en') return base;
-  }
-  return 'en';
+export function pickLang(stored: Lang | null): Lang {
+  return stored ?? DEFAULT_LANG;
 }
 
 export function initialLang(): Lang {
-  const langs = typeof navigator !== 'undefined' ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : [];
-  return pickLang(loadLang(), langs);
+  return pickLang(loadLang());
 }

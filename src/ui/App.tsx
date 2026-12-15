@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { aggregateOverview, buildOverview, type GroupView, type Overview } from '../app/viewmodel';
 import { hasData, initialWorkspace, loadDemo, type Workspace } from '../app/workspace';
 import { METHOD_VERSIONS } from '../domain/types';
+import { AVAILABLE_LANGS, languageInfo } from '../i18n/languages';
 import { AppContext, type AppState, type DataTab, type Route } from './context';
 import type { Lang } from './format';
 import { initialLang, saveLang } from './prefs';
@@ -12,6 +13,7 @@ import { Data } from './screens/Data';
 import { Method } from './screens/Method';
 import { OverviewScreen } from './screens/Overview';
 import { Settings } from './screens/Settings';
+import { Simulation } from './screens/Simulation';
 import { Start } from './screens/Start';
 import { translator } from './translate';
 import { APP_VERSION } from './version';
@@ -92,6 +94,7 @@ export function App(): JSX.Element {
     { r: 'overview', label: tr.t('nav.overview'), needsData: true },
     { r: 'data', label: tr.t('nav.data'), needsData: false },
     { r: 'analysis', label: tr.t('nav.analysis'), needsData: true },
+    { r: 'simulation', label: tr.t('nav.simulation'), needsData: true },
     { r: 'method', label: tr.t('nav.method'), needsData: false }
   ];
   const visibleNav = nav.filter((n) => (n.r === 'data' ? ws.mode !== null : !n.needsData || data));
@@ -102,6 +105,8 @@ export function App(): JSX.Element {
         return data ? <OverviewScreen /> : <Start />;
       case 'analysis':
         return data ? <Analysis /> : <Start />;
+      case 'simulation':
+        return data ? <Simulation /> : <Start />;
       case 'data':
         return ws.mode !== null ? <Data /> : <Start />;
       case 'method':
@@ -148,8 +153,8 @@ export function App(): JSX.Element {
           </nav>
           <div class="masthead-tools">
             <div class="langswitch" role="group" aria-label={tr.t('settings.language')}>
-              {(['de', 'en'] as const).map((l) => (
-                <button key={l} lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
+              {AVAILABLE_LANGS.map((l) => (
+                <button key={l} lang={l} title={languageInfo(l).native} aria-pressed={lang === l} onClick={() => setLang(l)}>
                   {l.toUpperCase()}
                 </button>
               ))}

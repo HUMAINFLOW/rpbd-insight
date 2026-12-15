@@ -6,6 +6,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { analyze, DEFAULT_OPTIONS } from '../../src/engine/analyze';
 import { fixedCohort } from '../../src/engine/cohort';
+import { baselineFingerprint } from '../../src/simulate/fingerprint';
+import { simulate } from '../../src/simulate/simulate';
 import { commitImport, importFile } from '../../src/import/pipeline';
 import { enc, obs, project, xlsxLong } from '../helpers/build';
 import type { Observation } from '../../src/domain/types';
@@ -28,6 +30,23 @@ describe('Leistung', () => {
     perf.analyze20k_ms = Math.round(performance.now() - t0);
     expect(r.groups).toHaveLength(20);
     expect(perf.analyze20k_ms).toBeLessThan(3000);
+  });
+  it('Simulation (AP03): alle 20 Gruppen im Baseline-Jahr, Prozentregel, 200 Neueinstellungen; Prüfsumme', () => {
+    const p = project(observations);
+    const spec = {
+      baselineYear: 2026,
+      groups: Array.from({ length: 20 }, (_, g) => ({ groupKey: `G${g}`, rule: { kind: 'percent' as const, basisPoints: 275 } })),
+      hires: Array.from({ length: 200 }, (_, i) => ({ id: `H${i + 1}`, groupKey: `G${i % 20}`, baseCents: 5_000_000n + BigInt(i), allowanceCents: 0n }))
+    };
+    const t0 = performance.now();
+    const r = simulate(p, spec, DEFAULT_OPTIONS);
+    perf.simulate20g_ms = Math.round(performance.now() - t0);
+    const t1 = performance.now();
+    baselineFingerprint(p, 2026, spec.groups.map((g) => g.groupKey));
+    perf.fingerprint4k_ms = Math.round(performance.now() - t1);
+    expect(r.groups).toHaveLength(20);
+    expect(perf.simulate20g_ms).toBeLessThan(3000);
+    expect(perf.fingerprint4k_ms).toBeLessThan(2000);
   });
   it('feste Kohorte über 5 Jahre für alle 20 Gruppen', () => {
     const p = project(observations);

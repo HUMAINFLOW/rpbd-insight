@@ -17,6 +17,10 @@ import type { AdjustmentRule, HypotheticalHire, ScenarioSpec, SimulationResult }
 import { baselineAvailable, baselineYears, validateScenario, validateScenarioName, type ScenarioIssue } from '../simulate/validate';
 import type { Workspace } from './workspace';
 
+/** Als Baseline wählbare Ist-Jahre und Ergebnistypen (für die Oberfläche; die UI greift nur über src/app zu). */
+export { baselineYears };
+export type { AdjustmentRule, GroupSimulation, ScenarioSpec, SimulationResult } from '../simulate/types';
+
 export interface SavedScenario {
   /** Projektinterne Kennung (S1, S2, …). */
   readonly id: string;
@@ -159,7 +163,7 @@ export function parseEuroText(text: string, locale: NumberLocale): { readonly ok
   return r.ok ? { ok: true, cents: r.value } : { ok: false, issue: { code: r.code, severity: 'error' } };
 }
 
-export function nextHireId(hires: readonly HypotheticalHire[]): string {
+export function nextHireId(hires: readonly Pick<HypotheticalHire, 'id'>[]): string {
   const max = hires.reduce((m, h) => Math.max(m, Number(h.id.slice(1))), 0);
   return `H${max + 1}`;
 }
