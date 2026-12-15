@@ -1,8 +1,8 @@
-# RPBD INSIGHT – Methodendokument (Entwurf, Stand AP02)
+# RPBD INSIGHT – Methodendokument (Entwurf, Stand AP03)
 
-**Methodenversionen:** RPBD-ORIGINAL-1 · COHORT-1 · RPBD-Q10-Q90-EXP-1 (experimentell) · RPBD-AGGREGATE-1
+**Methodenversionen:** RPBD-ORIGINAL-1 · COHORT-1 · RPBD-Q10-Q90-EXP-1 (experimentell) · RPBD-AGGREGATE-1 · RPBD-SIM-1 (Simulation)
 **Primärquelle:** Logara, T. (2026). *Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics.* IJPREMS 6(1), 126–138. doi:10.58257/IJPREMS50931
-**Grundlage:** Spezifikation v1 + Nachträge N1–N3
+**Grundlage:** Spezifikation v1 + Nachträge N1–N5
 
 Dieses Dokument trennt strikt zwischen der **publizierten Methode** (Abschnitt 1) und **Erweiterungen von RPBD INSIGHT** (Abschnitte 2–5). Erweiterungen sind vorgeschlagene Operationalisierungen und nicht empirisch validiert.
 
@@ -146,11 +146,42 @@ Die feste Kohorte braucht mindestens zwei Jahre; bei einem Jahr stellt die Oberf
 
 Weil die Einstufung exakt erfolgt, kann ein angezeigtes Δ von „+1,0 Pp“ bei ε = 1 Pp als Divergenz gelten (z. B. exakt +1,004 Pp). Die Ergebnistabelle weist darauf hin. Für die Kommunikationsansicht gilt ab AP04 Policy P-12: Status ausschließlich aus dem veröffentlichten, gerundeten Wert.
 
-- **Normiertes Band:** Je Gruppe und Jahr wird die Spanne von Minimum/Median bis Maximum/Median gezeigt, die Höhe entspricht der RPBD. Die Anzeige erfolgt nur auf ausdrückliches Einschalten und nur in der Analystenansicht (Policy P-04).
+- **Normiertes Band:** Je Gruppe und Jahr wird die Spanne von Minimum/Median bis Maximum/Median gezeigt, die Höhe entspricht der RPBD. Seit AP03 ist es in der Analystenansicht standardmäßig eingeschaltet und abschaltbar (N5.4 Nr. 3). Es erscheint nur dort, wo es methodisch verfügbar ist: bei Einzeldaten und dynamischer Kohorte. In geschützten Ausgaben erscheint es nie (Policy P-04).
 - **Zeitreihen:** Fehlende Jahre bleiben Lücken; es wird nichts interpoliert und kein Wert durch 0 ersetzt. Die Überschrift der Analyse nennt immer das verwendete Intervall. Die Übersicht zeigt je Gruppe deren eigenes letztes Intervall und verdichtet Gruppen mit unterschiedlichen letzten Jahren nicht.
 - **Aggregatmodus in der Oberfläche:** RPBD und Vorjahres-Δ je Gruppe. Feste Kohorte, Zusammensetzung, Quantilindikator und Intervall-Δ sind nicht verfügbar und in der Oberfläche gesperrt.
 - **Demodaten (E-09):** Der Generator nutzt einen festen Seed (20261215) und vier Gruppen, 2022–2026, mit 12 bis 40 Beobachtungen je Gruppenjahr. Enthalten sind Zu- und Abgänge, ein Gruppenwechsel, ein Ausreißer (Softwareentwicklung 2025), eine Jahreslücke (Logistikplanung 2024), ein Strukturbruch (Kundenservice ab 2025) und unbekannte Zulagen (Logistikplanung 2023). Alle Werte sind synthetisch; nur Bezeichnungen werden übersetzt.
 
-## 9. Reason codes
+## 9. Simulation (RPBD-SIM-1, Spez. §6, Nachtrag N5)
+
+Ein Szenario ist eine ausdrückliche Annahme über ein unverändertes Ist-Jahr. Es schreibt nie in die Ist-Daten. Alle Szenariobeobachtungen sind als hypothetisch gekennzeichnet; Neueinstellungen tragen die Kennung `hyp:H1`, `hyp:H2` usw.
+
+**Rechenreihenfolge**
+
+1. Baseline: alle Beobachtungen der gewählten Gruppen im Ist-Jahr, unverändert.
+2. Je Gruppe höchstens eine Anpassung, nur auf das Grundgehalt:
+   - prozentual: `base × (10 000 + bp) / 10 000` mit 1 bp = 0,01 %, je Person auf ganze Cent gerundet (halb weg von null)
+   - absolut: `base + Betrag`, exakt in Cent
+
+   Zulagen bleiben unverändert; unbekannte Zulagen bleiben unbekannt.
+3. Hypothetische Neueinstellungen kommen danach hinzu und werden nicht angepasst.
+4. Kennzahlen für Baseline und Szenario berechnet dieselbe Engine-Funktion wie in der Analyse (`computeYear`), mit gleicher Basis und gleicher TOTAL-Regel. Eine zweite Formel gibt es nicht.
+5. Veränderungen (Szenario − Baseline) sind exakt. Die Richtung der RPBD-Veränderung folgt nur dem Vorzeichen; die zeitbezogenen Begriffe Konvergenz und Divergenz werden nicht verwendet.
+6. FTE-Modellsumme: Summe der einbezogenen Beträge der gewählten Basis. Sie ist ein Modellbetrag und keine Payroll-Kostenrechnung (Teilzeit, unterjährige Beschäftigung und Arbeitgeberanteile fehlen). Bei TOTAL mit unbekannten Zulagen und der Regel „blockieren“ ist sie nicht verfügbar.
+
+**Beispiele (Spez. §10.2, Tests S01–S03)**
+
+| Fall | Szenario | Ergebnis |
+|---|---|---|
+| S01 | [50.000, 70.000] + 10 % | [55.000, 77.000]; RPBD bleibt 1/3; Modellsumme 120.000 → 132.000 € |
+| S02 | [50.000, 70.000] + 5.000 € je Person | Median 65.000; RPBD 20.000/65.000 ≈ 30,77 % |
+| S03 | [50.000, 70.000] + Neueinstellung 90.000 | n = 3; Median 70.000; RPBD 40.000/70.000 ≈ 57,14 %; Modellsumme 210.000 € |
+
+**Rundungsgrenzen:** 3 % auf 33.333,33 € ergibt 34.333,3299 €, gerundet 34.333,33 €. 0,01 % auf 50,00 € ergibt 50,005 €, gerundet 50,01 €. Sehr kleine Beträge können durch die Rundung unverändert bleiben; sie zählen dann nicht als angepasst.
+
+**Baseline-Bindung:** Jedes Szenario trägt eine SHA-256-Prüfsumme genau der Ist-Daten, auf denen es rechnet (N5.7). Ändern sich diese Daten, zeigt die Oberfläche keine Ergebnisse mehr, bis der Anwender das Szenario ausdrücklich neu bezieht oder löscht.
+
+**Grenzen der Aussage:** Die Simulation beschreibt, wie sich die beobachtete Spreizung unter den Annahmen verändern würde. Eine niedrigere RPBD ist kein Nachweis von mehr Gehaltsgerechtigkeit. Es gibt keine Empfehlung oder Optimierung individueller Gehälter. Vertragliche und rechtliche Zulässigkeit werden nicht geprüft. Aus Aggregatdaten wird nichts simuliert.
+
+## 10. Reason codes
 
 Die vollständige Liste mit deutschen und englischen Texten steht in `src/i18n/codes.de.json` und `codes.en.json`; ein Test prüft die Vollständigkeit.

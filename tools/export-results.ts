@@ -9,6 +9,8 @@ import { analyze, DEFAULT_OPTIONS, intervalDelta } from '../src/engine/analyze';
 import { fixedCohort } from '../src/engine/cohort';
 import { commitImport, importFile } from '../src/import/pipeline';
 import { div, rat, toFractionString, type Rational } from '../src/math/rational';
+import { simulate } from '../src/simulate/simulate';
+import type { ScenarioSpec } from '../src/simulate/types';
 import { METHOD_VERSIONS, type AnalysisOptions, type Basis, type Observation, type Project } from '../src/domain/types';
 
 const out = process.argv[2] ?? 'out/engine_results.json';
@@ -93,7 +95,21 @@ const result = {
     M09_float_boundary: { exact_delta: F(analyze(f).groups[0]!.deltas[0]!.value), class_exact: analyze(f).groups[0]!.deltas[0]!.classification },
     M10: { rpbd_before: F(y0(P([50000, 60000, 70000])).rpbd), rpbd_after: F(y0(P([52000, 62000, 72000])).rpbd) },
     M11: { rpbd_year1: F(y0(P([50, 50, 60, 60])).rpbd), rpbd_year2: F(y0(P([50, 50, 60, 60])).rpbd) }
-  }
+  },
+  // AP03: Spezifikationstests S01–S03 über die Simulationsschicht (Vergleich: tools/compare-simulation.py)
+  S: (() => {
+    const base = P([50000, 70000]);
+    const sim = (rule: ScenarioSpec['groups'][number]['rule'], hires: ScenarioSpec['hires'] = []) => simulate(base, { baselineYear: base.observations[0]!.year, groups: [{ groupKey: base.observations[0]!.groupKey, rule }], hires }, opts('BASE')).groups[0]!;
+    const s1 = sim({ kind: 'percent', basisPoints: 1000 });
+    const s2 = sim({ kind: 'absolute', cents: 500_000n });
+    const s3 = sim({ kind: 'none' }, [{ id: 'H1', groupKey: base.observations[0]!.groupKey, baseCents: 9_000_000n, allowanceCents: 0n }]);
+    const cents = (c: bigint | null): string | null => (c === null ? null : toFractionString(rat(c, 100n)));
+    return {
+      S01: { min_eur: cents(s1.scenario.minCents), max_eur: cents(s1.scenario.maxCents), rpbd: F(s1.scenario.rpbd), sum_before_eur: cents(s1.sum.baselineCents), sum_after_eur: cents(s1.sum.scenarioCents) },
+      S02: { median_eur: eur(s2.scenario.median), rpbd: F(s2.scenario.rpbd), sum_after_eur: cents(s2.sum.scenarioCents) },
+      S03: { n: s3.scenario.n, median_eur: eur(s3.scenario.median), rpbd: F(s3.scenario.rpbd), sum_after_eur: cents(s3.sum.scenarioCents) }
+    };
+  })()
 };
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(result, null, 1));
