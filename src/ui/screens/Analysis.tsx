@@ -1,11 +1,12 @@
 /**
- * Analyse (Spez. §5.1 Nr. 1–6): Filter, RPBD-Zeitreihe, ΔRPBD in Pp mit Toleranzbereich, normiertes Band (Analystenansicht),
- * dynamische und feste Kohorte nebeneinander, ausdrücklich gewähltes Intervall-Δ, Ergebnistabelle und Textzusammenfassung.
- * Überschrift und Diagramme nennen immer das tatsächlich verwendete Intervall.
+ * Analyse (Spez. §5.1 Nr. 1–6). AP02.1, F-06: Zeitreihe, Δ-Diagramm, Ergebnistabelle, Intervall-Δ und Textzusammenfassung
+ * stammen aus derselben Zeilenquelle (buildAnalysis) und entsprechen immer der gewählten Kohorte und Kennzahl.
+ * Jedes Panel nennt seine Berechnungsgrundlage; bewusst abweichende Sichten (Nebeneinanderansicht, normiertes Band)
+ * weisen dies ausdrücklich aus. Nicht verfügbare Optionen bleiben nie aktiv (normalizeSelection).
  */
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { buildAnalysis, MAX_CHART_SERIES, seriesFromGroups, yearSpan, type AnalysisSelection, type AnalysisView, type GroupView, type Series } from '../../app/viewmodel';
+import { buildAnalysis, defaultSelection, MAX_CHART_SERIES, normalizeSelection, type AnalysisSelection, type AnalysisView, type PresentationBasis, type SelectionAdjustment } from '../../app/viewmodel';
 import { setSettings } from '../../app/workspace';
 import type { ReasonCode } from '../../domain/codes';
 import { toNumber } from '../../math/rational';
@@ -16,44 +17,60 @@ import { LineChart } from '../charts/LineChart';
 import { AnalysisBasis, epsilonPpText } from '../components/basis';
 import { Classified, Icon, Notice, Segmented, Swatch, TableScroll } from '../components/ui';
 import { useApp } from '../context';
-import { fmtAxisPercent, fmtAxisPp, fmtEuro, fmtInt, fmtPercent, fmtPp } from '../format';
+import { fmtAxisPercent, fmtAxisPp, fmtEuro, fmtEuroExact, fmtInt, fmtPercent, fmtPp } from '../format';
 
 const uniq = (r: readonly ReasonCode[]): ReasonCode[] => [...new Set(r)];
 
+/** Sichtbare Berechnungsgrundlage eines Panels. */
+function BasisLine(p: { basis: PresentationBasis; override?: string }): JSX.Element {
+  const { tr, ws } = useApp();
+  const text =
+    p.override ??
+    tr.t(`basisLine.${p.basis.cohort}`, {
+      indicator: tr.t(`basisLine.indicator.${p.basis.indicator}`),
+      basis: tr.t(`basisName.${ws.settings.basis}`),
+      from: p.basis.fromYear,
+      to: p.basis.toYear
+    });
+  return (
+    <p class="panel-basis" data-testid="basis-line">
+      <Icon name="info" />
+      <span>{text}</span>
+    </p>
+  );
+}
+
 export function Analysis(): JSX.Element {
-  const app = useApp();
-  const { tr, lang, ws, update, groups, years, overview } = app;
-  const isAgg = ws.mode === 'aggregate';
-  const initial = (): AnalysisSelection => ({
-    groups: groups.slice(0, MAX_CHART_SERIES).map((g) => g.key),
-    fromYear: years[0] ?? 2000,
-    toYear: years[years.length - 1] ?? 2000,
-    cohort: 'dynamic',
-    indicator: 'original'
-  });
-  const [sel, setSel] = useState<AnalysisSelection>(initial);
+  const { tr, lang, ws, update, groups, years } = useApp();
+  const mode = ws.mode === 'aggregate' ? 'aggregate' : 'individual';
+  const ctx = { years, groupKeys: groups.map((g) => g.key), mode } as const;
+  const [state, setState] = useState<{ sel: AnalysisSelection; adjustments: readonly SelectionAdjustment[] }>(() => ({ sel: normalizeSelection(defaultSelection({ years, groups }), ctx).selection, adjustments: [] }));
   const [showBand, setShowBand] = useState(false);
-  // Neue Daten: Auswahl zurücksetzen, wenn Gruppen oder Jahre nicht mehr existieren
+  // Jede Änderung wird sofort normalisiert: eine nicht verfügbare Option bleibt nie aktiv (F-06)
+  const change = (patch: Partial<AnalysisSelection>): void => {
+    const n = normalizeSelection({ ...state.sel, ...patch }, ctx);
+    setState({ sel: n.selection, adjustments: n.adjustments.filter((a) => a !== 'GROUPS_ADJUSTED') });
+  };
+  // Neue Daten: Auswahl erneut normalisieren
   useEffect(() => {
-    const keys = new Set(groups.map((g) => g.key));
-    if (!sel.groups.every((k) => keys.has(k)) || !years.includes(sel.fromYear) || !years.includes(sel.toYear)) setSel(initial());
+    const n = normalizeSelection(state.sel, ctx);
+    if (n.adjustments.length > 0) setState({ sel: n.adjustments.includes('GROUPS_ADJUSTED') && n.selection.groups.length === 0 ? defaultSelection({ years, groups }) : n.selection, adjustments: [] });
   }, [ws.revision]);
 
-  const view = useMemo(() => {
-    if (isAgg || !ws.project || !overview) return null;
-    return buildAnalysis(ws.project, ws.settings, overview, sel);
-  }, [ws.project, ws.settings, overview, sel, isAgg]);
-  const series: readonly Series[] = view ? view.series : seriesFromGroups(groups, sel);
-  const chosen = groups.filter((g) => sel.groups.includes(g.key));
-  const overflow = chosen.slice(MAX_CHART_SERIES);
-  const span = yearSpan(sel.fromYear, sel.toYear);
+  const view = useMemo(() => buildAnalysis(mode === 'aggregate' ? null : ws.project, ws.settings, { years, groups }, state.sel), [ws.project, ws.settings, years, groups, state.sel, mode]);
+  const sel = view.selection;
+  const basis = view.basis;
+  const isAgg = mode === 'aggregate';
+  const q = basis.indicator === 'quantile';
   const eps = toNumber(ws.settings.epsilon);
   const epsText = epsilonPpText(ws.settings.epsilon, lang);
   const reasonText = (r: readonly ReasonCode[]): string => uniq(r).map((c) => tr.code(c)).join(' ');
-  const q = sel.indicator === 'quantile';
   const indicatorName = q ? tr.t('indicator.quantileShort') : 'RPBD';
+  const chosen = view.groups;
+  const multiYear = sel.fromYear < sel.toYear;
 
-  const setGroups = (key: string, on: boolean): void => setSel((s) => ({ ...s, groups: on ? groups.filter((g) => g.key === key || s.groups.includes(g.key)).map((g) => g.key) : s.groups.filter((k) => k !== key) }));
+  const toggleGroup = (key: string, on: boolean): void =>
+    change({ groups: on ? groups.filter((g) => g.key === key || sel.groups.includes(g.key)).map((g) => g.key) : sel.groups.filter((k) => k !== key) });
 
   return (
     <div class="page analysis">
@@ -66,7 +83,7 @@ export function Analysis(): JSX.Element {
           <div class="chips">
             {groups.map((g, i) => (
               <label key={g.key} class={`chip${sel.groups.includes(g.key) ? ' on' : ''}`}>
-                <input type="checkbox" checked={sel.groups.includes(g.key)} onChange={(e) => setGroups(g.key, (e.currentTarget as HTMLInputElement).checked)} />
+                <input type="checkbox" checked={sel.groups.includes(g.key)} onChange={(e) => toggleGroup(g.key, (e.currentTarget as HTMLInputElement).checked)} />
                 <Swatch slot={g.slot ?? (sel.groups.indexOf(g.key) >= 0 ? sel.groups.indexOf(g.key) : i)} />
                 {g.label}
               </label>
@@ -78,7 +95,7 @@ export function Analysis(): JSX.Element {
           <div class="period-row">
             <div class="field">
               <label for="sel-from">{tr.t('analysis.from')}</label>
-              <select id="sel-from" value={sel.fromYear} onChange={(e) => setSel((s) => ({ ...s, fromYear: Number((e.currentTarget as HTMLSelectElement).value) }))}>
+              <select id="sel-from" value={sel.fromYear} onChange={(e) => change({ fromYear: Number((e.currentTarget as HTMLSelectElement).value) })}>
                 {years.filter((y) => y <= sel.toYear).map((y) => (
                   <option key={y} value={y}>
                     {y}
@@ -88,7 +105,7 @@ export function Analysis(): JSX.Element {
             </div>
             <div class="field">
               <label for="sel-to">{tr.t('analysis.to')}</label>
-              <select id="sel-to" value={sel.toYear} onChange={(e) => setSel((s) => ({ ...s, toYear: Number((e.currentTarget as HTMLSelectElement).value) }))}>
+              <select id="sel-to" value={sel.toYear} onChange={(e) => change({ toYear: Number((e.currentTarget as HTMLSelectElement).value) })}>
                 {years.filter((y) => y >= sel.fromYear).map((y) => (
                   <option key={y} value={y}>
                     {y}
@@ -114,9 +131,10 @@ export function Analysis(): JSX.Element {
           value={sel.cohort}
           options={[
             { value: 'dynamic', label: tr.t('cohort.dynamic') },
-            { value: 'fixed', label: tr.t('cohort.fixed'), disabled: isAgg || sel.fromYear >= sel.toYear }
+            { value: 'fixed', label: tr.t('cohort.fixed'), disabled: isAgg || !multiYear }
           ]}
-          onChange={(c) => setSel((s) => ({ ...s, cohort: c, indicator: c === 'fixed' ? 'original' : s.indicator }))}
+          onChange={(c) => change({ cohort: c })}
+          {...(!isAgg && !multiYear ? { hint: tr.t('analysis.fixedNeedsTwoYears') } : {})}
         />
         <Segmented
           name="indicator"
@@ -126,9 +144,15 @@ export function Analysis(): JSX.Element {
             { value: 'original', label: tr.t('indicator.original') },
             { value: 'quantile', label: tr.t('indicator.quantile'), disabled: isAgg || sel.cohort === 'fixed' }
           ]}
-          onChange={(v) => setSel((s) => ({ ...s, indicator: v }))}
+          onChange={(v) => change({ indicator: v })}
         />
       </form>
+
+      {state.adjustments.length > 0 && (
+        <div role="status" data-testid="selection-adjusted">
+          <Notice kind="info">{state.adjustments.map((a) => tr.t(`adjust.${a}`)).join(' ')}</Notice>
+        </div>
+      )}
 
       <AnalysisBasis cohort={sel.cohort} indicator={sel.indicator} />
 
@@ -142,19 +166,20 @@ export function Analysis(): JSX.Element {
         })}
       </h2>
       {q && <Notice kind="info">{tr.t('analysis.quantileNote')}</Notice>}
-      {sel.cohort === 'fixed' && <Notice kind="info">{tr.t('analysis.fixedNote', { from: sel.fromYear, to: sel.toYear })}</Notice>}
-      {overflow.length > 0 && <Notice kind="info">{tr.t('analysis.overflow', { max: MAX_CHART_SERIES, groups: overflow.map((g) => g.label).join(', ') })}</Notice>}
+      {basis.cohort === 'fixed' && <Notice kind="info">{tr.t('analysis.fixedNote', { from: sel.fromYear, to: sel.toYear })}</Notice>}
+      {view.overflow.length > 0 && <Notice kind="info">{tr.t('analysis.overflow', { max: MAX_CHART_SERIES, groups: chosen.slice(MAX_CHART_SERIES).map((g) => g.label).join(', ') })}</Notice>}
       {chosen.length === 0 && <Notice kind="info">{tr.t('analysis.noGroups')}</Notice>}
 
       {chosen.length > 0 && (
         <>
           <section class="panel" aria-labelledby="ts-h">
             <h3 id="ts-h">{tr.t('analysis.seriesTitle', { indicator: indicatorName, from: sel.fromYear, to: sel.toYear })}</h3>
+            <BasisLine basis={basis} />
             <p class="panel-sub">{tr.t('analysis.seriesSub')}</p>
             <LineChart
               id="ts"
-              series={series}
-              years={span}
+              series={view.series}
+              years={view.years}
               label={tr.t('analysis.seriesAria', { indicator: indicatorName, from: sel.fromYear, to: sel.toYear })}
               axis={(v, st) => fmtAxisPercent(v, lang, st)}
               value={(p) => `${fmtPercent(p.value, lang)} (n = ${p.n})`}
@@ -166,12 +191,13 @@ export function Analysis(): JSX.Element {
 
           <section class="panel" aria-labelledby="d-h">
             <h3 id="d-h">{tr.t('analysis.deltaTitle', { indicator: indicatorName })}</h3>
+            <BasisLine basis={basis} />
             <p class="panel-sub">{q ? tr.t('analysis.deltaSubQ') : tr.t('analysis.deltaSub', { eps: epsText })}</p>
-            {span.length > 1 ? (
+            {multiYear ? (
               <DeltaChart
                 id="delta"
-                series={series}
-                years={span.slice(1)}
+                series={view.series}
+                years={view.years.slice(1)}
                 epsilon={q ? 0 : eps}
                 label={tr.t('analysis.deltaAria', { from: sel.fromYear, to: sel.toYear })}
                 toleranceLabel={tr.t('analysis.toleranceBand', { eps: epsText })}
@@ -186,93 +212,62 @@ export function Analysis(): JSX.Element {
             )}
           </section>
 
-          {!isAgg && sel.cohort === 'dynamic' && (
+          {!isAgg && (
             <section class="panel" aria-labelledby="band-h">
               <h3 id="band-h">{tr.t('analysis.bandTitle')}</h3>
-              <label class="toggle">
-                <input type="checkbox" checked={showBand} onChange={(e) => setShowBand((e.currentTarget as HTMLInputElement).checked)} />
-                {tr.t('analysis.bandToggle')}
-              </label>
-              {showBand && (
+              {basis.cohort === 'fixed' ? (
+                <p class="hint" data-testid="band-unavailable">
+                  {tr.t('analysis.bandFixedUnavailable')}
+                </p>
+              ) : (
                 <>
-                  <p class="panel-sub">{tr.t('analysis.bandSub')}</p>
-                  <BandChart
-                    id="band"
-                    groups={chosen.slice(0, MAX_CHART_SERIES).map((g, i) => ({ ...g, slot: g.slot ?? i }))}
-                    years={span}
-                    label={tr.t('analysis.bandAria', { from: sel.fromYear, to: sel.toYear })}
-                    axis={(v, st) => fmtAxisPercent(v, lang, st)}
-                    fmt={(r) => fmtPercent(r, lang)}
-                    medianLabel={tr.t('analysis.medianLine')}
-                    missingLabel={tr.t('overview.noData')}
-                  />
+                  <BasisLine basis={basis} override={tr.t('basisLine.band', { from: sel.fromYear, to: sel.toYear })} />
+                  <label class="toggle">
+                    <input type="checkbox" checked={showBand} onChange={(e) => setShowBand((e.currentTarget as HTMLInputElement).checked)} />
+                    {tr.t('analysis.bandToggle')}
+                  </label>
+                  {showBand && (
+                    <>
+                      <p class="panel-sub">{tr.t('analysis.bandSub')}</p>
+                      <BandChart
+                        id="band"
+                        groups={chosen.slice(0, MAX_CHART_SERIES).map((g, i) => ({ ...g, slot: g.slot ?? i }))}
+                        years={view.years}
+                        label={tr.t('analysis.bandAria', { from: sel.fromYear, to: sel.toYear })}
+                        axis={(v, st) => fmtAxisPercent(v, lang, st)}
+                        fmt={(r) => fmtPercent(r, lang)}
+                        medianLabel={tr.t('analysis.medianLine')}
+                        missingLabel={tr.t('overview.noData')}
+                      />
+                    </>
+                  )}
                 </>
               )}
             </section>
           )}
 
-          {view && sel.fromYear < sel.toYear && <CohortComparison groups={chosen} cohorts={view.cohorts} span={span} />}
-          {view && sel.fromYear < sel.toYear && (
-            <section class="panel" aria-labelledby="iv-h">
-              <h3 id="iv-h">{tr.t('analysis.intervalTitle', { from: sel.fromYear, to: sel.toYear })}</h3>
-              <p class="panel-sub">{tr.t('analysis.intervalSub')}</p>
-              <TableScroll label={tr.t('analysis.intervalTitle', { from: sel.fromYear, to: sel.toYear })}>
-                <table class="data">
-                  <thead>
-                    <tr>
-                      <th scope="col">{tr.t('table.group')}</th>
-                      <th scope="col" class="num">{tr.t('table.intervalDelta')}</th>
-                      <th scope="col" class="num">{tr.t('table.perYear')}</th>
-                      <th scope="col">{tr.t('table.classification')}</th>
-                      <th scope="col">{tr.t('table.notes')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {view.intervals.map((iv) => {
-                      const g = chosen.find((x) => x.key === iv.groupKey)!;
-                      return (
-                        <tr key={iv.groupKey}>
-                          <th scope="row">{g.label}</th>
-                          <td class="num">{fmtPp(iv.value, lang)}</td>
-                          <td class="num">{fmtPp(iv.perYear, lang, 2)}</td>
-                          <td>
-                            <Classified c={iv.classification} />
-                          </td>
-                          <td class="notes">
-                            {[
-                              reasonText(iv.reasons),
-                              iv.missingYearsInside.length ? tr.t('analysis.missingInside', { years: iv.missingYearsInside.join(', ') }) : '',
-                              iv.composition ? tr.t('analysis.compositionShort', { joined: iv.composition.joined, left: iv.composition.left }) : ''
-                            ]
-                              .filter(Boolean)
-                              .join(' ') || '–'}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </TableScroll>
-            </section>
-          )}
-
-          <ResultsTable groups={chosen} span={span} isAgg={isAgg} />
-          <Summary groups={chosen} sel={sel} intervals={view?.intervals ?? []} epsText={epsText} />
+          {!isAgg && multiYear && <CohortComparison view={view} />}
+          {multiYear && <IntervalPanel view={view} />}
+          <ResultsTable view={view} />
+          <Summary view={view} epsText={epsText} />
         </>
       )}
     </div>
   );
 }
 
-function CohortComparison(p: { groups: readonly GroupView[]; cohorts: AnalysisView['cohorts']; span: readonly number[] }): JSX.Element {
+function CohortComparison(p: { view: AnalysisView }): JSX.Element {
   const { tr, lang } = useApp();
+  const { view } = p;
+  const span = view.years;
   return (
     <section class="panel" aria-labelledby="coh-h">
-      <h3 id="coh-h">{tr.t('analysis.cohortTitle', { from: p.span[0]!, to: p.span[p.span.length - 1]! })}</h3>
+      <h3 id="coh-h">{tr.t('analysis.cohortTitle', { from: span[0]!, to: span[span.length - 1]! })}</h3>
+      <BasisLine basis={view.basis} override={tr.t('basisLine.comparison', { from: span[0]!, to: span[span.length - 1]! })} />
       <p class="panel-sub">{tr.t('analysis.cohortSub')}</p>
       <div class="cohort-grid">
-        {p.groups.map((g, gi) => {
-          const c = p.cohorts.find((x) => x.groupKey === g.key);
+        {view.groups.map((g, gi) => {
+          const c = view.cohorts.find((x) => x.groupKey === g.key);
           return (
             <div class="cohort-card" key={g.key}>
               <h4>
@@ -289,7 +284,7 @@ function CohortComparison(p: { groups: readonly GroupView[]; cohorts: AnalysisVi
                     <tr>
                       <th scope="col">{tr.t('table.year')}</th>
                       <th scope="col" class="num">{tr.t('table.rpbdDynamic')}</th>
-                      <th scope="col" class="num">n</th>
+                      <th scope="col" class="num">{tr.t('table.nDynamic')}</th>
                       <th scope="col" class="num">{tr.t('table.rpbdFixed')}</th>
                       <th scope="col" class="num">{tr.t('table.nFixed')}</th>
                       <th scope="col" class="num">{tr.t('table.coverage')}</th>
@@ -297,7 +292,7 @@ function CohortComparison(p: { groups: readonly GroupView[]; cohorts: AnalysisVi
                     </tr>
                   </thead>
                   <tbody>
-                    {p.span.map((y) => {
+                    {span.map((y) => {
                       const dy = g.years.find((x) => x.year === y);
                       const cy = c?.years.find((x) => x.year === y);
                       const comp = g.deltas.find((d) => d.toYear === y)?.composition;
@@ -309,7 +304,7 @@ function CohortComparison(p: { groups: readonly GroupView[]; cohorts: AnalysisVi
                           <td class="num">{cy ? fmtPercent(cy.rpbd, lang) : '–'}</td>
                           <td class="num">{cy ? cy.nFixed : '–'}</td>
                           <td class="num">{cy?.coverage ? fmtPercent(cy.coverage, lang, 0) : '–'}</td>
-                          <td>{comp && y !== p.span[0] ? tr.t('analysis.compositionShort', { joined: comp.joined, left: comp.left }) : '–'}</td>
+                          <td>{comp && y !== span[0] ? tr.t('analysis.compositionShort', { joined: comp.joined, left: comp.left }) : '–'}</td>
                         </tr>
                       );
                     })}
@@ -324,60 +319,140 @@ function CohortComparison(p: { groups: readonly GroupView[]; cohorts: AnalysisVi
   );
 }
 
-function ResultsTable(p: { groups: readonly GroupView[]; span: readonly number[]; isAgg: boolean }): JSX.Element {
+function IntervalPanel(p: { view: AnalysisView }): JSX.Element {
   const { tr, lang } = useApp();
+  const { view } = p;
+  const sel = view.selection;
+  const fixed = view.basis.cohort === 'fixed';
+  return (
+    <section class="panel" aria-labelledby="iv-h">
+      <h3 id="iv-h">{tr.t('analysis.intervalTitle', { from: sel.fromYear, to: sel.toYear })}</h3>
+      {view.intervals === null ? (
+        <p class="hint" data-testid="interval-unavailable">
+          {view.basis.cohort === 'aggregate' ? tr.t('analysis.intervalNoAggregate') : tr.t('analysis.intervalNoQuantile')}
+        </p>
+      ) : (
+        <>
+          <BasisLine basis={view.basis} />
+          <p class="panel-sub">{tr.t('analysis.intervalSub')}</p>
+          <TableScroll label={tr.t('analysis.intervalTitle', { from: sel.fromYear, to: sel.toYear })}>
+            <table class="data" data-testid="interval-table">
+              <thead>
+                <tr>
+                  <th scope="col">{tr.t('table.group')}</th>
+                  {fixed && <th scope="col" class="num">{tr.t('table.members')}</th>}
+                  <th scope="col" class="num">{tr.t('table.intervalDelta')}</th>
+                  <th scope="col" class="num">{tr.t('table.perYear')}</th>
+                  <th scope="col">{tr.t('table.classification')}</th>
+                  <th scope="col">{tr.t('table.notes')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.intervals.map((iv) => (
+                  <tr key={iv.groupKey}>
+                    <th scope="row">{iv.label}</th>
+                    {fixed && <td class="num">{iv.members ?? '–'}</td>}
+                    <td class="num">{fmtPp(iv.value, lang)}</td>
+                    <td class="num">{fmtPp(iv.perYear, lang, 2)}</td>
+                    <td>
+                      <Classified c={iv.classification} />
+                    </td>
+                    <td class="notes">
+                      {[
+                        [...new Set(iv.reasons)].map((r) => tr.code(r)).join(' '),
+                        iv.missingYearsInside.length ? tr.t('analysis.missingInside', { years: iv.missingYearsInside.join(', ') }) : '',
+                        iv.composition ? tr.t('analysis.compositionShort', { joined: iv.composition.joined, left: iv.composition.left }) : ''
+                      ]
+                        .filter(Boolean)
+                        .join(' ') || '–'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableScroll>
+        </>
+      )}
+    </section>
+  );
+}
+
+function ResultsTable(p: { view: AnalysisView }): JSX.Element {
+  const { tr, lang } = useApp();
+  const { view } = p;
+  const b = view.basis;
+  const dyn = b.cohort === 'dynamic';
+  const q = b.indicator === 'quantile';
+  const showMinMax = dyn;
+  const showQuantileRef = dyn && !q; // RPBD_Q als experimentelle Zusatzspalte
+  const showComposition = dyn;
+  const showCoverage = b.cohort === 'fixed';
+  const showClass = !q;
   return (
     <section class="panel confidential-panel" aria-labelledby="res-h">
       <h3 id="res-h">{tr.t('analysis.tableTitle')}</h3>
+      <BasisLine basis={b} />
       <p class="panel-sub">
         <Icon name="lock" /> {tr.t('analysis.tableSub')}
       </p>
       <TableScroll label={tr.t('analysis.tableTitle')}>
-        <table class="data results">
+        <table class="data results" data-testid="results-table">
           <thead>
             <tr>
               <th scope="col">{tr.t('table.group')}</th>
               <th scope="col">{tr.t('table.year')}</th>
-              <th scope="col" class="num">n</th>
-              {!p.isAgg && <th scope="col" class="num">{tr.t('table.min')}</th>}
+              <th scope="col" class="num">{b.cohort === 'fixed' ? tr.t('table.nFixed') : 'n'}</th>
+              {showMinMax && <th scope="col" class="num">{tr.t('table.min')}</th>}
               <th scope="col" class="num">{tr.t('table.median')}</th>
-              {!p.isAgg && <th scope="col" class="num">{tr.t('table.max')}</th>}
+              {showMinMax && <th scope="col" class="num">{tr.t('table.max')}</th>}
               <th scope="col" class="num">{tr.t('table.range')}</th>
-              <th scope="col" class="num">RPBD</th>
-              {!p.isAgg && <th scope="col" class="num">{tr.t('indicator.quantileShort')}</th>}
-              <th scope="col" class="num">Δ</th>
-              <th scope="col">{tr.t('table.classification')}</th>
-              {!p.isAgg && <th scope="col">{tr.t('table.composition')}</th>}
+              {q ? (
+                <>
+                  <th scope="col" class="num">{tr.t('indicator.quantileShort')}</th>
+                  <th scope="col" class="num">{tr.t('table.rpbdReference')}</th>
+                </>
+              ) : (
+                <th scope="col" class="num">RPBD</th>
+              )}
+              {showQuantileRef && <th scope="col" class="num">{tr.t('table.quantileExperimental')}</th>}
+              <th scope="col" class="num">{q ? tr.t('table.deltaQuantile') : 'Δ'}</th>
+              {showClass && <th scope="col">{tr.t('table.classification')}</th>}
+              {showCoverage && <th scope="col" class="num">{tr.t('table.coverage')}</th>}
+              {showComposition && <th scope="col">{tr.t('table.composition')}</th>}
               <th scope="col">{tr.t('table.notes')}</th>
             </tr>
           </thead>
           <tbody>
-            {p.groups.flatMap((g) =>
-              p.span.map((y, i) => {
-                const c = g.years.find((x) => x.year === y);
-                const d = g.deltas.find((x) => x.toYear === y);
-                // Zusammensetzung steht in einer eigenen Spalte, damit die Hinweise nicht in jeder Zeile wiederholt werden
-                const notes = c ? [...new Set([...c.reasons, ...(d && c.status !== 'missing' ? d.reasons : [])])].filter((r) => r !== 'COMPOSITION_CHANGED').map((r) => tr.code(r)).join(' ') : '';
-                const comp = d?.composition && c?.status !== 'missing' ? tr.t('analysis.compositionShort', { joined: d.composition.joined, left: d.composition.left }) : '–';
-                return (
-                  <tr key={`${g.key}${y}`} class={i === 0 ? 'group-start' : ''}>
-                    <th scope="row">{i === 0 ? g.label : <span class="sr-only">{g.label}</span>}</th>
-                    <td>{y}</td>
-                    <td class="num">{c && c.status !== 'missing' ? fmtInt(c.n, lang) : '–'}</td>
-                    {!p.isAgg && <td class="num">{fmtEuro(c?.minCents ?? null, lang)}</td>}
-                    <td class="num">{fmtEuro(c?.median ?? null, lang)}</td>
-                    {!p.isAgg && <td class="num">{fmtEuro(c?.maxCents ?? null, lang)}</td>}
-                    <td class="num">{fmtEuro(c?.rangeCents ?? null, lang)}</td>
-                    <td class="num strong">{fmtPercent(c?.rpbd ?? null, lang)}</td>
-                    {!p.isAgg && <td class="num">{fmtPercent(c?.quantile ?? null, lang)}</td>}
-                    <td class="num">{c?.status === 'missing' ? '–' : fmtPp(d?.value ?? null, lang, 2)}</td>
-                    <td>{c?.status !== 'missing' && <Classified c={d?.classification ?? null} />}</td>
-                    {!p.isAgg && <td class="num">{comp}</td>}
-                    <td class="notes">{c?.status === 'missing' ? tr.t('overview.noData') : notes || ''}</td>
-                  </tr>
-                );
-              })
-            )}
+            {view.rows.map((r) => {
+              const first = r.year === b.fromYear;
+              const missing = r.status === 'missing';
+              const notes = missing ? tr.t('overview.noData') : [...new Set([...r.reasons, ...r.deltaReasons])].filter((x) => x !== 'COMPOSITION_CHANGED').map((x) => tr.code(x)).join(' ');
+              return (
+                <tr key={`${r.groupKey}${r.year}`} class={first ? 'group-start' : ''} data-group={r.groupKey} data-year={r.year}>
+                  <th scope="row">{first ? r.label : <span class="sr-only">{r.label}</span>}</th>
+                  <td>{r.year}</td>
+                  <td class="num" data-col="n">
+                    {missing ? '–' : fmtInt(r.n, lang)}
+                  </td>
+                  {showMinMax && <td class="num">{fmtEuro(r.minCents, lang)}</td>}
+                  <td class="num">{fmtEuroExact(r.median, lang)}</td>
+                  {showMinMax && <td class="num">{fmtEuro(r.maxCents, lang)}</td>}
+                  <td class="num">{fmtEuro(r.rangeCents, lang)}</td>
+                  <td class="num strong" data-col="value">
+                    {fmtPercent(r.value, lang)}
+                  </td>
+                  {q && <td class="num">{fmtPercent(r.rpbd, lang)}</td>}
+                  {showQuantileRef && <td class="num">{fmtPercent(r.quantile, lang)}</td>}
+                  <td class="num" data-col="delta">
+                    {first || missing ? '–' : fmtPp(r.delta, lang, 2)}
+                  </td>
+                  {showClass && <td>{!first && !missing && <Classified c={r.classification} />}</td>}
+                  {showCoverage && <td class="num">{r.coverage ? fmtPercent(r.coverage, lang, 0) : '–'}</td>}
+                  {showComposition && <td class="num">{!first && r.composition ? tr.t('analysis.compositionShort', { joined: r.composition.joined, left: r.composition.left }) : '–'}</td>}
+                  <td class="notes">{notes}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </TableScroll>
@@ -386,30 +461,38 @@ function ResultsTable(p: { groups: readonly GroupView[]; span: readonly number[]
   );
 }
 
-function Summary(p: { groups: readonly GroupView[]; sel: AnalysisSelection; intervals: AnalysisView['intervals']; epsText: string }): JSX.Element {
+function Summary(p: { view: AnalysisView; epsText: string }): JSX.Element {
   const { tr, lang } = useApp();
+  const { view } = p;
+  const b = view.basis;
+  const sel = view.selection;
+  const q = b.indicator === 'quantile';
   return (
     <section class="panel summary" aria-labelledby="sum-h">
       <h3 id="sum-h">{tr.t('analysis.summaryTitle')}</h3>
-      {p.groups.map((g) => {
-        const inRange = g.years.filter((c) => c.year >= p.sel.fromYear && c.year <= p.sel.toYear);
-        const last = [...inRange].reverse().find((c) => c.status === 'ok');
-        const d = last ? g.deltas.find((x) => x.toYear === last.year) : undefined;
-        const iv = p.intervals.find((x) => x.groupKey === g.key);
+      <BasisLine basis={b} />
+      {view.summaries.map((s) => {
+        const last = s.last;
         const parts: string[] = [];
-        if (!last) parts.push(tr.t('summary.none', { group: g.label, from: p.sel.fromYear, to: p.sel.toYear }));
+        if (!last) parts.push(tr.t('summary.none', { group: s.label, from: sel.fromYear, to: sel.toYear }));
         else {
-          parts.push(tr.t('summary.level', { group: g.label, year: last.year, value: fmtPercent(last.rpbd, lang), n: last.n }));
-          if (d && d.value !== null && d.classification) parts.push(tr.t('summary.delta', { from: d.fromYear, value: fmtPp(d.value, lang), cls: tr.t(`class.${d.classification}`), eps: p.epsText }));
-          else if (d) parts.push(tr.t('summary.noDelta', { from: d.fromYear, reason: [...new Set(d.reasons)].map((r) => tr.code(r)).join(' ') }));
-          if (d?.composition && (d.composition.joined > 0 || d.composition.left > 0)) parts.push(tr.t('summary.composition', { joined: d.composition.joined, left: d.composition.left }));
-          if (iv && iv.value !== null && iv.classification) parts.push(tr.t('summary.interval', { from: p.sel.fromYear, to: p.sel.toYear, value: fmtPp(iv.value, lang), perYear: fmtPp(iv.perYear, lang, 2) }));
-          if (last.quantile !== null) parts.push(tr.t('summary.quantile', { value: fmtPercent(last.quantile, lang) }));
-          if (g.breaks.some((b) => b > p.sel.fromYear && b <= p.sel.toYear)) parts.push(tr.t('summary.break', { years: g.breaks.join(', ') }));
+          const levelKey = b.cohort === 'fixed' ? 'summary.levelFixed' : q ? 'summary.levelQuantile' : b.cohort === 'aggregate' ? 'summary.levelAggregate' : 'summary.level';
+          parts.push(tr.t(levelKey, { group: s.label, year: last.year, value: fmtPercent(last.value, lang), n: last.n, members: s.members ?? 0, rpbd: fmtPercent(last.rpbd, lang) }));
+          if (last.year > sel.fromYear) {
+            if (last.delta !== null) {
+              parts.push(q ? tr.t('summary.deltaQuantile', { from: last.year - 1, value: fmtPp(last.delta, lang) }) : tr.t('summary.delta', { from: last.year - 1, value: fmtPp(last.delta, lang), cls: last.classification ? tr.t(`class.${last.classification}`) : '–', eps: p.epsText }));
+            } else {
+              parts.push(tr.t('summary.noDelta', { from: last.year - 1, reason: uniq(last.deltaReasons).map((r) => tr.code(r)).join(' ') || tr.t('analysis.notComputable') }));
+            }
+          }
+          if (last.composition && (last.composition.joined > 0 || last.composition.left > 0) && last.year > sel.fromYear) parts.push(tr.t('summary.composition', { joined: last.composition.joined, left: last.composition.left }));
+          if (s.interval && s.interval.value !== null) parts.push(tr.t('summary.interval', { from: sel.fromYear, to: sel.toYear, value: fmtPp(s.interval.value, lang), perYear: fmtPp(s.interval.perYear, lang, 2) }));
+          if (b.cohort === 'dynamic' && !q && last.quantile !== null) parts.push(tr.t('summary.quantile', { value: fmtPercent(last.quantile, lang) }));
+          if (s.breaks.some((y) => y > sel.fromYear && y <= sel.toYear)) parts.push(tr.t('summary.break', { years: s.breaks.join(', ') }));
         }
         return (
-          <p key={g.key}>
-            <span class="sum-swatch" style={{ background: slotVar(g.slot ?? 0) }} aria-hidden="true" />
+          <p key={s.groupKey} data-group={s.groupKey}>
+            <span class="sum-swatch" style={{ background: slotVar(s.slot) }} aria-hidden="true" />
             {parts.join(' ')}
           </p>
         );

@@ -98,5 +98,7 @@
  "PROJECT_FILE_VERSION_UNSUPPORTED": "This project file version is not supported.",
  "PROJECT_FILE_TOO_LARGE": "The project file exceeds the size limit.",
  "AGGREGATE_ROW_INVALID": "Aggregate row is incomplete or invalid.",
- "AGGREGATE_DUPLICATE": "There is already an aggregate row for this group, year and basis."
+ "AGGREGATE_DUPLICATE": "There is already an aggregate row for this group, year and basis.",
+ "GROUP_LIMIT_EXCEEDED": "Too many comparison groups for one project.",
+ "IMPORT_NOT_CONFIRMED": "Number format and ID mode have not been explicitly confirmed."
 }

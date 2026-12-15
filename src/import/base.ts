@@ -2,6 +2,7 @@
  * Gemeinsame Grundlagen der Importschicht: Limits (E-13), Fehlerklasse, Zellmodell, Textdekodierung.
  */
 import type { ImportCode, ImportIssue, Severity } from '../domain/codes';
+import { PROJECT_LIMITS } from '../domain/limits';
 
 /** Importlimits (Nachtrag N1, E-13). MiB = 1024·1024 Byte. */
 export interface Limits {
@@ -21,7 +22,7 @@ export interface Limits {
 export const LIMITS: Limits = Object.freeze({
   fileBytes: 10 * 1024 * 1024,
   totalUncompressedBytes: 50 * 1024 * 1024,
-  dataRows: 50_000,
+  dataRows: PROJECT_LIMITS.observations,
   zipEntries: 2_000,
   xmlDepth: 64,
   xmlAttributes: 64,

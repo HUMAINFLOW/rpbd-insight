@@ -5,11 +5,12 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
+import { commitConfirmed } from '../../app/importFlow';
 import { setImported } from '../../app/workspace';
 import type { IdMode } from '../../domain/types';
 import type { ImportIssue } from '../../domain/codes';
 import { LIMITS } from '../../import/base';
-import { commitImport, importFile, type ImportPreview } from '../../import/pipeline';
+import { importFile, type ImportPreview } from '../../import/pipeline';
 import type { NumberLocale } from '../../import/values';
 import { IssueTable, Notice, Segmented } from '../components/ui';
 import { useApp } from '../context';
@@ -31,11 +32,16 @@ export function DataImport(): JSX.Element {
   const [mode, setMode] = useState<'replace' | 'merge'>('replace');
   const [conflicts, setConflicts] = useState<readonly ImportIssue[] | null>(null);
   const [tooLarge, setTooLarge] = useState(false);
+  /** Ausdrückliche Bestätigung von Zahlformat und ID-Modus (E-07, E-12); jede neue Vorschau setzt sie zurück. */
+  const [confirmed, setConfirmed] = useState(false);
   const existing = ws.project !== null && ws.project.observations.length > 0;
 
-  const run = (f: Loaded, l: NumberLocale, m: IdMode, s: string | undefined): void => {
+  const run = (f: Loaded, l: NumberLocale, m: IdMode, s: string | undefined): ImportPreview => {
     setConflicts(null);
-    setPreview(importFile(f.bytes, { fileName: f.name, locale: l, idMode: m, ...(s !== undefined ? { sheetName: s } : {}) }));
+    setConfirmed(false);
+    const p = importFile(f.bytes, { fileName: f.name, locale: l, idMode: m, ...(s !== undefined ? { sheetName: s } : {}) });
+    setPreview(p);
+    return p;
   };
 
   const onFile = async (input: HTMLInputElement): Promise<void> => {
@@ -52,7 +58,20 @@ export function DataImport(): JSX.Element {
     const loaded = { name: f.name, bytes: await readBytes(f) };
     setFile(loaded);
     setSheet(undefined);
-    run(loaded, locale, idMode, undefined);
+    // Vorschläge aus dem Dateiinhalt vorauswählen (E-07, E-12); bestätigen muss die Person ausdrücklich
+    let l = locale;
+    let m = idMode;
+    let p = run(loaded, l, m, undefined);
+    if (p.suggestions.locale && p.suggestions.locale !== l) {
+      l = p.suggestions.locale;
+      setLocale(l);
+      p = run(loaded, l, m, undefined);
+    }
+    if (p.suggestions.idMode && p.suggestions.idMode !== m) {
+      m = p.suggestions.idMode;
+      setIdMode(m);
+      run(loaded, l, m, undefined);
+    }
   };
 
   const cancel = (): void => {
@@ -64,7 +83,7 @@ export function DataImport(): JSX.Element {
 
   const commit = (): void => {
     if (!preview || !file) return;
-    const r = commitImport(mode === 'merge' && existing ? ws.project : null, preview, existing ? mode : 'replace');
+    const r = commitConfirmed(mode === 'merge' && existing ? ws.project : null, preview, existing ? mode : 'replace', confirmed ? { locale, idMode } : null);
     if (!r.ok) {
       setConflicts(r.conflicts);
       return;
@@ -212,13 +231,17 @@ export function DataImport(): JSX.Element {
               hint={mode === 'merge' ? tr.t('import.mergeHint') : tr.t('import.replaceHint')}
             />
           )}
+          <label class="check confirm-import">
+            <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed((e.currentTarget as HTMLInputElement).checked)} data-testid="import-confirm" />
+            {tr.t('import.confirm', { locale: tr.t(`locale.${locale}`), mode: tr.t(`idMode.${idMode}`) })}
+          </label>
           {conflicts && (
             <Notice kind="error" title={tr.t('import.conflicts')}>
               <IssueTable issues={conflicts} />
             </Notice>
           )}
           <div class="actions">
-            <button class="btn btn-primary" disabled={!preview.ok} onClick={commit} data-testid="import-commit">
+            <button class="btn btn-primary" disabled={!preview.ok || !confirmed} onClick={commit} data-testid="import-commit">
               {tr.t('import.commit')}
             </button>
             <button class="btn btn-quiet" onClick={cancel}>

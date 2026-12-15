@@ -4,16 +4,39 @@
  * das Öffnen gespeicherter Projektdateien und jeden direkten Engine-Aufruf.
  */
 import type { ImportCode, ImportIssue } from './codes';
+import { PROJECT_LIMITS } from './limits';
 import { PROJECT_SCHEMA, YEAR_MAX, YEAR_MIN, type Project } from './types';
 
 /** Obergrenze für Beträge: 10^12 € = 10^14 Cent. */
 export const MAX_AMOUNT_CENTS = 10n ** 14n;
-export const MAX_GROUP_KEY_CHARS = 120;
-export const MAX_ID_CHARS = 64;
+export const MAX_GROUP_KEY_CHARS = PROJECT_LIMITS.groupKeyChars;
+export const MAX_ID_CHARS = PROJECT_LIMITS.idChars;
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/;
+/**
+ * Einzelne (ungepaarte) UTF-16-Surrogate: kein gültiger Text, beim Speichern nicht verlustfrei darstellbar (F-07).
+ * Bewusst als Schleife über Zeichencodes: ein Regex mit Surrogat-Escapes könnte beim Minifizieren als echte Zeichen
+ * geschrieben werden, die in UTF-8 nicht darstellbar sind.
+ */
+export function hasLoneSurrogate(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 0xd800 && c <= 0xdbff) {
+      const d = s.charCodeAt(i + 1);
+      if (d >= 0xdc00 && d <= 0xdfff) {
+        i++;
+        continue;
+      }
+      return true;
+    }
+    if (c >= 0xdc00 && c <= 0xdfff) return true;
+  }
+  return false;
+}
 
 export const isValidYear = (y: unknown): y is number => typeof y === 'number' && Number.isInteger(y) && y >= YEAR_MIN && y <= YEAR_MAX;
-const isText = (s: unknown, max: number): s is string => typeof s === 'string' && s.trim() !== '' && s.length <= max && !CONTROL.test(s);
+/** Zulässiger Text: Zeichenkette ohne Steuerzeichen und einzelne Surrogate, höchstens `max` Zeichen. */
+export const isCleanText = (s: unknown, max: number): s is string => typeof s === 'string' && s.length <= max && !CONTROL.test(s) && !hasLoneSurrogate(s);
+const isText = (s: unknown, max: number): s is string => isCleanText(s, max) && s.trim() !== '';
 
 export interface ProjectViolation extends ImportIssue {
   /** Index der betroffenen Beobachtung bzw. Gruppe, falls zuordenbar. */
@@ -34,6 +57,15 @@ export function validateProject(p: Project): ProjectViolation[] {
     v('PROJECT_INVALID', { params: { field: 'collections' } });
     return out;
   }
+  // Projektgrenzen (F-07): gelten für jeden Eingangsweg; jeder gültige Zustand ist speicher- und wieder öffnungsfähig
+  if (p.observations.length > PROJECT_LIMITS.observations) {
+    v('ROW_LIMIT_EXCEEDED', { params: { limit: PROJECT_LIMITS.observations } });
+    return out;
+  }
+  if (p.groups.length > PROJECT_LIMITS.groups) {
+    v('GROUP_LIMIT_EXCEEDED', { params: { limit: PROJECT_LIMITS.groups } });
+    return out;
+  }
 
   // Gruppen
   const groupKeys = new Set<string>();
@@ -41,8 +73,10 @@ export function validateProject(p: Project): ProjectViolation[] {
     if (!isText(g?.key, MAX_GROUP_KEY_CHARS) || !isText(g?.label, MAX_GROUP_KEY_CHARS)) v('GROUP_INVALID', { index });
     else if (groupKeys.has(g.key)) v('GROUP_ID_LABEL_CONFLICT', { index, params: { field: 'duplicateGroupKey' } });
     else groupKeys.add(g.key);
+    if (g?.description !== undefined && !isCleanText(g.description, PROJECT_LIMITS.groupTextChars)) v('PROJECT_INVALID', { index, params: { field: 'description' } });
+    if (g?.assignmentBasis !== undefined && !isCleanText(g.assignmentBasis, PROJECT_LIMITS.groupTextChars)) v('PROJECT_INVALID', { index, params: { field: 'assignmentBasis' } });
     const br = g?.definitionBreaks;
-    if (br !== undefined && (!Array.isArray(br) || br.some((y) => !isValidYear(y)) || new Set(br).size !== br.length)) {
+    if (br !== undefined && (!Array.isArray(br) || br.length > PROJECT_LIMITS.definitionBreaks || br.some((y) => !isValidYear(y)) || new Set(br).size !== br.length)) {
       v('PROJECT_INVALID', { index, params: { field: 'definitionBreaks' } });
     }
   });
@@ -73,6 +107,10 @@ export function validateProject(p: Project): ProjectViolation[] {
       else if (g === undefined) idYearGroup.set(iy, o.groupKey);
     }
   });
+  // Gruppenzahl über Metadaten UND Beobachtungen (die Analyse kennt beide Quellen)
+  const allGroups = new Set(groupKeys);
+  for (const o of p.observations) if (typeof o?.groupKey === 'string') allGroups.add(o.groupKey);
+  if (allGroups.size > PROJECT_LIMITS.groups) v('GROUP_LIMIT_EXCEEDED', { params: { limit: PROJECT_LIMITS.groups } });
   return out;
 }
 

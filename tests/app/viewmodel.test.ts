@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { demoProject } from '../../src/app/demo';
 import { DEFAULT_SETTINGS, parseEpsilonPp, epsilonFromString } from '../../src/app/settings';
-import { aggregateOverview, buildAnalysis, buildOverview, defaultSelection, MAX_CHART_SERIES, seriesFromGroups } from '../../src/app/viewmodel';
+import { aggregateOverview, buildAnalysis, buildOverview, defaultSelection, MAX_CHART_SERIES } from '../../src/app/viewmodel';
 import { clearAll, hasData, initialWorkspace, loadDemo, setAggregates, setConfirmed, setImported, startAggregate, startManual } from '../../src/app/workspace';
 import { analyzeAggregates } from '../../src/engine/aggregate';
 import { fixedCohort, intervalDelta } from '../../src/index';
@@ -64,7 +64,13 @@ describe('Analyse', () => {
     expect(v.cohorts.find((c) => c.groupKey === 'DEMO-LAB')).toEqual(ref);
     const lab = v.series.find((x) => x.key === 'DEMO-LAB')!;
     expect(lab.points.map((x) => x.value)).toEqual(ref.years.map((y) => y.rpbd));
-    expect(v.intervals.find((i) => i.groupKey === 'DEMO-SVC')).toEqual(intervalDelta(p, 'DEMO-SVC', 2022, 2024));
+    // Intervall-Δ folgt der gewählten Kohorte (AP02.1, F-06): feste Kohorte → kumulative Veränderung der festen Kohorte
+    const svcFixed = fixedCohort(p, 'DEMO-SVC', 2022, 2024);
+    expect(v.intervals!.find((i) => i.groupKey === 'DEMO-SVC')).toMatchObject({ value: svcFixed.cumulative, perYear: svcFixed.cumulativePerYear, classification: svcFixed.cumulativeClassification, members: svcFixed.members });
+    // dynamische Kohorte → intervalDelta der Engine
+    const dyn = buildAnalysis(p, DEFAULT_SETTINGS, o, { ...s, cohort: 'dynamic' });
+    const ref2 = intervalDelta(p, 'DEMO-SVC', 2022, 2024);
+    expect(dyn.intervals!.find((i) => i.groupKey === 'DEMO-SVC')).toMatchObject({ value: ref2.value, perYear: ref2.perYear, classification: ref2.classification, missingYearsInside: ref2.missingYearsInside });
   });
   it('Quantilkontrolle zeigt RPBD_Q statt RPBD und keine Einstufung', () => {
     const v = buildAnalysis(p, DEFAULT_SETTINGS, o, { ...defaultSelection(o), indicator: 'quantile' });
@@ -101,8 +107,11 @@ describe('Aggregatmodus', () => {
     const ref = analyzeAggregates(rows, { basis: 'TOTAL', epsilon: rat(1n, 100n), totalPolicy: 'block', quantileMinN: 10 });
     expect(v.groups[0]!.years.map((y) => y.rpbd)).toEqual(ref[0]!.years.map((y) => y.rpbd));
     expect(v.groups[0]!.years[2]).toMatchObject({ status: 'notComputable', reasons: ['AGGREGATE_INCONSISTENT'] });
-    const s = seriesFromGroups(v.groups, { groups: ['A'], fromYear: 2024, toYear: 2026 });
-    expect(s[0]!.deltas.map((d) => d.toYear)).toEqual([2025, 2026]);
+    const a = buildAnalysis(null, DEFAULT_SETTINGS, v, { groups: ['A'], fromYear: 2024, toYear: 2026, cohort: 'fixed', indicator: 'quantile' });
+    expect(a.basis.cohort).toBe('aggregate');
+    expect(a.adjustments).toEqual(['FIXED_NOT_IN_AGGREGATE', 'QUANTILE_NOT_IN_AGGREGATE']);
+    expect(a.series[0]!.deltas.map((d) => d.toYear)).toEqual([2025, 2026]);
+    expect(a.intervals).toBeNull();
   });
 });
 

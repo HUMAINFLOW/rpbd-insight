@@ -4,7 +4,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { validateAggregates, type AggregateRow } from '../../app/aggregates';
+import { parseMedian2, validateAggregates, type AggregateRow } from '../../app/aggregates';
 import { setAggregates } from '../../app/workspace';
 import type { ImportCode } from '../../domain/codes';
 import type { Basis } from '../../domain/types';
@@ -12,7 +12,7 @@ import { isValidYear } from '../../domain/validate';
 import { parseAmountText } from '../../import/values';
 import { Notice, Segmented, TableScroll } from '../components/ui';
 import { useApp } from '../context';
-import { fmtEuro, fmtPercent } from '../format';
+import { fmtEuro, fmtEuroExact, fmtPercent } from '../format';
 import { rat } from '../../math/rational';
 
 interface Form {
@@ -49,11 +49,16 @@ export function DataAggregate(): JSX.Element {
       return r.value;
     };
     const min = amt('min');
-    const median = amt('median');
     const max = amt('max');
+    // Median darf auf einen halben Cent fallen (z. B. 50.000,005 bei gerader Anzahl)
+    const med = parseMedian2(f.median, lang);
+    let median2: bigint | null = null;
+    if (!med.ok) errors.median = med.code;
+    else if (med.median2 <= 0n) errors.median = 'AMOUNT_INVALID';
+    else median2 = med.median2;
     setErr(errors);
-    if (Object.keys(errors).length || min === null || median === null || max === null) return;
-    const row: AggregateRow = { groupKey: group, year, basis: f.basis, n, minCents: min, median2Cents: 2n * median, maxCents: max };
+    if (Object.keys(errors).length || min === null || median2 === null || max === null) return;
+    const row: AggregateRow = { groupKey: group, year, basis: f.basis, n, minCents: min, median2Cents: median2, maxCents: max };
     const next = [...ws.aggregates, row];
     const issues = validateAggregates(next);
     if (issues.length) return setRowError(tr.code(issues[0]!.code));
@@ -148,7 +153,7 @@ export function DataAggregate(): JSX.Element {
                   <td>{tr.t(`basisName.${r.basis}`)}</td>
                   <td class="num">{r.n}</td>
                   <td class="num">{fmtEuro(r.minCents, lang)}</td>
-                  <td class="num">{fmtEuro(rat(r.median2Cents, 2n), lang)}</td>
+                  <td class="num">{fmtEuroExact(rat(r.median2Cents, 2n), lang)}</td>
                   <td class="num">{fmtEuro(r.maxCents, lang)}</td>
                   <td>{status(r)}</td>
                   <td class="row-actions">

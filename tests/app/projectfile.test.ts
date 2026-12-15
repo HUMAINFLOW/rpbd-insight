@@ -1,7 +1,7 @@
 /** Projektdatei: Roundtrip, deterministische Serialisierung, strikte Ablehnung (untrusted input), zentrale Validierung. */
 import { describe, expect, it } from 'vitest';
 import { demoProject } from '../../src/app/demo';
-import { MAX_PROJECT_FILE_CHARS, parseWorkbook, serializeWorkbook, type Workbook } from '../../src/app/projectFile';
+import { MAX_PROJECT_FILE_BYTES, parseWorkbook, serializeWorkbook, type Workbook } from '../../src/app/projectFile';
 import { DEFAULT_SETTINGS } from '../../src/app/settings';
 import { analyze } from '../../src/engine/analyze';
 import { toOptions } from '../../src/app/settings';
@@ -47,7 +47,7 @@ describe('Projektdatei', () => {
     expect(codes(parseWorkbook(mutate((j) => (j.formatVersion = 2))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
     expect(codes(parseWorkbook(mutate((j) => (j.methodVersions.core = 'RPBD-ORIGINAL-2'))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
     expect(codes(parseWorkbook(mutate((j) => (j.project.schemaVersion = 'RPBD-PROJECT-0'))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
-    expect(codes(parseWorkbook(' '.repeat(MAX_PROJECT_FILE_CHARS + 1)))).toEqual(['PROJECT_FILE_TOO_LARGE']);
+    expect(codes(parseWorkbook(' '.repeat(MAX_PROJECT_FILE_BYTES + 1)))).toEqual(['PROJECT_FILE_TOO_LARGE']);
   });
   it('strenge Typprüfung je Feld (keine Zahl als Betrag, keine Zusatzfelder, kein Prototyp-Trick)', () => {
     const cases: [string, (j: any) => void][] = [

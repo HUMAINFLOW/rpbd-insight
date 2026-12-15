@@ -61,7 +61,8 @@ describe('Lokalisierung (Spez. §5.2, vollständige Übersetzungsdateien)', () =
     const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : /\.tsx?$/.test(f) ? [join(d, f)] : []));
     const code = files(SRC).map((f) => readFileSync(f, 'utf8')).join('\n');
     const used = new Set([...code.matchAll(/\bt\(\s*'([^']+)'/g)].map((m) => m[1]!));
-    for (const m of code.matchAll(/\?\s*'([a-z]+\.[A-Za-z.]+)'\s*:\s*'([a-z]+\.[A-Za-z.]+)'/g)) used.add(m[1]!).add(m[2]!);
+    // Schlüssel in Bedingungsketten (cond ? 'a.b' : cond2 ? 'c.d' : 'e.f') als Zeichenkettenliterale
+    for (const m of code.matchAll(/[?:]\s*'([a-z]+(?:\.[A-Za-z0-9_]+)+)'/g)) if (m[1]! in de) used.add(m[1]!);
     const dynamic: Record<string, readonly string[]> = {
       basisName: ['BASE', 'TOTAL'],
       class: ['DIVERGENCE', 'CONVERGENCE', 'STABLE'],
@@ -71,7 +72,10 @@ describe('Lokalisierung (Spez. §5.2, vollständige Übersetzungsdateien)', () =
       idMode: ['global', 'perGroup'],
       locale: ['de', 'en'],
       severity: ['error', 'warning', 'info'],
-      source: ['demo', 'import', 'manual', 'file', 'aggregate']
+      source: ['demo', 'import', 'manual', 'file', 'aggregate'],
+      adjust: ['FIXED_NEEDS_TWO_YEARS', 'FIXED_NOT_IN_AGGREGATE', 'QUANTILE_NOT_FOR_FIXED', 'QUANTILE_NOT_IN_AGGREGATE', 'PERIOD_ADJUSTED'],
+      basisLine: ['dynamic', 'fixed', 'aggregate'],
+      'basisLine.indicator': ['original', 'quantile']
     };
     for (const [prefix, values] of Object.entries(dynamic)) for (const v of values) used.add(`${prefix}.${v}`);
     const missing = [...used].filter((k) => !(k in de));

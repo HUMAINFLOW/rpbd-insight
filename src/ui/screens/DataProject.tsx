@@ -4,7 +4,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { MAX_PROJECT_FILE_CHARS, parseWorkbook, serializeWorkbook, type Workbook } from '../../app/projectFile';
+import { MAX_PROJECT_FILE_BYTES, parseWorkbook, serializeWorkbook, type Workbook } from '../../app/projectFile';
 import { clearAll, hasData, setOpened } from '../../app/workspace';
 import type { ImportIssue } from '../../domain/codes';
 import { IssueTable, Notice } from '../components/ui';
@@ -33,8 +33,11 @@ export function DataProject(): JSX.Element {
     setIssues(null);
     setPending(null);
     if (!f) return;
-    const text = await readText(f, MAX_PROJECT_FILE_CHARS);
-    const r = text === null ? ({ ok: false, issues: [{ code: 'PROJECT_FILE_TOO_LARGE', severity: 'error' }] } as const) : parseWorkbook(text);
+    // Fehlerhafte Dateien werden kontrolliert abgewiesen; der Arbeitsbereich bleibt unverändert (F-08)
+    const read = await readText(f, MAX_PROJECT_FILE_BYTES);
+    const r = read.ok
+      ? parseWorkbook(read.text)
+      : ({ ok: false, issues: [{ code: read.reason === 'tooLarge' ? 'PROJECT_FILE_TOO_LARGE' : 'PROJECT_FILE_INVALID', severity: 'error', params: { field: read.reason } }] } as const);
     if (!r.ok) {
       setIssues(r.issues);
       announce(tr.t('status.openFailed'));

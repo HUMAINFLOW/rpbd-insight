@@ -6,18 +6,21 @@
  *    unbekannte Formatversionen werden verständlich abgelehnt, danach die zentrale Projektvalidierung.
  */
 import type { ImportCode, ImportIssue } from '../domain/codes';
+import { MAX_PROJECT_FILE_BYTES, PROJECT_LIMITS } from '../domain/limits';
 import { METHOD_VERSIONS, PROJECT_SCHEMA, type GroupMeta, type IdMode, type Observation, type Project } from '../domain/types';
 import { validateProject } from '../domain/validate';
-import { LIMITS } from '../import/base';
 import { toFractionString } from '../math/rational';
-import { MAX_AGGREGATE_ROWS, validateAggregates, type AggregateRow } from './aggregates';
+import { validateAggregates, type AggregateRow } from './aggregates';
+import { JsonError, parseStrictJson } from './json';
 import { DEFAULT_SETTINGS, epsilonFromString, type AnalysisSettings } from './settings';
 
 export const PROJECT_FILE_FORMAT = 'RPBD-INSIGHT-PROJECT-FILE' as const;
 export const PROJECT_FILE_VERSION = 1 as const;
-/** Obergrenze für Projektdateien (Zeichen). */
-export const MAX_PROJECT_FILE_CHARS = 25 * 1024 * 1024;
-export const MAX_GROUPS = 1000;
+/**
+ * Größengrenze beim Öffnen (Bytes; Zeichenzahl ≤ Bytezahl). Aus den zentralen Projektgrenzen hergeleitet (F-07):
+ * jeder Zustand innerhalb der Grenzen lässt sich speichern und vollständig wieder öffnen.
+ */
+export { MAX_PROJECT_FILE_BYTES };
 
 export interface Workbook {
   readonly project: Project | null;
@@ -88,17 +91,32 @@ function cents(x: unknown): bigint | null {
   return typeof x === 'string' && CENTS.test(x) ? BigInt(x) : null;
 }
 
-/** Öffnet eine Projektdatei. Wirft nie; jede Abweichung ergibt strukturierte Meldungen. */
+/**
+ * Öffnet eine Projektdatei. Wirft nie (F-08): Syntaxfehler, doppelte Schlüssel, falsche Typen und unerwartete Fehler
+ * ergeben strukturierte Meldungen. Werte aus der Datei werden nie in Zeichenketten umgewandelt (kein toString/valueOf).
+ */
 export function parseWorkbook(text: string): ProjectFileResult {
-  if (text.length > MAX_PROJECT_FILE_CHARS) return fail('PROJECT_FILE_TOO_LARGE', { limit: MAX_PROJECT_FILE_CHARS });
+  try {
+    return parseWorkbookUnsafe(text);
+  } catch {
+    return fail('PROJECT_FILE_INVALID', { field: 'unexpected' });
+  }
+}
+
+function parseWorkbookUnsafe(text: string): ProjectFileResult {
+  if (typeof text !== 'string') return fail('PROJECT_FILE_INVALID', { field: 'json' });
+  if (text.length > MAX_PROJECT_FILE_BYTES) return fail('PROJECT_FILE_TOO_LARGE', { limit: MAX_PROJECT_FILE_BYTES });
   let raw: unknown;
   try {
-    raw = JSON.parse(text);
-  } catch {
-    return fail('PROJECT_FILE_INVALID', { field: 'json' });
+    raw = parseStrictJson(text);
+  } catch (e) {
+    const field = e instanceof JsonError ? (e.kind === 'duplicateKey' ? 'duplicateKey' : e.kind === 'depth' ? 'depth' : 'json') : 'json';
+    return fail('PROJECT_FILE_INVALID', { field });
   }
   if (!isObj(raw) || raw.format !== PROJECT_FILE_FORMAT) return fail('PROJECT_FILE_INVALID', { field: 'format' });
-  if (raw.formatVersion !== PROJECT_FILE_VERSION) return fail('PROJECT_FILE_VERSION_UNSUPPORTED', { version: String(raw.formatVersion).slice(0, 20) });
+  if (raw.formatVersion !== PROJECT_FILE_VERSION) {
+    return fail('PROJECT_FILE_VERSION_UNSUPPORTED', typeof raw.formatVersion === 'number' ? { version: raw.formatVersion } : { field: 'formatVersion' });
+  }
   if (!onlyKeys(raw, ['format', 'formatVersion', 'app', 'confidentiality', 'methodVersions', 'settings', 'project', 'aggregates'])) {
     return fail('PROJECT_FILE_INVALID', { field: 'keys' });
   }
@@ -127,8 +145,9 @@ export function parseWorkbook(text: string): ProjectFileResult {
     if (!isObj(p) || !onlyKeys(p, ['schemaVersion', 'currency', 'idMode', 'groups', 'observations'])) return fail('PROJECT_FILE_INVALID', { field: 'project' });
     if (p.schemaVersion !== PROJECT_SCHEMA) return fail('PROJECT_FILE_VERSION_UNSUPPORTED', { field: 'schemaVersion' });
     if (!Array.isArray(p.groups) || !Array.isArray(p.observations)) return fail('PROJECT_FILE_INVALID', { field: 'collections' });
-    if (p.observations.length > LIMITS.dataRows) return fail('ROW_LIMIT_EXCEEDED', { limit: LIMITS.dataRows });
-    if (p.groups.length > MAX_GROUPS) return fail('PROJECT_FILE_INVALID', { field: 'groups' });
+    // Dieselben Grenzen wie validateProject, hier vorab gegen übergroße Dateien (F-07)
+    if (p.observations.length > PROJECT_LIMITS.observations) return fail('ROW_LIMIT_EXCEEDED', { limit: PROJECT_LIMITS.observations });
+    if (p.groups.length > PROJECT_LIMITS.groups) return fail('GROUP_LIMIT_EXCEEDED', { limit: PROJECT_LIMITS.groups });
     const groups: GroupMeta[] = [];
     for (const [i, g] of p.groups.entries()) {
       if (
@@ -138,9 +157,7 @@ export function parseWorkbook(text: string): ProjectFileResult {
         typeof g.label !== 'string' ||
         !optString(g.description) ||
         !optString(g.assignmentBasis) ||
-        (g.description !== undefined && g.description.length > 2000) ||
-        (g.assignmentBasis !== undefined && g.assignmentBasis.length > 2000) ||
-        (g.definitionBreaks !== undefined && (!Array.isArray(g.definitionBreaks) || g.definitionBreaks.length > 200 || g.definitionBreaks.some((y) => typeof y !== 'number')))
+        (g.definitionBreaks !== undefined && (!Array.isArray(g.definitionBreaks) || g.definitionBreaks.length > PROJECT_LIMITS.definitionBreaks || g.definitionBreaks.some((y) => typeof y !== 'number')))
       ) {
         return { ok: false, issues: [{ code: 'PROJECT_FILE_INVALID', severity: 'error', index: i, params: { field: 'group' } }] };
       }
@@ -174,7 +191,8 @@ export function parseWorkbook(text: string): ProjectFileResult {
   // Aggregate
   const aggregates: AggregateRow[] = [];
   if (raw.aggregates !== undefined) {
-    if (!Array.isArray(raw.aggregates) || raw.aggregates.length > MAX_AGGREGATE_ROWS) return fail('PROJECT_FILE_INVALID', { field: 'aggregates' });
+    if (!Array.isArray(raw.aggregates)) return fail('PROJECT_FILE_INVALID', { field: 'aggregates' });
+    if (raw.aggregates.length > PROJECT_LIMITS.aggregateRows) return fail('ROW_LIMIT_EXCEEDED', { limit: PROJECT_LIMITS.aggregateRows });
     for (const [i, a] of raw.aggregates.entries()) {
       const mn = isObj(a) ? cents(a.minCents) : null;
       const md2 = isObj(a) ? cents(a.median2Cents) : null;

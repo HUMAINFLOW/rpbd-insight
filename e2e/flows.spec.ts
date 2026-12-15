@@ -66,8 +66,11 @@ test('Import: Original-Eingabevorlage (XLSX) → Vorschau → Übernehmen → Re
   const w = await open(page);
   await page.getByTestId('start-import').click();
   await page.getByTestId('import-file').setInputFiles('tests/fixtures/RPBD_Eingabevorlage.xlsx');
-  await page.getByRole('radio', { name: 'Je Gruppe eindeutig' }).check({ force: true });
+  // Vorschlag aus dem Dateiinhalt ist vorausgewählt; Übernahme erst nach ausdrücklicher Bestätigung (E-07, E-12)
+  await expect(page.getByRole('radio', { name: 'Je Gruppe eindeutig' })).toBeChecked();
   await expect(page.getByTestId('import-errors')).toHaveText('0');
+  await expect(page.getByTestId('import-commit')).toBeDisabled();
+  await page.getByTestId('import-confirm').check();
   await page.getByTestId('import-commit').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Übersicht' })).toBeVisible();
   await expect(page.locator('.figure-value').first()).toHaveText('33,3 %');
@@ -102,6 +105,7 @@ test('F-05 über die Oberfläche: <si/> verschiebt keine Shared Strings', async 
   await page.getByTestId('start-import').click();
   await page.getByTestId('import-file').setInputFiles({ name: 'f05.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from(buildXlsx({ sheets: [{ name: 'Daten', xml }], sharedStrings: ss })) });
   await expect(page.getByTestId('import-errors')).toHaveText('0');
+  await page.getByTestId('import-confirm').check();
   await page.getByTestId('import-commit').click();
   await expect(page.getByRole('article', { name: 'A' })).toBeVisible();
   await nav(page, 'Daten');

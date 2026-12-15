@@ -38,6 +38,10 @@ export interface CohortResult {
   readonly years: readonly CohortYear[];
   readonly deltas: readonly CohortDelta[];
   readonly cumulative: Rational | null;
+  /** Durchschnitt je Jahr = cumulative / (toYear − fromYear); keine CAGR (wie intervalDelta, AP02.1 F-06). */
+  readonly cumulativePerYear: Rational | null;
+  /** Einstufung von cumulative mit ε (wie intervalDelta, AP02.1 F-06). */
+  readonly cumulativeClassification: Classification | null;
   readonly definitionChanged: boolean;
   readonly reasons: readonly ReasonCode[];
   /** Nur für die Analystenansicht; nie in geschützte Ausgaben übernehmen. */
@@ -65,6 +69,8 @@ export function fixedCohort(
     years: [],
     deltas: [],
     cumulative: null,
+    cumulativePerYear: null,
+    cumulativeClassification: null,
     definitionChanged,
     memberKeys: []
   };
@@ -135,5 +141,7 @@ export function fixedCohort(
   const cumulative = first.rpbd !== null && last.rpbd !== null ? sub(last.rpbd, first.rpbd) : null;
   if (memberKeys.length < 2) reasons.push('INSUFFICIENT_N');
   if (cyears.some((c) => c.reasons.includes('COHORT_LOW_COVERAGE'))) reasons.push('COHORT_LOW_COVERAGE');
-  return { ...empty, members: memberKeys.length, years: cyears, deltas, cumulative, reasons, memberKeys };
+  const cumulativePerYear = cumulative !== null ? div(cumulative, rat(BigInt(toYear - fromYear))) : null;
+  const cumulativeClassification = cumulative !== null ? classify(cumulative, opts.epsilon) : null;
+  return { ...empty, members: memberKeys.length, years: cyears, deltas, cumulative, cumulativePerYear, cumulativeClassification, reasons, memberKeys };
 }

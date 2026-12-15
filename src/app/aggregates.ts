@@ -3,10 +3,12 @@
  * Zentrale Strukturprüfung für Erfassung und Projektdatei. Die fachliche Konsistenz (z. B. Min ≤ Median ≤ Max)
  * prüft die Engine (checkAggregate) und zeigt sie als reason code am Ergebnis.
  */
-import type { ImportIssue } from '../domain/codes';
+import type { ImportCode, ImportIssue } from '../domain/codes';
+import { PROJECT_LIMITS } from '../domain/limits';
 import type { Basis } from '../domain/types';
-import { isValidYear, MAX_AMOUNT_CENTS, MAX_GROUP_KEY_CHARS } from '../domain/validate';
+import { isCleanText, isValidYear, MAX_AMOUNT_CENTS, MAX_GROUP_KEY_CHARS } from '../domain/validate';
 import type { AggregateInput } from '../engine/aggregate';
+import { parseAmountText, type NumberLocale } from '../import/values';
 
 export interface AggregateRow {
   readonly groupKey: string;
@@ -19,26 +21,25 @@ export interface AggregateRow {
   readonly maxCents: bigint;
 }
 
-export const MAX_AGGREGATE_ROWS = 5000;
-const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/;
+export const MAX_AGGREGATE_ROWS = PROJECT_LIMITS.aggregateRows;
 const amountOk = (c: unknown): c is bigint => typeof c === 'bigint' && c > 0n && c <= MAX_AMOUNT_CENTS;
 
 /** Strukturprüfung aller Zeilen. Leere Liste = gültig. Meldungen ohne Beträge. */
 export function validateAggregates(rows: readonly AggregateRow[]): (ImportIssue & { index: number })[] {
   const out: (ImportIssue & { index: number })[] = [];
   if (rows.length > MAX_AGGREGATE_ROWS) return [{ code: 'ROW_LIMIT_EXCEEDED', severity: 'error', index: -1, params: { limit: MAX_AGGREGATE_ROWS } }];
+  const groups = new Set(rows.map((r) => r.groupKey));
+  if (groups.size > PROJECT_LIMITS.aggregateGroups) return [{ code: 'GROUP_LIMIT_EXCEEDED', severity: 'error', index: -1, params: { limit: PROJECT_LIMITS.aggregateGroups } }];
   const seen = new Set<string>();
   rows.forEach((r, index) => {
     const ok =
-      typeof r.groupKey === 'string' &&
+      isCleanText(r.groupKey, MAX_GROUP_KEY_CHARS) &&
       r.groupKey.trim() !== '' &&
-      r.groupKey.length <= MAX_GROUP_KEY_CHARS &&
-      !CONTROL.test(r.groupKey) &&
       isValidYear(r.year) &&
       (r.basis === 'BASE' || r.basis === 'TOTAL') &&
       Number.isSafeInteger(r.n) &&
       r.n >= 1 &&
-      r.n <= 1_000_000 &&
+      r.n <= PROJECT_LIMITS.aggregateN &&
       amountOk(r.minCents) &&
       amountOk(r.maxCents) &&
       typeof r.median2Cents === 'bigint' &&
@@ -50,6 +51,24 @@ export function validateAggregates(rows: readonly AggregateRow[]): (ImportIssue 
     seen.add(k);
   });
   return out;
+}
+
+/**
+ * Median-Eingabe in Euro → 2 × Median in Cent. Zulässig sind höchstens zwei Nachkommastellen oder genau drei mit
+ * Endziffer 0 oder 5 (halber Cent, z. B. „50.000,005“). Ein Median kann bei gerader Anzahl auf einen halben Cent fallen.
+ */
+export function parseMedian2(text: string, locale: NumberLocale): { readonly ok: true; readonly median2: bigint } | { readonly ok: false; readonly code: ImportCode } {
+  const t = text.trim().replace(/^(€|EUR)\s*/i, '').replace(/\s*(€|EUR)$/i, '');
+  const sep = locale === 'de' ? ',' : '\\.';
+  const half = new RegExp(`^(.*${sep}\\d\\d)([05])$`).exec(t);
+  if (half) {
+    const r = parseAmountText(half[1]!, locale);
+    if (!r.ok) return { ok: false, code: r.code };
+    if (r.value < 0n) return { ok: false, code: 'AMOUNT_INVALID' };
+    return { ok: true, median2: 2n * r.value + (half[2] === '5' ? 1n : 0n) };
+  }
+  const r = parseAmountText(t, locale);
+  return r.ok ? { ok: true, median2: 2n * r.value } : { ok: false, code: r.code };
 }
 
 export const toAggregateInput = (r: AggregateRow): AggregateInput => ({

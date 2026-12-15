@@ -47,6 +47,15 @@ export function fmtEuro(cents: bigint | Rational | null, lang: Lang, digits = 2)
   return lang === 'de' ? `${v}${NBSP}€` : `€${v}`;
 }
 
+/**
+ * Euro exakt (AP02.1): Cent-Beträge mit 2 Nachkommastellen; ein Median auf einem halben Cent (Nenner 2) mit 3
+ * Nachkommastellen, z. B. „50.000,005 €“ – damit erfasste und angezeigte Werte übereinstimmen.
+ */
+export function fmtEuroExact(cents: bigint | Rational | null, lang: Lang): string {
+  if (cents === null || typeof cents === 'bigint') return fmtEuro(cents, lang);
+  return fmtEuro(cents, lang, cents.d === 2n ? 3 : 2);
+}
+
 export const fmtInt = (n: number, lang: Lang): string => localizeDecimal(String(Math.trunc(n)), lang);
 
 /** Achsenbeschriftung aus Gleitkommazahl (nur Geometrie): Prozent mit 0–1 Nachkommastellen. */

@@ -6,9 +6,17 @@ export async function readBytes(file: File): Promise<Uint8Array> {
   return new Uint8Array(await file.arrayBuffer());
 }
 
-export async function readText(file: File, maxChars: number): Promise<string | null> {
-  if (file.size > maxChars * 4) return null;
-  return new TextDecoder('utf-8', { fatal: false }).decode(await file.arrayBuffer());
+/**
+ * Liest eine Textdatei streng als UTF-8 (F-08): zu große Dateien werden nicht gelesen, ungültige Bytefolgen
+ * werden abgewiesen statt still durch Ersatzzeichen ersetzt.
+ */
+export async function readText(file: File, maxBytes: number): Promise<{ ok: true; text: string } | { ok: false; reason: 'tooLarge' | 'encoding' }> {
+  if (file.size > maxBytes) return { ok: false, reason: 'tooLarge' };
+  try {
+    return { ok: true, text: new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()) };
+  } catch {
+    return { ok: false, reason: 'encoding' };
+  }
 }
 
 /** Speichert Text als Datei (Blob-URL wird sofort wieder freigegeben). */

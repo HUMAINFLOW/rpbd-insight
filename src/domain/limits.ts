@@ -1,0 +1,49 @@
+/**
+ * Zentrale Projektgrenzen (AP02.1, F-07; Nachtrag N4). Eine Quelle für alle Eingangswege:
+ * Import (Vorschau und Übernahme), Zusammenführen, manuelle Erfassung, Projektdatei (Speichern und Öffnen), Aggregatmodus.
+ * `validateProject` und `validateAggregates` prüfen diese Grenzen; jeder gültige Zustand ist damit auch speicher- und
+ * wieder öffnungsfähig. Die Größengrenze der Projektdatei wird aus diesen Werten hergeleitet (siehe unten).
+ */
+import { YEAR_MAX, YEAR_MIN } from './types';
+
+export const PROJECT_LIMITS = Object.freeze({
+  /** Beobachtungen je Projekt (= Datenzeilen je Importdatei, E-13). */
+  observations: 50_000,
+  /** Vergleichsgruppen je Projekt (Vereinigung aus Gruppenmetadaten und Beobachtungen). */
+  groups: 1_000,
+  /** Zeichen für Gruppenschlüssel und -bezeichnung. */
+  groupKeyChars: 120,
+  /** Zeichen für Mitarbeiter-IDs (Pseudonyme). */
+  idChars: 64,
+  /** Zeichen für Beschreibung und Zuordnungsgrundlage einer Gruppe. */
+  groupTextChars: 2_000,
+  /** Strukturbrüche je Gruppe: eindeutige Jahre im Bereich YEAR_MIN..YEAR_MAX. */
+  definitionBreaks: YEAR_MAX - YEAR_MIN + 1,
+  /** Aggregatzeilen und Aggregatgruppen. */
+  aggregateRows: 5_000,
+  aggregateGroups: 1_000,
+  /** Größte Stückzahl n in einer Aggregatzeile. */
+  aggregateN: 1_000_000
+});
+
+/** Betragsobergrenze: 10^12 € = 10^14 Cent (15 Dezimalstellen). */
+export const MAX_AMOUNT_DIGITS = 15;
+
+/**
+ * Obere Schranke der UTF-8-Größe einer Projektdatei aus `serializeWorkbook` für JEDEN Zustand innerhalb der Grenzen.
+ * Herleitung (Bytes): jedes Zeichen eines Textfelds kostet höchstens 3 Byte (BMP-Zeichen in UTF-8; Anführungszeichen und
+ * Backslash werden als 2 Byte maskiert; Steuerzeichen und einzelne Surrogate sind unzulässig, Zeichen außerhalb der BMP
+ * zählen als 2 Zeichen à 2 Byte). Dazu ein großzügiger fester Anteil für Feldnamen, Einrückung und Zahlen je Eintrag.
+ * Ein Test serialisiert einen Zustand an allen Grenzen mit ungünstigsten Zeichen und prüft: Größe ≤ Schranke, Öffnen ok.
+ */
+export function maxProjectFileBytes(): number {
+  const L = PROJECT_LIMITS;
+  const perObservation = 3 * (L.groupKeyChars + L.idChars) + 2 * MAX_AMOUNT_DIGITS + 160;
+  const perGroup = 3 * (2 * L.groupKeyChars + 2 * L.groupTextChars) + L.definitionBreaks * 16 + 200;
+  const perAggregate = 3 * L.groupKeyChars + 3 * (MAX_AMOUNT_DIGITS + 1) + 200;
+  const header = 4_096;
+  return header + L.observations * perObservation + L.groups * perGroup + L.aggregateRows * perAggregate;
+}
+
+/** Größengrenze beim Öffnen: Schranke aufgerundet auf volle MiB. */
+export const MAX_PROJECT_FILE_BYTES = Math.ceil(maxProjectFileBytes() / 1_048_576) * 1_048_576;

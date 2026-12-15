@@ -98,5 +98,7 @@
  "PROJECT_FILE_VERSION_UNSUPPORTED": "Diese Version der Projektdatei wird nicht unterstützt.",
  "PROJECT_FILE_TOO_LARGE": "Die Projektdatei überschreitet das Größenlimit.",
  "AGGREGATE_ROW_INVALID": "Aggregatzeile unvollständig oder ungültig.",
- "AGGREGATE_DUPLICATE": "Für diese Gruppe, dieses Jahr und diese Basis gibt es bereits eine Aggregatzeile."
+ "AGGREGATE_DUPLICATE": "Für diese Gruppe, dieses Jahr und diese Basis gibt es bereits eine Aggregatzeile.",
+ "GROUP_LIMIT_EXCEEDED": "Zu viele Vergleichsgruppen für ein Projekt.",
+ "IMPORT_NOT_CONFIRMED": "Zahlenformat und ID-Modus wurden nicht ausdrücklich bestätigt."
 }

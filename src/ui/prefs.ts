@@ -27,9 +27,20 @@ export function saveLang(lang: Lang): void {
   }
 }
 
-export function initialLang(): Lang {
-  const stored = loadLang();
+/**
+ * Startsprache (Entscheidung 7, bestätigt mit N4): gespeicherte Sprachwahl, sonst die erste unterstützte Sprache aus den
+ * Browsersprachen (in deren Reihenfolge), sonst Englisch als Rückfallsprache.
+ */
+export function pickLang(stored: Lang | null, browserLanguages: readonly string[]): Lang {
   if (stored) return stored;
-  const nav = typeof navigator !== 'undefined' ? navigator.language : 'de';
-  return /^en\b/i.test(nav) ? 'en' : 'de';
+  for (const l of browserLanguages) {
+    const base = l.toLowerCase().split('-')[0];
+    if (base === 'de' || base === 'en') return base;
+  }
+  return 'en';
+}
+
+export function initialLang(): Lang {
+  const langs = typeof navigator !== 'undefined' ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : [];
+  return pickLang(loadLang(), langs);
 }

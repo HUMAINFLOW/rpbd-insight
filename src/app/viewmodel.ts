@@ -188,7 +188,9 @@ function quality(project: Project, groups: readonly GroupView[]): QualitySummary
 }
 
 // ---------------------------------------------------------------------------------------------
-// Analyse mit Filtern
+// Analyse mit Filtern (AP02.1, F-06): EINE Zeilenquelle je Auswahl. Diagramme, Ergebnistabelle, Zusammenfassung und
+// Intervall-Δ entstehen aus denselben Zeilen und entsprechen damit immer der gewählten Kohorte und Kennzahl.
+// Bewusst abweichende Sichten (Nebeneinanderansicht dynamisch/fest, normiertes Band) weisen ihre Grundlage aus.
 
 export interface AnalysisSelection {
   readonly groups: readonly string[];
@@ -196,6 +198,48 @@ export interface AnalysisSelection {
   readonly toYear: number;
   readonly cohort: 'dynamic' | 'fixed';
   readonly indicator: 'original' | 'quantile';
+}
+
+export type SelectionAdjustment = 'FIXED_NEEDS_TWO_YEARS' | 'FIXED_NOT_IN_AGGREGATE' | 'QUANTILE_NOT_FOR_FIXED' | 'QUANTILE_NOT_IN_AGGREGATE' | 'PERIOD_ADJUSTED' | 'GROUPS_ADJUSTED';
+
+export interface SelectionContext {
+  readonly years: readonly number[];
+  readonly groupKeys: readonly string[];
+  readonly mode: 'individual' | 'aggregate';
+}
+
+/**
+ * Macht eine Auswahl gültig: Eine nicht verfügbare feste Kohorte (Einjahreszeitraum, Aggregatmodus) oder
+ * Quantilkontrolle (feste Kohorte, Aggregatmodus) bleibt nie aktiv; jede Anpassung wird benannt.
+ */
+export function normalizeSelection(sel: AnalysisSelection, ctx: SelectionContext): { readonly selection: AnalysisSelection; readonly adjustments: readonly SelectionAdjustment[] } {
+  const adjustments: SelectionAdjustment[] = [];
+  let { fromYear, toYear, cohort, indicator } = sel;
+  const ys = ctx.years;
+  if (ys.length > 0 && (!ys.includes(fromYear) || !ys.includes(toYear) || fromYear > toYear)) {
+    const f = ys.includes(fromYear) ? fromYear : ys[0]!;
+    const t = ys.includes(toYear) ? toYear : ys[ys.length - 1]!;
+    fromYear = Math.min(f, t);
+    toYear = Math.max(f, t);
+    adjustments.push('PERIOD_ADJUSTED');
+  }
+  const groups = sel.groups.filter((k) => ctx.groupKeys.includes(k));
+  if (groups.length !== sel.groups.length) adjustments.push('GROUPS_ADJUSTED');
+  if (cohort === 'fixed' && ctx.mode === 'aggregate') {
+    cohort = 'dynamic';
+    adjustments.push('FIXED_NOT_IN_AGGREGATE');
+  } else if (cohort === 'fixed' && fromYear >= toYear) {
+    cohort = 'dynamic';
+    adjustments.push('FIXED_NEEDS_TWO_YEARS');
+  }
+  if (indicator === 'quantile' && ctx.mode === 'aggregate') {
+    indicator = 'original';
+    adjustments.push('QUANTILE_NOT_IN_AGGREGATE');
+  } else if (indicator === 'quantile' && cohort === 'fixed') {
+    indicator = 'original';
+    adjustments.push('QUANTILE_NOT_FOR_FIXED');
+  }
+  return { selection: { groups, fromYear, toYear, cohort, indicator }, adjustments };
 }
 
 export interface SeriesPoint {
@@ -223,23 +267,94 @@ export interface Series {
   readonly breaks: readonly number[];
 }
 
+/** Berechnungsgrundlage aller Darstellungen dieser Auswahl. */
+export interface PresentationBasis {
+  readonly cohort: 'dynamic' | 'fixed' | 'aggregate';
+  readonly indicator: 'original' | 'quantile';
+  readonly fromYear: number;
+  readonly toYear: number;
+}
+
+/** Eine Zeile je Gruppe und Jahr – Werte der GEWÄHLTEN Kohorte und Kennzahl. */
+export interface ResultRow {
+  readonly groupKey: string;
+  readonly label: string;
+  readonly slot: number;
+  readonly year: number;
+  readonly status: CellStatus;
+  /** n der gewählten Kohorte (feste Kohorte: Mitglieder mit gültigem Wert). */
+  readonly n: number;
+  /** Nur dynamische Kohorte (Analystenansicht); sonst null. */
+  readonly minCents: bigint | null;
+  readonly maxCents: bigint | null;
+  readonly median: Rational | null;
+  readonly rangeCents: bigint | null;
+  /** Original-RPBD der gewählten Kohorte. */
+  readonly rpbd: Rational | null;
+  /** Experimenteller Indikator, nur dynamische Kohorte. */
+  readonly quantile: Rational | null;
+  /** Gewählte Kennzahl (rpbd oder quantile). */
+  readonly value: Rational | null;
+  /** Vorjahres-Δ der gewählten Kennzahl in derselben Kohorte, nur innerhalb des Zeitraums. */
+  readonly delta: Rational | null;
+  /** Nur Original-RPBD (der experimentelle Indikator wird nicht eingestuft). */
+  readonly classification: Classification | null;
+  /** Nur dynamische Kohorte. */
+  readonly composition: Composition | null;
+  /** Nur feste Kohorte: Anteil an der dynamischen Menge. */
+  readonly coverage: Rational | null;
+  readonly reasons: readonly ReasonCode[];
+  readonly deltaReasons: readonly ReasonCode[];
+}
+
+export interface IntervalRow {
+  readonly groupKey: string;
+  readonly label: string;
+  readonly slot: number;
+  readonly value: Rational | null;
+  readonly perYear: Rational | null;
+  readonly classification: Classification | null;
+  readonly reasons: readonly ReasonCode[];
+  readonly missingYearsInside: readonly number[];
+  readonly composition: Composition | null;
+  /** Nur feste Kohorte. */
+  readonly members: number | null;
+}
+
+export interface GroupSummary {
+  readonly groupKey: string;
+  readonly label: string;
+  readonly slot: number;
+  /** Letzte berechenbare Zeile im Zeitraum (gewählte Kohorte und Kennzahl). */
+  readonly last: ResultRow | null;
+  /** Dieselbe Zeile wie im Diagramm und in der Tabelle; null, wenn für diese Grundlage nicht verfügbar. */
+  readonly interval: IntervalRow | null;
+  readonly breaks: readonly number[];
+  readonly members: number | null;
+  readonly reasons: readonly ReasonCode[];
+}
+
 export interface AnalysisView {
   readonly years: readonly number[];
   readonly selection: AnalysisSelection;
-  /** Diagrammreihen (höchstens MAX_CHART_SERIES). */
+  readonly adjustments: readonly SelectionAdjustment[];
+  readonly basis: PresentationBasis;
+  readonly rows: readonly ResultRow[];
+  /** Diagrammreihen aus `rows` (höchstens MAX_CHART_SERIES Gruppen). */
   readonly series: readonly Series[];
-  /** Ausgewählte Gruppen, die wegen der Reihengrenze nicht im Diagramm stehen (nur Tabelle). */
   readonly overflow: readonly string[];
+  /** Gewählte Gruppen (dynamische Sicht) – nur für Band und Nebeneinanderansicht, beide mit ausgewiesener Grundlage. */
   readonly groups: readonly GroupView[];
-  /** Feste Kohorte je Gruppe über das gewählte Intervall (für die Nebeneinanderansicht). */
+  /** Feste Kohorte je Gruppe über den Zeitraum (Nebeneinanderansicht); leer im Aggregatmodus oder bei einem Jahr. */
   readonly cohorts: readonly CohortResult[];
-  /** Ausdrücklich gewähltes Intervall-Δ (Paper Gl. 5) je Gruppe. */
-  readonly intervals: readonly IntervalDeltaResult[];
+  /** Intervall-Δ der gewählten Grundlage; null = für diese Grundlage nicht verfügbar (Quantil, Aggregat, ein Jahr). */
+  readonly intervals: readonly IntervalRow[] | null;
+  readonly summaries: readonly GroupSummary[];
 }
 
 const num = (r: Rational | null): number | null => (r === null ? null : toNumber(r));
 
-export function defaultSelection(o: Overview): AnalysisSelection {
+export function defaultSelection(o: { readonly years: readonly number[]; readonly groups: readonly GroupView[] }): AnalysisSelection {
   const ys = o.years;
   return {
     groups: o.groups.slice(0, MAX_CHART_SERIES).map((g) => g.key),
@@ -250,49 +365,136 @@ export function defaultSelection(o: Overview): AnalysisSelection {
   };
 }
 
-export function buildAnalysis(project: Project, settings: AnalysisSettings, overview: Overview, sel: AnalysisSelection): AnalysisView {
+/**
+ * Analyse einer Auswahl. `project` = null im Aggregatmodus (dann stammen die Werte aus aggregateOverview).
+ * `groupViews` und `years` aus buildOverview bzw. aggregateOverview mit denselben Einstellungen.
+ */
+export function buildAnalysis(
+  project: Project | null,
+  settings: AnalysisSettings,
+  source: { readonly years: readonly number[]; readonly groups: readonly GroupView[] },
+  requested: AnalysisSelection
+): AnalysisView {
   const opts = toOptions(settings);
+  const mode = project === null ? 'aggregate' : 'individual';
+  const { selection: sel, adjustments } = normalizeSelection(requested, { years: source.years, groupKeys: source.groups.map((g) => g.key), mode });
   const years = yearSpan(sel.fromYear, sel.toYear);
-  const chosen = overview.groups.filter((g) => sel.groups.includes(g.key));
-  const charted = chosen.slice(0, MAX_CHART_SERIES);
-  const validInterval = sel.fromYear < sel.toYear;
-  const cohorts = validInterval ? chosen.map((g) => fixedCohort(project, g.key, sel.fromYear, sel.toYear, opts)) : [];
-  const intervals = validInterval ? chosen.map((g) => intervalDelta(project, g.key, sel.fromYear, sel.toYear, opts)) : [];
-  const series: Series[] = charted.map((g, i) => {
-    const slot = g.slot ?? i;
-    if (sel.cohort === 'fixed') {
+  const chosen = source.groups.filter((g) => sel.groups.includes(g.key));
+  const slotOf = (g: GroupView, i: number): number => g.slot ?? i;
+  const multiYear = sel.fromYear < sel.toYear;
+  const cohorts = project && multiYear ? chosen.map((g) => fixedCohort(project, g.key, sel.fromYear, sel.toYear, opts)) : [];
+  const basis: PresentationBasis = { cohort: mode === 'aggregate' ? 'aggregate' : sel.cohort, indicator: sel.indicator, fromYear: sel.fromYear, toYear: sel.toYear };
+
+  const rowsFor = (g: GroupView, slot: number): ResultRow[] => {
+    if (basis.cohort === 'fixed') {
       const c = cohorts.find((x) => x.groupKey === g.key);
-      const points: SeriesPoint[] = years.map((y) => {
+      return years.map((y): ResultRow => {
         const cy = c?.years.find((x) => x.year === y);
-        if (!cy) return { year: y, value: null, num: null, n: 0, status: 'missing', reasons: c?.reasons ?? [] };
-        return { year: y, value: cy.rpbd, num: num(cy.rpbd), n: cy.nFixed, status: cy.rpbd !== null ? 'ok' : 'notComputable', reasons: cy.reasons };
+        const d = c?.deltas.find((x) => x.toYear === y);
+        const base = { groupKey: g.key, label: g.label, slot, year: y, minCents: null, maxCents: null, quantile: null, composition: null };
+        if (!cy) {
+          return { ...base, status: 'notComputable', n: 0, median: null, rangeCents: null, rpbd: null, value: null, delta: null, classification: null, coverage: null, reasons: c?.reasons ?? [], deltaReasons: [] };
+        }
+        const inPeriod = y > sel.fromYear;
+        return {
+          ...base,
+          status: cy.rpbd !== null ? 'ok' : 'notComputable',
+          n: cy.nFixed,
+          median: cy.median,
+          rangeCents: cy.rangeCents,
+          rpbd: cy.rpbd,
+          value: cy.rpbd,
+          delta: inPeriod ? (d?.value ?? null) : null,
+          classification: inPeriod ? (d?.classification ?? null) : null,
+          coverage: cy.coverage,
+          reasons: cy.reasons,
+          deltaReasons: inPeriod && d && d.value === null ? ['PREVIOUS_NOT_COMPUTABLE'] : []
+        };
       });
-      const deltas: SeriesDelta[] = (c?.deltas ?? []).map((d) => ({ fromYear: d.fromYear, toYear: d.toYear, value: d.value, num: num(d.value), classification: d.classification, reasons: [] }));
-      return { key: g.key, label: g.label, slot, points, deltas, breaks: g.breaks };
     }
     const q = sel.indicator === 'quantile';
-    const points: SeriesPoint[] = years.map((y) => {
+    return years.map((y): ResultRow => {
       const c = g.years.find((x) => x.year === y) ?? EMPTY_YEAR(y);
+      const d = y > sel.fromYear ? g.deltas.find((x) => x.toYear === y) : undefined;
       const value = q ? c.quantile : c.rpbd;
-      const reasons = q ? [...c.reasons, ...c.quantileReasons] : c.reasons;
-      return { year: y, value, num: num(value), n: c.n, status: c.status === 'missing' ? 'missing' : value !== null ? 'ok' : 'notComputable', reasons };
+      return {
+        groupKey: g.key,
+        label: g.label,
+        slot,
+        year: y,
+        status: c.status === 'missing' ? 'missing' : value !== null ? 'ok' : 'notComputable',
+        n: c.n,
+        minCents: c.minCents,
+        maxCents: c.maxCents,
+        median: c.median,
+        rangeCents: c.rangeCents,
+        rpbd: c.rpbd,
+        quantile: c.quantile,
+        value,
+        delta: d ? (q ? d.quantileValue : d.value) : null,
+        classification: d && !q ? d.classification : null,
+        composition: d?.composition ?? null,
+        coverage: null,
+        reasons: q ? [...c.reasons, ...c.quantileReasons] : c.reasons,
+        deltaReasons: d && c.status !== 'missing' ? d.reasons : []
+      };
     });
-    const deltas: SeriesDelta[] = g.deltas
-      .filter((d) => d.toYear > sel.fromYear && d.toYear <= sel.toYear)
-      .map((d) => {
-        const value = q ? d.quantileValue : d.value;
-        return { fromYear: d.fromYear, toYear: d.toYear, value, num: num(value), classification: q ? null : d.classification, reasons: d.reasons };
+  };
+
+  const rowsByGroup = chosen.map((g, i) => ({ g, slot: slotOf(g, i), rows: rowsFor(g, slotOf(g, i)) }));
+  const rows = rowsByGroup.flatMap((x) => x.rows);
+  const series: Series[] = rowsByGroup.slice(0, MAX_CHART_SERIES).map(({ g, slot, rows: rs }) => ({
+    key: g.key,
+    label: g.label,
+    slot,
+    breaks: g.breaks,
+    points: rs.map((r) => ({ year: r.year, value: r.value, num: num(r.value), n: r.n, status: r.status, reasons: r.reasons })),
+    deltas: rs
+      .filter((r) => r.year > sel.fromYear)
+      .map((r) => ({ fromYear: r.year - 1, toYear: r.year, value: r.delta, num: num(r.delta), classification: r.classification, reasons: r.delta === null ? [...r.deltaReasons, ...(r.status !== 'ok' ? r.reasons : [])] : r.deltaReasons }))
+  }));
+
+  let intervals: IntervalRow[] | null = null;
+  if (multiYear && basis.indicator === 'original') {
+    if (basis.cohort === 'fixed') {
+      intervals = rowsByGroup.map(({ g, slot }) => {
+        const c = cohorts.find((x) => x.groupKey === g.key)!;
+        return { groupKey: g.key, label: g.label, slot, value: c.cumulative, perYear: c.cumulativePerYear, classification: c.cumulativeClassification, reasons: c.reasons, missingYearsInside: [], composition: null, members: c.members };
       });
-    return { key: g.key, label: g.label, slot, points, deltas, breaks: g.breaks };
+    } else if (basis.cohort === 'dynamic' && project) {
+      intervals = rowsByGroup.map(({ g, slot }) => {
+        const iv = intervalDelta(project, g.key, sel.fromYear, sel.toYear, opts);
+        return { groupKey: g.key, label: g.label, slot, value: iv.value, perYear: iv.perYear, classification: iv.classification, reasons: iv.reasons, missingYearsInside: iv.missingYearsInside, composition: iv.composition, members: null };
+      });
+    }
+  }
+
+  const summaries: GroupSummary[] = rowsByGroup.map(({ g, slot, rows: rs }) => {
+    const c = basis.cohort === 'fixed' ? cohorts.find((x) => x.groupKey === g.key) : undefined;
+    return {
+      groupKey: g.key,
+      label: g.label,
+      slot,
+      last: [...rs].reverse().find((r) => r.status === 'ok') ?? null,
+      interval: intervals?.find((x) => x.groupKey === g.key) ?? null,
+      breaks: g.breaks,
+      members: c ? c.members : null,
+      reasons: c ? c.reasons : []
+    };
   });
+
   return {
     years,
     selection: sel,
+    adjustments,
+    basis,
+    rows,
     series,
     overflow: chosen.slice(MAX_CHART_SERIES).map((g) => g.key),
     groups: chosen,
     cohorts,
-    intervals
+    intervals,
+    summaries
   };
 }
 
@@ -334,25 +536,4 @@ export function aggregateOverview(rows: readonly AggregateRow[], settings: Analy
     return { key: r.groupKey, label: r.groupKey, meta: { key: r.groupKey, label: r.groupKey }, slot: total <= MAX_CHART_SERIES ? gi : null, years: cells, deltas, latest, latestDelta, breaks: [] };
   });
   return { years, groups };
-}
-
-/** Diagrammreihen aus Gruppenansichten (für den Aggregatmodus: nur dynamische Werte, keine Kohorten). */
-export function seriesFromGroups(groups: readonly GroupView[], sel: Pick<AnalysisSelection, 'groups' | 'fromYear' | 'toYear'>): Series[] {
-  const years = yearSpan(sel.fromYear, sel.toYear);
-  return groups
-    .filter((g) => sel.groups.includes(g.key))
-    .slice(0, MAX_CHART_SERIES)
-    .map((g, i) => ({
-      key: g.key,
-      label: g.label,
-      slot: g.slot ?? i,
-      breaks: g.breaks,
-      points: years.map((y) => {
-        const c = g.years.find((x) => x.year === y) ?? EMPTY_YEAR(y);
-        return { year: y, value: c.rpbd, num: num(c.rpbd), n: c.n, status: c.status, reasons: c.reasons };
-      }),
-      deltas: g.deltas
-        .filter((d) => d.toYear > sel.fromYear && d.toYear <= sel.toYear)
-        .map((d) => ({ fromYear: d.fromYear, toYear: d.toYear, value: d.value, num: num(d.value), classification: d.classification, reasons: d.reasons }))
-    }));
 }

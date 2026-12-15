@@ -5,6 +5,7 @@
  * und prüft das ERGEBNIS mit der zentralen Projektvalidierung (AP01.1, F-01/F-02).
  */
 import type { ImportIssue, Severity } from '../domain/codes';
+import { PROJECT_LIMITS } from '../domain/limits';
 import { PROJECT_SCHEMA, type GroupMeta, type IdMode, type Observation, type Project } from '../domain/types';
 import { validateProject } from '../domain/validate';
 import { ImportError, IssueCollector, LIMITS, issue, type Grid, type Limits } from './base';
@@ -110,6 +111,12 @@ export function importFile(bytes: Uint8Array, opts: ImportOptions, limits: Limit
       info: collector.counts.info + v.counts.info
     };
     const issues = [...collector.issues(), ...v.issues];
+    // Projektgrenzen schon in der Vorschau (F-07): dieselbe Grenze wie validateProject bei der Übernahme
+    const groupCount = new Set([...v.groups.map((g) => g.key), ...v.observations.map((o) => o.groupKey)]).size;
+    if (groupCount > PROJECT_LIMITS.groups) {
+      issues.push(issue('GROUP_LIMIT_EXCEEDED', 'error', { params: { limit: PROJECT_LIMITS.groups, groups: groupCount } }));
+      counts.error++;
+    }
     // Invariante: ohne Fehler wird jeder Datensatz zu genau einer Beobachtung (keine stille Auslassung)
     if (counts.error === 0 && v.observations.length !== records.length) {
       issues.push(issue('IMPORT_INCONSISTENT', 'error', { params: { records: records.length, observations: v.observations.length } }));
