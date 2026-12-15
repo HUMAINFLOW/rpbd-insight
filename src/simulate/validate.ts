@@ -6,6 +6,7 @@ import type { ImportCode, ImportIssue } from '../domain/codes';
 import { PROJECT_LIMITS, SCENARIO_RULE_LIMITS } from '../domain/limits';
 import type { Project } from '../domain/types';
 import { isCleanText, isValidYear, MAX_AMOUNT_CENTS } from '../domain/validate';
+import { HIRE_ID_PATTERN } from './ids';
 import type { AdjustmentRule, ScenarioSpec } from './types';
 
 export interface ScenarioIssue extends ImportIssue {
@@ -13,7 +14,7 @@ export interface ScenarioIssue extends ImportIssue {
   readonly index?: number;
 }
 
-const HIRE_ID = /^H[1-9][0-9]{0,3}$/;
+const HIRE_ID = HIRE_ID_PATTERN;
 
 const isRule = (r: unknown): r is AdjustmentRule => {
   if (r === null || typeof r !== 'object') return false;

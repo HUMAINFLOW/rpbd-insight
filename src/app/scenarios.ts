@@ -12,6 +12,7 @@ import { PROJECT_LIMITS } from '../domain/limits';
 import type { AnalysisOptions, Project } from '../domain/types';
 import { parseAmountText, type NumberLocale } from '../import/values';
 import { baselineFingerprint } from '../simulate/fingerprint';
+import { nextFreeId, SCENARIO_ID_PATTERN } from '../simulate/ids';
 import { simulate } from '../simulate/simulate';
 import type { AdjustmentRule, HypotheticalHire, ScenarioSpec, SimulationResult } from '../simulate/types';
 import { baselineAvailable, baselineYears, validateScenario, validateScenarioName, type ScenarioIssue } from '../simulate/validate';
@@ -40,7 +41,7 @@ export interface ScenarioDraft {
 
 export type ScenarioStatus = 'current' | 'baselineChanged';
 
-export const SCENARIO_ID = /^S[1-9][0-9]{0,3}$/;
+export const SCENARIO_ID = SCENARIO_ID_PATTERN;
 
 export const fingerprintOf = (project: Project, spec: ScenarioSpec): string =>
   baselineFingerprint(
@@ -82,10 +83,8 @@ export function updateScenarioDraft(ws: Workspace, patch: Partial<Pick<ScenarioD
 /** Explizites Verwerfen des Entwurfs (S04): Daten, Historie, Quelle und gespeicherte Szenarien bleiben unverändert. */
 export const discardScenarioDraft = (ws: Workspace): Workspace => ({ ...ws, scenarioDraft: null });
 
-export function nextScenarioId(saved: readonly SavedScenario[]): string {
-  const max = saved.reduce((m, s) => Math.max(m, Number(s.id.slice(1))), 0);
-  return `S${max + 1}`;
-}
+/** Neue Szenariokennung: kollisionsfrei und stets im zulässigen Format S1–S9999 (F-12). */
+export const nextScenarioId = (saved: readonly Pick<SavedScenario, 'id'>[]): string => nextFreeId('S', saved.map((s) => s.id));
 
 export type SaveResult = { readonly ok: true; readonly ws: Workspace; readonly id: string } | { readonly ok: false; readonly issues: readonly ScenarioIssue[] };
 
@@ -163,10 +162,8 @@ export function parseEuroText(text: string, locale: NumberLocale): { readonly ok
   return r.ok ? { ok: true, cents: r.value } : { ok: false, issue: { code: r.code, severity: 'error' } };
 }
 
-export function nextHireId(hires: readonly Pick<HypotheticalHire, 'id'>[]): string {
-  const max = hires.reduce((m, h) => Math.max(m, Number(h.id.slice(1))), 0);
-  return `H${max + 1}`;
-}
+/** Neue Kennung einer Neueinstellung: kollisionsfrei und stets im zulässigen Format H1–H9999 (F-12). */
+export const nextHireId = (hires: readonly Pick<HypotheticalHire, 'id'>[]): string => nextFreeId('H', hires.map((h) => h.id));
 
 export const ruleEquals = (a: AdjustmentRule, b: AdjustmentRule): boolean =>
   a.kind === b.kind && (a.kind !== 'percent' || a.basisPoints === (b as typeof a).basisPoints) && (a.kind !== 'absolute' || a.cents === (b as typeof a).cents);
