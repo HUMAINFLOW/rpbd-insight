@@ -430,7 +430,7 @@ T = {
 "settings.privacyTitle": ("Datenschutz und Weitergabe", "Privacy and sharing"),
 "settings.privacyText": ("Diese Vorschau zeigt nur die vertrauliche Analystenansicht. Die geschützte Kommunikationsansicht mit Mindestgröße k = 10 und Unterdrückungsregeln ist noch nicht enthalten; geben Sie Inhalte dieser Ansicht nicht weiter.", "This preview shows only the confidential analyst view. The protected communication view with a minimum group size of k = 10 and suppression rules is not included yet; do not share content from this view."),
 "settings.clearTitle": ("Alles löschen", "Delete everything"),
-"settings.clearText": ("Verwirft Daten, Entwürfe, Ergebnisse und Einstellungen im Arbeitsspeicher. Bereits heruntergeladene Dateien können nicht zurückgerufen werden.", "Discards data, drafts, results and settings in memory. Files that have already been downloaded cannot be recalled."),
+"settings.clearText": ("Verwirft Daten, Entwürfe, Szenarien, Ergebnisse und Einstellungen im Arbeitsspeicher. Bereits heruntergeladene Dateien können nicht zurückgerufen werden.", "Discards data, drafts, scenarios, results and settings in memory. Files that have already been downloaded cannot be recalled."),
 "settings.clearAll": ("Alles löschen", "Delete everything"),
 "settings.clearConfirm": ("Ja, alles löschen", "Yes, delete everything"),
 # AP03 – Navigation, Hilfe (RPBD GUIDE, Grundarchitektur), Simulation

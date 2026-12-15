@@ -331,7 +331,7 @@
  "settings.basisTitle": "Pay basis",
  "settings.clearAll": "Delete everything",
  "settings.clearConfirm": "Yes, delete everything",
- "settings.clearText": "Discards data, drafts, results and settings in memory. Files that have already been downloaded cannot be recalled.",
+ "settings.clearText": "Discards data, drafts, scenarios, results and settings in memory. Files that have already been downloaded cannot be recalled.",
  "settings.clearTitle": "Delete everything",
  "settings.language": "Language",
  "settings.languageHint": "Data and group names are not translated.",

@@ -331,7 +331,7 @@
  "settings.basisTitle": "Entgeltbasis",
  "settings.clearAll": "Alles löschen",
  "settings.clearConfirm": "Ja, alles löschen",
- "settings.clearText": "Verwirft Daten, Entwürfe, Ergebnisse und Einstellungen im Arbeitsspeicher. Bereits heruntergeladene Dateien können nicht zurückgerufen werden.",
+ "settings.clearText": "Verwirft Daten, Entwürfe, Szenarien, Ergebnisse und Einstellungen im Arbeitsspeicher. Bereits heruntergeladene Dateien können nicht zurückgerufen werden.",
  "settings.clearTitle": "Alles löschen",
  "settings.language": "Sprache",
  "settings.languageHint": "Daten und Gruppenbezeichnungen werden nicht übersetzt.",

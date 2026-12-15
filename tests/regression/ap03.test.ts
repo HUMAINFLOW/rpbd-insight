@@ -23,7 +23,7 @@ import {
   type SavedScenario
 } from '../../src/app/scenarios';
 import { DEFAULT_SETTINGS, toOptions } from '../../src/app/settings';
-import { initialWorkspace, loadDemo, setAggregates, setConfirmed, setOpened, startAggregate, type Workspace } from '../../src/app/workspace';
+import { clearAll, initialWorkspace, loadDemo, setAggregates, setConfirmed, setOpened, startAggregate, type Workspace } from '../../src/app/workspace';
 import { MAX_PROJECT_FILE_BYTES, PROJECT_LIMITS } from '../../src/domain/limits';
 import { PROJECT_SCHEMA, type GroupMeta, type Observation, type Project } from '../../src/domain/types';
 import type { ScenarioSpec } from '../../src/simulate/types';
@@ -160,6 +160,10 @@ describe('Baseline-Bindung bei Änderung der Ist-Daten (Abnahme AP02.1 §3.4)', 
     const reloaded = loadDemo(draftWith(ws), 'de');
     expect(reloaded.scenarios).toEqual([]);
     expect(reloaded.scenarioDraft).toBeNull();
+    const cleared = clearAll(draftWith(ws));
+    expect(cleared.scenarios).toEqual([]);
+    expect(cleared.scenarioDraft).toBeNull();
+    expect(cleared.project).toBeNull();
   });
 });
 
