@@ -4,9 +4,9 @@
  * Fadenkreuz mit Tooltip für alle Reihen; Tastatur: Pfeiltasten wählen das Jahr, Esc schließt.
  */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
 import type { Series, SeriesPoint } from '../../app/viewmodel';
 import { Legend, LineKey, slotVar, ticks, TooltipBox, useWidth } from './common';
+import { hoverKey, useHoverIndex } from './hover';
 
 export interface LineChartProps {
   readonly id: string;
@@ -23,7 +23,8 @@ export interface LineChartProps {
 
 export function LineChart(p: LineChartProps): JSX.Element {
   const [ref, width] = useWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<number | null>(null);
+  // F-09: Index gilt nur für diese Jahre und Reihen
+  const [hover, setHover] = useHoverIndex(p.years.length, hoverKey(p.years, p.series.map((s) => s.key)));
   const H = p.height ?? (width < 520 ? 240 : 300);
   const endLabels = p.series.length > 1 && p.series.length <= 4 && width >= 560;
   const M = { l: 52, r: endLabels ? 132 : 20, t: 18, b: 34 };
@@ -68,12 +69,12 @@ export function LineChart(p: LineChartProps): JSX.Element {
   const move = (clientX: number, rect: DOMRect): void => {
     if (n === 0) return;
     const rel = clientX - rect.left - M.l;
-    setHover(Math.max(0, Math.min(n - 1, n <= 1 ? 0 : Math.round((rel / iw) * (n - 1)))));
+    setHover(n <= 1 ? 0 : Math.round((rel / iw) * (n - 1)));
   };
   const key = (e: KeyboardEvent): void => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      setHover((h) => Math.max(0, Math.min(n - 1, (h ?? (e.key === 'ArrowRight' ? -1 : n)) + (e.key === 'ArrowRight' ? 1 : -1))));
+      setHover((h) => (h ?? (e.key === 'ArrowRight' ? -1 : n)) + (e.key === 'ArrowRight' ? 1 : -1));
     } else if (e.key === 'Escape') setHover(null);
   };
 
@@ -143,7 +144,8 @@ export function LineChart(p: LineChartProps): JSX.Element {
             <p class="tt-head">{p.years[hover]}</p>
             <ul>
               {p.series.map((s) => {
-                const q = s.points[hover]!;
+                const q = s.points[hover];
+                if (!q) return null;
                 return (
                   <li key={s.key}>
                     <LineKey slot={s.slot} />

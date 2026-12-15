@@ -137,7 +137,7 @@ export function DataEdit(): JSX.Element {
   const [filterGroup, setFilterGroup] = useState('');
   const [filterYear, setFilterYear] = useState('');
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(0);
+  const [pageState, setPage] = useState(0);
   const [editing, setEditing] = useState<{ index?: number; changeId?: number; form: ObservationForm; errors: FieldErrors } | null>(null);
   const groups = currentGroups(draft);
   const marks = useMemo(() => {
@@ -155,6 +155,8 @@ export function DataEdit(): JSX.Element {
     [project, filterGroup, filterYear, search]
   );
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+  // Seite bleibt gültig, auch wenn sich die Zeilen nach Übernahme ändern (F-09, gleiche Zustandsklasse)
+  const page = Math.min(pageState, pages - 1);
   const shown = rows.slice(page * PAGE, page * PAGE + PAGE);
 
   const add = (e: Event): void => {

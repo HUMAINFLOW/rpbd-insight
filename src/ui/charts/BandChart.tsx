@@ -4,10 +4,10 @@
  * Enthält normierte Extremwerte und darf deshalb nie in geschützte Ausgaben übernommen werden (Policy P-04).
  */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
 import type { GroupView, YearCell } from '../../app/viewmodel';
 import { div, rat, toNumber, type Rational } from '../../math/rational';
 import { Legend, LineKey, slotVar, ticks, TooltipBox, useWidth } from './common';
+import { hoverKey, useHoverIndex } from './hover';
 
 export interface BandChartProps {
   readonly id: string;
@@ -24,7 +24,8 @@ const ratio = (cents: bigint | null, median: Rational | null): Rational | null =
 
 export function BandChart(p: BandChartProps): JSX.Element {
   const [ref, width] = useWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<number | null>(null);
+  // F-09: Index gilt nur für diese Jahre und Gruppen
+  const [hover, setHover] = useHoverIndex(p.years.length, hoverKey(p.years, p.groups.map((g) => g.key)));
   const H = width < 520 ? 240 : 280;
   const M = { l: 52, r: 20, t: 14, b: 34 };
   const iw = width - M.l - M.r;
@@ -53,14 +54,14 @@ export function BandChart(p: BandChartProps): JSX.Element {
           aria-describedby={hover !== null ? `${p.id}-tip` : undefined}
           onPointerMove={(e) => {
             const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
-            if (n > 0) setHover(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left - M.l) / band))));
+            if (n > 0) setHover(Math.floor((e.clientX - r.left - M.l) / band));
           }}
           onPointerLeave={() => setHover(null)}
           onBlur={() => setHover(null)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
               e.preventDefault();
-              setHover((h) => Math.max(0, Math.min(n - 1, (h ?? (e.key === 'ArrowRight' ? -1 : n)) + (e.key === 'ArrowRight' ? 1 : -1))));
+              setHover((h) => (h ?? (e.key === 'ArrowRight' ? -1 : n)) + (e.key === 'ArrowRight' ? 1 : -1));
             } else if (e.key === 'Escape') setHover(null);
           }}
         >

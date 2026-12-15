@@ -4,9 +4,9 @@
  * Nicht berechenbare Δ: hohle Raute auf der Null-Linie mit Grund im Tooltip.
  */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
 import type { Series, SeriesDelta } from '../../app/viewmodel';
 import { Legend, LineKey, slotVar, ticks, TooltipBox, useWidth } from './common';
+import { hoverKey, useHoverIndex } from './hover';
 
 export interface DeltaChartProps {
   readonly id: string;
@@ -34,7 +34,8 @@ function bar(x: number, w: number, y0: number, y1: number): string {
 
 export function DeltaChart(p: DeltaChartProps): JSX.Element {
   const [ref, width] = useWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<number | null>(null);
+  // F-09: Index gilt nur für diese Zieljahre und Reihen
+  const [hover, setHover] = useHoverIndex(p.years.length, hoverKey(p.years, p.series.map((s) => s.key)));
   const H = width < 520 ? 220 : 260;
   const M = { l: 52, r: 20, t: 16, b: 34 };
   const iw = width - M.l - M.r;
@@ -51,12 +52,12 @@ export function DeltaChart(p: DeltaChartProps): JSX.Element {
 
   const move = (clientX: number, rect: DOMRect): void => {
     if (n === 0) return;
-    setHover(Math.max(0, Math.min(n - 1, Math.floor((clientX - rect.left - M.l) / band))));
+    setHover(Math.floor((clientX - rect.left - M.l) / band));
   };
   const key = (e: KeyboardEvent): void => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      setHover((h) => Math.max(0, Math.min(n - 1, (h ?? (e.key === 'ArrowRight' ? -1 : n)) + (e.key === 'ArrowRight' ? 1 : -1))));
+      setHover((h) => (h ?? (e.key === 'ArrowRight' ? -1 : n)) + (e.key === 'ArrowRight' ? 1 : -1));
     } else if (e.key === 'Escape') setHover(null);
   };
 
