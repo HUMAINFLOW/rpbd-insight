@@ -34,6 +34,7 @@ const external = /url\(\s*['"]?(?!data:)[a-z]+:/i;
 if (external.test(css)) throw new Error('build-offline: externe URL in CSS');
 if (/@import/i.test(css)) throw new Error('build-offline: @import in CSS');
 
+const version = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
 const sha = (s: string): string => createHash('sha256').update(s, 'utf8').digest('base64');
 const COMMON = "default-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; media-src 'none'";
 const cspOffline = `${COMMON}; script-src 'sha256-${sha(js)}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:`;
@@ -48,6 +49,7 @@ const head = (csp: string, extra: string): string => `<!doctype html>
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>RPBD INSIGHT</title>
+<!-- RPBD INSIGHT ${version}. Enthält Preact (MIT, Copyright 2015-present Jason Miller), fflate (MIT, Copyright Arjun Barrett) sowie die Schriften Source Serif 4 und Source Sans 3 (SIL Open Font License 1.1). Lizenztexte: THIRD_PARTY_LICENSES.md und licenses/ im Prüfpaket. -->
 ${extra}
 </head>`;
 const body = (script: string): string => `<body>

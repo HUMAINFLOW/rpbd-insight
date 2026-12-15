@@ -381,7 +381,7 @@ T = {
 "method.versions.schema": ("Projektschema", "Project schema"),
 "method.versions.privacy": ("Datenschutzregeln", "Privacy rules"),
 "method.source.t": ("Quelle", "Source"),
-"method.source.1": ("Logara (2026): Relative Pay Band Development. International Journal of Progressive Research in Engineering Management and Science (IJPREMS). DOI 10.58257/IJPREMS50931.", "Logara (2026): Relative Pay Band Development. International Journal of Progressive Research in Engineering Management and Science (IJPREMS). DOI 10.58257/IJPREMS50931."),
+"method.source.1": ("Logara, T. (2026): Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics. IJPREMS 6(1), 126–138. DOI 10.58257/IJPREMS50931.", "Logara, T. (2026): Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics. IJPREMS 6(1), 126–138. DOI 10.58257/IJPREMS50931."),
 "method.source.2": ("Abweichungen von der publizierten Darstellung und ihre Begründung sind in der Methodendokumentation (METHOD.md) beschrieben.", "Deviations from the published presentation and their rationale are described in the method documentation (METHOD.md)."),
 # Einstellungen
 "settings.title": ("Einstellungen", "Settings"),

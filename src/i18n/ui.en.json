@@ -217,7 +217,7 @@
  "method.quantile.1": "RPBD_Q = (P90 − P10) / median, type 7 quantiles, from 10 observations. It reacts less strongly to single extreme values.",
  "method.quantile.2": "RPBD_Q is an experimental addition. It does not replace the published RPBD and is not classified.",
  "method.quantile.t": "Experimental check indicator",
- "method.source.1": "Logara (2026): Relative Pay Band Development. International Journal of Progressive Research in Engineering Management and Science (IJPREMS). DOI 10.58257/IJPREMS50931.",
+ "method.source.1": "Logara, T. (2026): Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics. IJPREMS 6(1), 126–138. DOI 10.58257/IJPREMS50931.",
  "method.source.2": "Deviations from the published presentation and their rationale are described in the method documentation (METHOD.md).",
  "method.source.t": "Source",
  "method.title": "Method",

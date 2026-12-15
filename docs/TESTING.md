@@ -1,22 +1,26 @@
-# RPBD INSIGHT – Testdokumentation (Stand AP01.1)
+# RPBD INSIGHT – Testdokumentation (Stand AP02)
 
 ## Ausführen
 
 ```bash
 nvm use            # Node 22 (.nvmrc); geprüft mit Node 22.23.5, npm 10.9.9
 npm ci             # exakt die Versionen aus package-lock.json
-npm run verify     # Typprüfung + alle Tests mit Abdeckung + Gegenprüfung gegen die Python-Referenz
+npm run verify     # Typprüfung + alle Unit-Tests mit Abdeckung + Gegenprüfung + Build
+npm run e2e        # E2E (Playwright, Chromium) gegen dist-offline/RPBD_INSIGHT.html; vorher ggf. npx playwright install chromium
 ```
 
 Einzeln:
 
 | Befehl | Inhalt |
 |---|---|
-| `npm run typecheck` | `tsc` strict für `src/` (ohne DOM- und Node-Typen) und für die Tests |
+| `npm run typecheck` | `tsc` strict: `src/` ohne UI (ohne DOM- und Node-Typen), `src/ui` mit DOM-Typen, Tests |
+| `npm run build` | Vite-Build und `tools/build-offline.ts` (Offline-Einzeldatei mit CSP-Hash, Online-Variante) |
+| `npm run e2e` | 32 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
 | `npm test` | Vitest, alle Testdateien |
 | `npm run test:coverage` | wie oben, mit Abdeckung (`out/coverage`) |
 | `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse, `reference/compare.py` vergleicht sie unabhängig |
 | `npx tsx tools/repro-ap01_1.ts` | Reproduktion der Befunde F-01–F-04 (gegen alten und neuen Stand lauffähig) |
+| `npx tsx tools/repro-f05.ts` | Reproduktion von F-05 (gegen alten und neuen Stand lauffähig) |
 | `python3 reference/rpbd_reference.py --json /tmp/x.json` | erzeugt die AP00-Referenz neu (muss byte-identisch mit `reference/expected_values.json` sein) |
 
 **Reproduzierbarkeit:** gepinnte Versionen und Lockfile; Eigenschaftstests mit festem Seed (20261215); deterministischer ZIP-Generator (feste Zeitstempel); keine Uhr und kein Zufall im Produktcode (Architekturtest).
@@ -50,10 +54,20 @@ Einzeln:
 | §10.2 Eigenschaften | Umordnung, Skalierung, Nichtnegativität, Identität = 0, Quantil-Konsistenz | `property/properties.test.ts` | ✓ |
 | §9.2 Leistung | 20.000 Beobachtungen | `unit/performance.test.ts` → `out/perf.json` | ✓ |
 | §9.2 Architektur | keine DOM-, Netz-, Speicher-, Uhr- und Zufalls-APIs; Schichten; i18n-Vollständigkeit | `unit/architecture.test.ts` | ✓ |
+| **N3 F-05** | `<si/>` belegt genau einen Index; alle `<si>`-Formen; Eigenschaftstest; verschachteltes `<si>`; `rPh` außerhalb `<is>` | `regression/ap02_f05.test.ts`, E2E „F-05 über die Oberfläche“ | ✓ |
+| E-09 | Demodaten deterministisch (Hash fixiert), Eigenschaften, synthetisch gekennzeichnet | `app/demo.test.ts` | ✓ |
+| N3.4 Nr. 1 | zentrale Validierung bei Projektdatei und manueller Erfassung; strikte Typprüfung; Roundtrip | `app/projectfile.test.ts`, `app/editor.test.ts`, E2E | ✓ |
+| §9.2 keine duplizierten Formeln | Viewmodel übernimmt Engine-Werte unverändert | `app/viewmodel.test.ts` | ✓ |
+| §5.2 Lokalisierung | DE/EN-Schlüssel und Platzhalter gleich; jeder verwendete Schlüssel vorhanden; keiner ungenutzt; E2E ohne ⟦Schlüssel⟧ | `app/ui.test.ts`, E2E | ✓ |
+| §5.1 Kernabläufe | Demodaten, Analyse/Filter, Import XLSX und fehlerhaftes CSV, manuelle Erfassung, Projektdatei, Aggregatmodus, Einstellungen, Sprache | `e2e/flows.spec.ts` | ✓ |
+| U01 | DE/EN bei 390, 820 und 1440 px auf 9 Bildschirmen: kein Überlauf, keine fehlenden Texte; Screenshots | `e2e/quality.spec.ts` | ✓ (Chromium) |
+| U02, §7.3 | CSP-Prüfung der Datei, Durchsetzung im Browser (fetch/img), null externe Anfragen in allen E2E-Tests, Web Storage nur Sprache | `e2e/quality.spec.ts`, `e2e/helpers.ts` | ✓ |
+| Barrierefreiheit | axe-core WCAG 2.1 A/AA auf 9 Bildschirmen; Tastatur (Skip-Link, Fokus, Tabs) | `e2e/quality.spec.ts` | ✓ |
+| §9.2 Leistung UI | 20.000 Beobachtungen: Filter < 1 s | `e2e/perf.spec.ts` → `out/perf-ui.json` | ✓ |
 | S01–S04 | Simulation | – | AP03 (Erwartungswerte liegen in `reference/expected_values.json`) |
-| P01–P05, A01–A04 | Privacy-Filter, Prompt | – | AP04 (Regeln in Policy v1) |
-| U01–U02 | UI, Offline-Netzwerkprüfung im Browser | – | AP02/AP05 |
+| P01–P05, A01–A04 | Privacy-Filter, Prompt | – | AP04 (Regeln in Policy v1.1) |
+| §10.3 Browser | Firefox, Safari, Edge | – | AP05 (in der Prüfumgebung nur Chromium verfügbar) |
 
-## Ergebnisse (15.12.2026, AP01.1)
+## Ergebnisse (15.12.2026, AP02)
 
-190 Tests in 11 Dateien bestanden. Gegenprüfung 143/143. Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`, `out/repro_before_e4d4b20.txt`, `out/repro_after_ap01_1.txt`.
+Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`, `out/e2e-results.json`, `out/perf-ui.json`, `out/screenshots/`, `out/repro_f05_before_cb1d259.txt`, `out/repro_f05_after.txt`. Die Zahlen stehen im AP02-Bericht, Abschnitt 5.

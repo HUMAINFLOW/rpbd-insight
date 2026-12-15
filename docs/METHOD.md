@@ -1,8 +1,8 @@
-# RPBD INSIGHT – Methodendokument (Entwurf, Stand AP01)
+# RPBD INSIGHT – Methodendokument (Entwurf, Stand AP02)
 
 **Methodenversionen:** RPBD-ORIGINAL-1 · COHORT-1 · RPBD-Q10-Q90-EXP-1 (experimentell) · RPBD-AGGREGATE-1
 **Primärquelle:** Logara, T. (2026). *Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics.* IJPREMS 6(1), 126–138. doi:10.58257/IJPREMS50931
-**Grundlage:** Spezifikation v1 + Nachtrag N1
+**Grundlage:** Spezifikation v1 + Nachträge N1–N3
 
 Dieses Dokument trennt strikt zwischen der **publizierten Methode** (Abschnitt 1) und **Erweiterungen von RPBD INSIGHT** (Abschnitte 2–5). Erweiterungen sind vorgeschlagene Operationalisierungen und nicht empirisch validiert.
 
@@ -121,6 +121,25 @@ Folgerungen: Bei n = 3 ist der Mittelwert genau (a+m+b)/3, bei n = 4 genau (a+b+
 - Die RPBD misst keinen Gender Pay Gap, keine Diskriminierung und keine Rechtmäßigkeit. Sie ist keine gesetzlich geforderte Kennzahl.
 - Etablierte Spreizungsmaße existieren (z. B. Shaw 2014, *Pay Dispersion*). Der Beitrag ist die zeitbezogene, datensparsame Nutzung als Governance-Instrument, keine neue Streuungskennzahl.
 
-## 8. Reason codes
+## 8. Darstellung in der Analystenoberfläche (AP02)
+
+Die Oberfläche berechnet nichts selbst. Alle Werte stammen aus `analyze`, `fixedCohort`, `intervalDelta` und `analyzeAggregates` (ADR-0003).
+
+| Größe | Darstellung | Rundung |
+|---|---|---|
+| RPBD, RPBD_Q | Prozent, 1 Nachkommastelle (35,3 %) | exakt aus dem Bruch, kaufmännisch (half away from zero) |
+| ΔRPBD | Prozentpunkte mit Vorzeichen, 1 Nachkommastelle in Übersicht und Diagramm-Tooltip, 2 in der Ergebnistabelle; gerundet 0 ohne Vorzeichen | wie oben |
+| Intervall-Δ je Jahr | Prozentpunkte, 2 Nachkommastellen | wie oben |
+| Beträge | Euro mit 2 Nachkommastellen; der Median kann auf einen halben Cent fallen und wird auf Cent gerundet angezeigt | wie oben |
+| Einstufung | Glyphe und Text (Divergenz, Konvergenz, stabil), nie Farbe allein | **aus exakten Werten**, nicht aus der Anzeige |
+
+Weil die Einstufung exakt erfolgt, kann ein angezeigtes Δ von „+1,0 Pp“ bei ε = 1 Pp als Divergenz gelten (z. B. exakt +1,004 Pp). Die Ergebnistabelle weist darauf hin. Für die Kommunikationsansicht gilt ab AP04 Policy P-12: Status ausschließlich aus dem veröffentlichten, gerundeten Wert.
+
+- **Normiertes Band:** Je Gruppe und Jahr wird die Spanne von Minimum/Median bis Maximum/Median gezeigt, die Höhe entspricht der RPBD. Die Anzeige erfolgt nur auf ausdrückliches Einschalten und nur in der Analystenansicht (Policy P-04).
+- **Zeitreihen:** Fehlende Jahre bleiben Lücken; es wird nichts interpoliert und kein Wert durch 0 ersetzt. Die Überschrift der Analyse nennt immer das verwendete Intervall. Die Übersicht zeigt je Gruppe deren eigenes letztes Intervall und verdichtet Gruppen mit unterschiedlichen letzten Jahren nicht.
+- **Aggregatmodus in der Oberfläche:** RPBD und Vorjahres-Δ je Gruppe. Feste Kohorte, Zusammensetzung, Quantilindikator und Intervall-Δ sind nicht verfügbar und in der Oberfläche gesperrt.
+- **Demodaten (E-09):** Der Generator nutzt einen festen Seed (20261215) und vier Gruppen, 2022–2026, mit 12 bis 40 Beobachtungen je Gruppenjahr. Enthalten sind Zu- und Abgänge, ein Gruppenwechsel, ein Ausreißer (Softwareentwicklung 2025), eine Jahreslücke (Logistikplanung 2024), ein Strukturbruch (Kundenservice ab 2025) und unbekannte Zulagen (Logistikplanung 2023). Alle Werte sind synthetisch; nur Bezeichnungen werden übersetzt.
+
+## 9. Reason codes
 
 Die vollständige Liste mit deutschen und englischen Texten steht in `src/i18n/codes.de.json` und `codes.en.json`; ein Test prüft die Vollständigkeit.
