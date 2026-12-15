@@ -1,7 +1,7 @@
 /** Einstellungen (Spez. §5.1): Sprache, Entgeltbasis, Stabilitätstoleranz, TOTAL-Regel, Datenschutzhinweis, Alles löschen. */
-import { AVAILABLE_LANGS, languageInfo } from '../../i18n/languages';
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { AVAILABLE_LANGS, languageInfo } from '../../i18n/languages';
 import { parseEpsilonPp } from '../../app/settings';
 import { clearAll, setSettings } from '../../app/workspace';
 import { epsilonPpText } from '../components/basis';
@@ -13,7 +13,14 @@ export function Settings(): JSX.Element {
   const [eps, setEps] = useState(epsilonPpText(ws.settings.epsilon, lang));
   const [epsError, setEpsError] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
-  useEffect(() => setEps(epsilonPpText(ws.settings.epsilon, lang)), [ws.settings.epsilon, lang]);
+  // Eingabefeld nur nachführen, wenn sich Toleranz oder Sprache tatsächlich ändern – nie direkt nach dem Öffnen,
+  // sonst überschreibt der erste Effekt eine bereits getippte Eingabe (gleiche Zustandsklasse wie F-09)
+  const shown = useRef({ epsilon: ws.settings.epsilon, lang });
+  useEffect(() => {
+    if (shown.current.epsilon === ws.settings.epsilon && shown.current.lang === lang) return;
+    shown.current = { epsilon: ws.settings.epsilon, lang };
+    setEps(epsilonPpText(ws.settings.epsilon, lang));
+  }, [ws.settings.epsilon, lang]);
 
   const applyEps = (e: Event): void => {
     e.preventDefault();

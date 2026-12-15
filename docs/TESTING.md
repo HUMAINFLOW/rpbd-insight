@@ -15,7 +15,7 @@ Einzeln:
 |---|---|
 | `npm run typecheck` | `tsc` strict: `src/` ohne UI (ohne DOM- und Node-Typen), `src/ui` mit DOM-Typen, Tests |
 | `npm run build` | Vite-Build und `tools/build-offline.ts` (Offline-Einzeldatei mit CSP-Hash, Online-Variante) |
-| `npm run e2e` | 54 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
+| `npm run e2e` | 55 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
 | `npm test` | Vitest, alle Testdateien |
 | `npm run test:coverage` | wie oben, mit Abdeckung (`out/coverage`) |
 | `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse; `reference/compare.py` (143 Vergleiche) und `tools/compare-simulation.py` (S01–S03, 10 Vergleiche) vergleichen sie unabhängig mit der AP00-Referenz |
@@ -70,7 +70,7 @@ Einzeln:
 | U02, §7.3 | CSP-Prüfung der Datei, Durchsetzung im Browser (fetch/img), null externe Anfragen in allen E2E-Tests, Web Storage nur Sprache | `e2e/quality.spec.ts`, `e2e/helpers.ts` | ✓ |
 | Barrierefreiheit | axe-core WCAG 2.1 A/AA auf 10 Bildschirmen (inkl. Simulation mit geöffneter Hilfe); Tastatur (Skip-Link, Fokus, Tabs) | `e2e/quality.spec.ts` | ✓ |
 | §9.2 Leistung UI | 20.000 Beobachtungen: Filter < 1 s | `e2e/perf.spec.ts` → `out/perf-ui.json` | ✓ |
-| **N5 F-09** | Hover-Index an Datenlage gebunden (Linie, Δ, Band); Szenario der Abnahme; gleiche Länge, andere Jahre; Reihenwechsel; Eigenschaftstest (300 Folgen) | `regression/ap03_f09.test.ts`, `e2e/ap03.spec.ts` | ✓ |
+| **N5 F-09** | Hover-Index an Datenlage gebunden (Linie, Δ, Band); Szenario der Abnahme; gleiche Länge, andere Jahre; Reihenwechsel; Eigenschaftstest (300 Folgen); Toleranzfeld nach Seitenwechsel (10 Durchläufe) | `regression/ap03_f09.test.ts`, `e2e/ap03.spec.ts` | ✓ |
 | §10.2 S01–S03 | prozentual, absolut, Neueinstellung – exakt und gegen die AP00-Referenz | `simulate/simulate.test.ts`, `tools/compare-simulation.py` | ✓ |
 | §10.2 S04 | Verwerfen: Baseline, Historie, Quelldaten unverändert (Engine, Arbeitsbereich, E2E) | `simulate/simulate.test.ts`, `regression/ap03.test.ts`, `e2e/ap03.spec.ts` | ✓ |
 | N5 Regeln | Regelkombinationen je Gruppe; höchstens eine Anpassung; Neueinstellung nur in gewählten Gruppen; nur Erhöhungen; Grenzen | `simulate/simulate.test.ts` | ✓ |

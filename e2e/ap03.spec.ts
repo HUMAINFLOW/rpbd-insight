@@ -246,6 +246,21 @@ test.describe('Simulation – vollständiger Ablauf', () => {
   });
 });
 
+test.describe('Zustand nach Seitenwechsel (gleiche Klasse wie F-09)', () => {
+  test('Einstellungen: unmittelbar nach dem Öffnen getippte Toleranz wird nicht vom ersten Effekt überschrieben (10 Durchläufe)', async ({ page }) => {
+    const w = await open(page);
+    await page.getByTestId('start-demo').click();
+    for (let i = 0; i < 10; i++) {
+      await nav(page, 'Übersicht');
+      await page.getByRole('link', { name: 'Einstellungen' }).click();
+      await page.getByTestId('epsilon').fill('abc');
+      await page.getByRole('button', { name: 'Übernehmen' }).click();
+      await expect(page.getByText('Bitte eine Zahl zwischen 0 und 100 eingeben.')).toBeVisible();
+    }
+    clean(w);
+  });
+});
+
 test.describe('Startsprache und Diagrammstandard (Abnahme AP02.1 §4)', () => {
   test('Erstaufruf ohne gespeicherte Wahl: Englisch, auch bei deutscher Browsersprache; ausdrückliche Wahl bleibt erhalten', async ({ browser }) => {
     const ctx = await browser.newContext({ locale: 'de-DE' });

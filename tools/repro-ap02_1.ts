@@ -44,7 +44,9 @@ const out: string[] = [];
   const dup = text.replace('"baseCents": "', '"baseCents": "1", "baseCents": "');
   const r1 = parseWorkbook(dup);
   out.push(`F-08 doppeltes Feld baseCents | ${r1.ok ? `angenommen, erster baseCents = ${r1.workbook.project!.observations[0]!.baseCents}` : `abgelehnt (${r1.issues.map((i) => i.code + (i.params?.field ? ':' + i.params.field : '')).join(',')})`}`);
-  const tostr = text.replace('"formatVersion": 1', '"formatVersion": {"toString":0}');
+  // Formatversion per Muster ersetzen (AP02.1: 1, ab AP03: 2) – damit die Manipulation in beiden Ständen greift
+  const tostr = text.replace(/"formatVersion": \d+/, '"formatVersion": {"toString":0}');
+  if (tostr === text) throw new Error('Manipulation nicht angewendet');
   try {
     const r2 = parseWorkbook(tostr);
     out.push(`F-08 formatVersion {"toString":0} | kontrolliert: ${r2.ok ? 'ok' : r2.issues.map((i) => i.code).join(',')}`);

@@ -29,7 +29,7 @@ Alle Demodaten sind synthetisch.
 npm ci
 npm run verify       # Typprüfung, Unit-Tests mit Abdeckung, Gegenprüfung (Python), Build (dist/, dist-offline/)
 npx playwright install chromium   # einmalig, falls kein Chromium für Playwright vorhanden ist
-npm run e2e          # 54 E2E-Tests gegen die gebaute Offline-Datei (Chromium)
+npm run e2e          # 55 E2E-Tests gegen die gebaute Offline-Datei (Chromium)
 ```
 
 Voraussetzungen: Node 22 (`.nvmrc`), Python ≥ 3.9 (nur Standardbibliothek) für die Gegenprüfung.
