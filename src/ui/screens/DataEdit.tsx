@@ -5,12 +5,14 @@
  */
 import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
+import type { LangCode } from '../../i18n/languages';
+import { ForeignFormat, useOnLangChange } from '../components/NumberInput';
+import { foreignInvalid, formatValue, inputFormat, relocalize } from '../localizedInput';
 import { addObservation, applyDraft, confirmDraft, currentGroups, emptyProject, newDraft, parseObservationForm, removeObservation, revertChange, setGroup, updateAdded, updateObservation, type Change, type Draft, type FieldErrors, type ObservationForm } from '../../app/editor';
 import { setConfirmed, setDraft } from '../../app/workspace';
 import type { ImportIssue } from '../../domain/codes';
 import type { GroupMeta, Observation, Project } from '../../domain/types';
 import { isValidYear } from '../../domain/validate';
-import { toFixed, rat } from '../../math/rational';
 import { Icon, IssueTable, Notice, TableScroll } from '../components/ui';
 import { useApp } from '../context';
 import { fmtEuro, fmtInt, localizeDecimal } from '../format';
@@ -26,27 +28,59 @@ function useDraft(): { draft: Draft; project: Project; apply(f: (d: Draft) => Dr
   return { draft, project, apply: (f) => update((w) => setDraft(w, f(w.draft ?? newDraft(w.project ?? emptyProject())))) };
 }
 
-const amountInput = (c: bigint | null, lang: 'de' | 'en'): string => (c === null ? '' : localizeDecimal(toFixed(rat(c, 100n), 2), lang, false));
-const toForm = (o: Observation, lang: 'de' | 'en'): ObservationForm => ({ groupKey: o.groupKey, employeeId: o.employeeId, year: String(o.year), base: amountInput(o.baseCents, lang), allowance: amountInput(o.allowanceCents, lang) });
+const amountInput = (c: bigint | null, lang: LangCode): string => (c === null ? '' : formatValue(c, 'cents', lang));
 
-function ObservationFields(p: { form: ObservationForm; errors: FieldErrors; onChange(f: ObservationForm): void; groups: readonly GroupMeta[]; idPrefix: string; compact?: boolean }): JSX.Element {
+/**
+ * Formularzustand mit Eingabesprache der Betragsfelder (F-11): Beträge werden immer in der Sprache gelesen, in der sie
+ * eingegeben wurden; beim Sprachwechsel werden gültige Beträge verlustfrei neu formatiert, ungültige bleiben ungültig.
+ */
+interface FormState {
+  readonly form: ObservationForm;
+  readonly langs: { readonly base: LangCode; readonly allowance: LangCode };
+}
+const formState = (form: ObservationForm, lang: LangCode): FormState => ({ form, langs: { base: lang, allowance: lang } });
+const toForm = (o: Observation, lang: LangCode): FormState => formState({ groupKey: o.groupKey, employeeId: o.employeeId, year: String(o.year), base: amountInput(o.baseCents, lang), allowance: amountInput(o.allowanceCents, lang) }, lang);
+
+function relocalizeState(s: FormState, to: LangCode): FormState {
+  const b = relocalize({ text: s.form.base, lang: s.langs.base }, 'cents', to);
+  const a = relocalize({ text: s.form.allowance, lang: s.langs.allowance }, 'cents', to);
+  return { form: { ...s.form, base: b.text, allowance: a.text }, langs: { base: b.lang, allowance: a.lang } };
+}
+
+/** Liest das Formular im Format der Oberfläche; in einer anderen Sprache ungültige Beträge bleiben ungültig. */
+function parseState(s: FormState, lang: LangCode): ReturnType<typeof parseObservationForm> {
+  const foreign: FieldErrors = {};
+  if (foreignInvalid({ text: s.form.base, lang: s.langs.base }, 'cents', lang)) foreign.base = 'AMOUNT_INVALID';
+  if (foreignInvalid({ text: s.form.allowance, lang: s.langs.allowance }, 'cents', lang)) foreign.allowance = 'AMOUNT_INVALID';
+  const r = parseObservationForm(s.form, inputFormat(lang));
+  if (Object.keys(foreign).length === 0) return r;
+  return { ok: false, errors: { ...(r.ok ? {} : r.errors), ...foreign } };
+}
+
+function ObservationFields(p: { state: FormState; errors: FieldErrors; onChange(s: FormState): void; groups: readonly GroupMeta[]; idPrefix: string; compact?: boolean }): JSX.Element {
   const { tr, lang } = useApp();
+  const form = p.state.form;
+  const set = (k: keyof ObservationForm, v: string): void =>
+    p.onChange({ form: { ...form, [k]: v }, langs: k === 'base' || k === 'allowance' ? { ...p.state.langs, [k]: lang } : p.state.langs });
   // Beschriftung und Fehlermeldung getrennt: der Feldname bleibt stabil, der Fehler kommt über aria-describedby
   const field = (k: keyof ObservationForm, label: string, extra: Record<string, string> = {}): JSX.Element => (
     <div class={`field${p.errors[k] ? ' invalid' : ''}`}>
       <label for={`${p.idPrefix}-${k}`}>{label}</label>
       <input
         id={`${p.idPrefix}-${k}`}
-        value={p.form[k]}
+        value={form[k]}
         aria-invalid={p.errors[k] ? 'true' : undefined}
         aria-describedby={p.errors[k] ? `${p.idPrefix}-${k}-err` : undefined}
-        onInput={(e) => p.onChange({ ...p.form, [k]: (e.currentTarget as HTMLInputElement).value })}
+        onInput={(e) => set(k, (e.currentTarget as HTMLInputElement).value)}
         {...extra}
       />
       {p.errors[k] && (
         <span class="field-error" id={`${p.idPrefix}-${k}-err`}>
           {tr.code(p.errors[k]!)}
         </span>
+      )}
+      {(k === 'base' || k === 'allowance') && (
+        <ForeignFormat field={{ text: form[k], lang: p.state.langs[k] }} kind="cents" onAdopt={(f) => p.onChange({ form: { ...form, [k]: f.text }, langs: { ...p.state.langs, [k]: f.lang } })} />
       )}
     </div>
   );
@@ -62,7 +96,7 @@ function ObservationFields(p: { form: ObservationForm; errors: FieldErrors; onCh
       </datalist>
       {field('employeeId', tr.t('table.id'), { autocomplete: 'off', spellcheck: 'false' })}
       {field('year', tr.t('table.year'), { inputmode: 'numeric', maxlength: '4' })}
-      {field('base', tr.t('table.base'), { inputmode: 'decimal', placeholder: lang === 'de' ? '55.000,00' : '55,000.00' })}
+      {field('base', tr.t('table.base'), { inputmode: 'decimal', placeholder: localizeDecimal('55000.00', lang) })}
       {field('allowance', tr.t('table.allowance'), { inputmode: 'decimal', placeholder: tr.t('edit.allowancePlaceholder') })}
     </div>
   );
@@ -132,13 +166,18 @@ export function ChangesBar(): JSX.Element | null {
 export function DataEdit(): JSX.Element {
   const { tr, lang } = useApp();
   const { draft, project, apply } = useDraft();
-  const [form, setForm] = useState<ObservationForm>(EMPTY_FORM);
+  const [form, setForm] = useState<FormState>(() => formState(EMPTY_FORM, lang));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [filterGroup, setFilterGroup] = useState('');
   const [filterYear, setFilterYear] = useState('');
   const [search, setSearch] = useState('');
   const [pageState, setPage] = useState(0);
-  const [editing, setEditing] = useState<{ index?: number; changeId?: number; form: ObservationForm; errors: FieldErrors } | null>(null);
+  const [editing, setEditing] = useState<{ index?: number; changeId?: number; form: FormState; errors: FieldErrors } | null>(null);
+  // Sprachwechsel: Beträge in offenen Formularen verlustfrei neu formatieren, ungültige bleiben ungültig (F-11)
+  useOnLangChange(lang, (to) => {
+    setForm((f) => relocalizeState(f, to));
+    setEditing((e) => (e ? { ...e, form: relocalizeState(e.form, to) } : e));
+  });
   const groups = currentGroups(draft);
   const marks = useMemo(() => {
     const m = new Map<number, Change>();
@@ -161,15 +200,15 @@ export function DataEdit(): JSX.Element {
 
   const add = (e: Event): void => {
     e.preventDefault();
-    const r = parseObservationForm(form, lang);
+    const r = parseState(form, lang);
     if (!r.ok) return setErrors(r.errors);
     setErrors({});
     apply((d) => addObservation(d, r.obs));
-    setForm({ ...EMPTY_FORM, groupKey: form.groupKey, year: form.year });
+    setForm(formState({ ...EMPTY_FORM, groupKey: form.form.groupKey, year: form.form.year }, lang));
   };
   const saveEdit = (): void => {
     if (!editing) return;
-    const r = parseObservationForm(editing.form, lang);
+    const r = parseState(editing.form, lang);
     if (!r.ok) return setEditing({ ...editing, errors: r.errors });
     if (editing.changeId !== undefined) apply((d) => updateAdded(d, editing.changeId!, r.obs));
     else apply((d) => updateObservation(d, editing.index!, r.obs));
@@ -185,7 +224,7 @@ export function DataEdit(): JSX.Element {
       return (
         <tr class="editing">
           <td colSpan={7}>
-            <ObservationFields form={editing.form} errors={editing.errors} onChange={(f) => setEditing({ ...editing, form: f })} groups={groups} idPrefix="edit-row" compact />
+            <ObservationFields state={editing.form} errors={editing.errors} onChange={(f) => setEditing({ ...editing, form: f })} groups={groups} idPrefix="edit-row" compact />
             <div class="actions">
               <button class="btn btn-primary btn-small" onClick={saveEdit}>
                 {tr.t('edit.applyRow')}
@@ -238,7 +277,7 @@ export function DataEdit(): JSX.Element {
       <section aria-labelledby="add-h">
         <h2 id="add-h">{tr.t('edit.addTitle')}</h2>
         <form class="add-form" onSubmit={add} noValidate>
-          <ObservationFields form={form} errors={errors} onChange={setForm} groups={groups} idPrefix="add" />
+          <ObservationFields state={form} errors={errors} onChange={setForm} groups={groups} idPrefix="add" />
           <p class="hint">{tr.t('edit.formHint')}</p>
           <button class="btn btn-primary" type="submit" data-testid="add-observation">
             {tr.t('edit.add')}

@@ -1,7 +1,9 @@
 /** Einstellungen (Spez. §5.1): Sprache, Entgeltbasis, Stabilitätstoleranz, TOTAL-Regel, Datenschutzhinweis, Alles löschen. */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { AVAILABLE_LANGS, languageInfo } from '../../i18n/languages';
+import { AVAILABLE_LANGS, languageInfo, type LangCode } from '../../i18n/languages';
+import { ForeignFormat, useOnLangChange } from '../components/NumberInput';
+import { foreignInvalid, inputFormat, relocalize } from '../localizedInput';
 import { parseEpsilonPp } from '../../app/settings';
 import { clearAll, setSettings } from '../../app/workspace';
 import { epsilonPpText } from '../components/basis';
@@ -15,16 +17,24 @@ export function Settings(): JSX.Element {
   const [confirmClear, setConfirmClear] = useState(false);
   // Eingabefeld nur nachführen, wenn sich Toleranz oder Sprache tatsächlich ändern – nie direkt nach dem Öffnen,
   // sonst überschreibt der erste Effekt eine bereits getippte Eingabe (gleiche Zustandsklasse wie F-09)
-  const shown = useRef({ epsilon: ws.settings.epsilon, lang });
+  const shown = useRef(ws.settings.epsilon);
+  const [epsLang, setEpsLang] = useState<LangCode>(lang);
   useEffect(() => {
-    if (shown.current.epsilon === ws.settings.epsilon && shown.current.lang === lang) return;
-    shown.current = { epsilon: ws.settings.epsilon, lang };
+    if (shown.current === ws.settings.epsilon) return;
+    shown.current = ws.settings.epsilon;
     setEps(epsilonPpText(ws.settings.epsilon, lang));
-  }, [ws.settings.epsilon, lang]);
+    setEpsLang(lang);
+  }, [ws.settings.epsilon]);
+  // Sprachwechsel (F-11): getippter gültiger Wert wird verlustfrei neu formatiert, ungültiger bleibt ungültig
+  useOnLangChange(lang, (to) => {
+    const r = relocalize({ text: eps, lang: epsLang }, 'microPp', to);
+    setEps(r.text);
+    setEpsLang(r.lang);
+  });
 
   const applyEps = (e: Event): void => {
     e.preventDefault();
-    const v = parseEpsilonPp(eps);
+    const v = foreignInvalid({ text: eps, lang: epsLang }, 'microPp', lang) ? null : parseEpsilonPp(eps, inputFormat(lang));
     setEpsError(v === null);
     if (v === null) return;
     update((w) => setSettings(w, { ...w.settings, epsilon: v }));
@@ -86,7 +96,10 @@ export function Settings(): JSX.Element {
                   inputMode="decimal"
                   aria-invalid={epsError ? 'true' : undefined}
                   aria-describedby={epsError ? 'eps-hint eps-err' : 'eps-hint'}
-                  onInput={(e) => setEps((e.currentTarget as HTMLInputElement).value)}
+                  onInput={(e) => {
+                    setEps((e.currentTarget as HTMLInputElement).value);
+                    setEpsLang(lang);
+                  }}
                   data-testid="epsilon"
                 />
                 <span aria-hidden="true">{languageInfo(lang).number.percentPoint}</span>
@@ -96,6 +109,7 @@ export function Settings(): JSX.Element {
                   {tr.t('settings.toleranceInvalid')}
                 </span>
               )}
+              <ForeignFormat field={{ text: eps, lang: epsLang }} kind="microPp" onAdopt={(f) => setEpsLang(f.lang)} />
             </div>
             <button class="btn" type="submit">
               {tr.t('settings.apply')}

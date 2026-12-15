@@ -210,6 +210,8 @@
  "indicator.original": "Original RPBD",
  "indicator.quantile": "Quantile check (experimental)",
  "indicator.quantileShort": "RPBD_Q",
+ "input.adopt": "Use as {value}",
+ "input.foreignFormat": "This entry was made in the “{language}” number format and is invalid there. Please enter it again in the current format.",
  "issues.column": "column {column}",
  "issues.location": "Location",
  "issues.message": "Message",

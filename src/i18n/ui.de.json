@@ -210,6 +210,8 @@
  "indicator.original": "Original-RPBD",
  "indicator.quantile": "Quantilkontrolle (experimentell)",
  "indicator.quantileShort": "RPBD_Q",
+ "input.adopt": "Als {value} übernehmen",
+ "input.foreignFormat": "Diese Eingabe wurde im Zahlenformat „{language}“ gemacht und ist dort ungültig. Bitte im aktuellen Format neu eingeben.",
  "issues.column": "Spalte {column}",
  "issues.location": "Ort",
  "issues.message": "Meldung",

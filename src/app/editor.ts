@@ -8,6 +8,7 @@ import type { ImportCode } from '../domain/codes';
 import { PROJECT_SCHEMA, type GroupMeta, type IdMode, type Observation, type Project } from '../domain/types';
 import { isValidYear, MAX_GROUP_KEY_CHARS, MAX_ID_CHARS, validateProject, type ProjectViolation } from '../domain/validate';
 import { parseAmountText, type NumberLocale } from '../import/values';
+import { parseInputCents, type InputNumberFormat } from './numberInput';
 
 export type Change =
   | { readonly kind: 'add'; readonly id: number; readonly obs: Observation }
@@ -126,7 +127,15 @@ export interface ObservationForm {
 }
 export type FieldErrors = Partial<Record<keyof ObservationForm, ImportCode>>;
 
-export function parseObservationForm(f: ObservationForm, locale: NumberLocale): { ok: true; obs: Observation } | { ok: false; errors: FieldErrors } {
+/**
+ * `locale` ist entweder eine Importlocale (de/en, wie bisher) oder – in der Oberfläche seit AP03.1 – das Zahlenformat
+ * der Oberflächensprache (F-11). Mit einem Format gilt der strenge Eingabeparser aus `numberInput.ts`.
+ */
+export function parseObservationForm(f: ObservationForm, locale: NumberLocale | InputNumberFormat): { ok: true; obs: Observation } | { ok: false; errors: FieldErrors } {
+  const amount = (text: string): { ok: true; value: bigint } | { ok: false; code: ImportCode } => {
+    const r = typeof locale === 'string' ? parseAmountText(text, locale) : parseInputCents(text, locale);
+    return r.ok ? { ok: true, value: r.value } : { ok: false, code: r.code };
+  };
   const errors: FieldErrors = {};
   const groupKey = f.groupKey.trim();
   const employeeId = f.employeeId.trim();
@@ -141,14 +150,14 @@ export function parseObservationForm(f: ObservationForm, locale: NumberLocale): 
   let baseCents: bigint | null = null;
   if (f.base.trim() === '') errors.base = 'BASE_MISSING';
   else {
-    const b = parseAmountText(f.base, locale);
+    const b = amount(f.base);
     if (!b.ok) errors.base = b.code;
     else if (b.value <= 0n) errors.base = 'BASE_NON_POSITIVE';
     else baseCents = b.value;
   }
   let allowanceCents: bigint | null = null;
   if (f.allowance.trim() !== '') {
-    const a = parseAmountText(f.allowance, locale);
+    const a = amount(f.allowance);
     if (!a.ok) errors.allowance = a.code;
     else if (a.value < 0n) errors.allowance = 'ALLOWANCE_NEGATIVE';
     else allowanceCents = a.value;

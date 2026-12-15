@@ -11,6 +11,7 @@ import type { ImportIssue } from '../domain/codes';
 import { PROJECT_LIMITS } from '../domain/limits';
 import type { AnalysisOptions, Project } from '../domain/types';
 import { parseAmountText, type NumberLocale } from '../import/values';
+import { parseInputCents, parseInputPercentBp, type InputNumberFormat } from './numberInput';
 import { baselineFingerprint } from '../simulate/fingerprint';
 import { nextFreeId, SCENARIO_ID_PATTERN } from '../simulate/ids';
 import { simulate } from '../simulate/simulate';
@@ -146,24 +147,41 @@ export function scenarioResult(project: Project | null, s: { readonly spec: Scen
 
 // ---------- Eingaben der Oberfläche (keine Rechenlogik: nur Text → exakte Werte)
 
-/** Prozent mit höchstens zwei Nachkommastellen im Zahlenformat der Oberfläche → Basispunkte (1 bp = 0,01 %). */
-export function parsePercentText(text: string, locale: NumberLocale): number | null {
-  const t = text.trim().replace(/\s*%$/, '');
-  const sep = locale === 'de' ? ',' : '.';
-  const m = new RegExp(`^(\\d{1,3})(?:\\${sep}(\\d{1,2}))?$`).exec(t);
-  if (!m) return null;
-  return Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0'));
+/**
+ * Prozent mit höchstens zwei Nachkommastellen → Basispunkte (1 bp = 0,01 %). `fmt`: Zahlenformat der Oberfläche
+ * (F-11); eine Importlocale (de/en) wird wie bisher akzeptiert.
+ */
+export function parsePercentText(text: string, fmt: NumberLocale | InputNumberFormat): number | null {
+  const r = parseInputPercentBp(text, typeof fmt === 'string' ? LOCALE_FORMATS[fmt] : fmt);
+  return r.ok ? r.value : null;
 }
 
-/** Betrag in Euro (Format der Oberfläche) → Cent; leer → null. */
-export function parseEuroText(text: string, locale: NumberLocale): { readonly ok: true; readonly cents: bigint | null } | { readonly ok: false; readonly issue: ImportIssue } {
+/** Betrag in Euro → Cent; leer → null (unbekannt, nie 0). */
+export function parseEuroText(text: string, fmt: NumberLocale | InputNumberFormat): { readonly ok: true; readonly cents: bigint | null } | { readonly ok: false; readonly issue: ImportIssue } {
   if (text.trim() === '') return { ok: true, cents: null };
-  const r = parseAmountText(text, locale);
+  const r = typeof fmt === 'string' ? parseAmountText(text, fmt) : parseInputCents(text, fmt);
   return r.ok ? { ok: true, cents: r.value } : { ok: false, issue: { code: r.code, severity: 'error' } };
 }
 
+/** Importlocale → gleichwertiges Eingabeformat (nur für Aufrufer, die noch eine Locale übergeben). */
+const LOCALE_FORMATS: Readonly<Record<NumberLocale, InputNumberFormat>> = { de: { decimal: ',', groups: ['.'] }, en: { decimal: '.', groups: [','] } };
+
 /** Neue Kennung einer Neueinstellung: kollisionsfrei und stets im zulässigen Format H1–H9999 (F-12). */
 export const nextHireId = (hires: readonly Pick<HypotheticalHire, 'id'>[]): string => nextFreeId('H', hires.map((h) => h.id));
+
+/** Inhaltliche Gleichheit zweier Szenarien (F-11: Formular und Entwurf im Arbeitsbereich stimmen überein). */
+export function specEquals(a: ScenarioSpec, b: ScenarioSpec): boolean {
+  return (
+    a.baselineYear === b.baselineYear &&
+    a.groups.length === b.groups.length &&
+    a.groups.every((g, i) => g.groupKey === b.groups[i]!.groupKey && ruleEquals(g.rule, b.groups[i]!.rule)) &&
+    a.hires.length === b.hires.length &&
+    a.hires.every((h, i) => {
+      const o = b.hires[i]!;
+      return h.id === o.id && h.groupKey === o.groupKey && h.baseCents === o.baseCents && h.allowanceCents === o.allowanceCents;
+    })
+  );
+}
 
 export const ruleEquals = (a: AdjustmentRule, b: AdjustmentRule): boolean =>
   a.kind === b.kind && (a.kind !== 'percent' || a.basisPoints === (b as typeof a).basisPoints) && (a.kind !== 'absolute' || a.cents === (b as typeof a).cents);

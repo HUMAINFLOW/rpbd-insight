@@ -105,3 +105,95 @@ describe('F-12 – Kennungen stets im zulässigen Format', () => {
     expect(nextScenarioId(Array.from({ length: 19 }, (_, i) => ({ id: `S${9999 - i}` })))).toMatch(SCENARIO_ID);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+import { LANG_CODES, type LangCode } from '../../src/i18n/languages';
+import { fmtEuro, fmtEuroExact } from '../../src/ui/format';
+import { adopt, fieldOf, foreignInvalid, formatValue, inputFormat, parseValue, relocalize, type NumberKind } from '../../src/ui/localizedInput';
+import { parseInputDecimal } from '../../src/app/numberInput';
+import { rat } from '../../src/math/rational';
+
+describe('F-11 – lokalisierte Eingaben in allen sieben Sprachen', () => {
+  const arbLang = fc.constantFrom(...LANG_CODES);
+  const arbValue: Record<NumberKind, fc.Arbitrary<bigint | number>> = {
+    cents: fc.bigInt({ min: 0n, max: 10n ** 14n }),
+    halfCents: fc.bigInt({ min: 0n, max: 2n * 10n ** 14n }),
+    percentBp: fc.integer({ min: 0, max: 99_999 }),
+    microPp: fc.bigInt({ min: 0n, max: 9_999_999n })
+  };
+
+  it('Szenario der Gegenprüfung: „1,50“ im englischen Modus ungültig, nach Wechsel auf Deutsch weiterhin ungültig; nur ausdrückliche Übernahme macht 1,50 € daraus', () => {
+    const en = fieldOf('1,50', 'en');
+    expect(parseValue(en.text, 'cents', 'en').ok).toBe(false);
+    const de = relocalize(en, 'cents', 'de');
+    expect(de).toBe(en); // unverändert, Eingabesprache bleibt Englisch
+    expect(foreignInvalid(de, 'cents', 'de')).toEqual({ adoptable: true });
+    const adopted = adopt(de, 'de');
+    expect(parseValue(adopted.text, 'cents', adopted.lang)).toEqual({ ok: true, value: 150n });
+    // gültiger Wert 1.000 € wird beim Wechsel verlustfrei neu geschrieben
+    expect(relocalize(fieldOf('1.000', 'de'), 'cents', 'en')).toEqual({ text: '1000.00', lang: 'en' });
+  });
+
+  for (const kind of ['cents', 'halfCents', 'percentBp', 'microPp'] as const) {
+    it(`${kind}: Schreiben und Lesen sind in jeder Sprache verlustfrei; jeder Sprachwechsel erhält den Wert`, () => {
+      fc.assert(
+        fc.property(arbValue[kind], arbLang, arbLang, (v, a, b) => {
+          const text = formatValue(v, kind, a);
+          const r = parseValue(text, kind, a);
+          expect(r).toEqual({ ok: true, value: v });
+          const moved = relocalize(fieldOf(text, a), kind, b);
+          expect(moved.lang).toBe(b);
+          expect(parseValue(moved.text, kind, b)).toEqual({ ok: true, value: v });
+        }),
+        { numRuns: 400 }
+      );
+    });
+  }
+
+  it('angezeigte Beträge (mit Gruppierung und €) lassen sich in derselben Sprache wieder einlesen', () => {
+    fc.assert(
+      fc.property(fc.bigInt({ min: 0n, max: 10n ** 14n - 1n }), arbLang, (c, l) => {
+        expect(parseValue(fmtEuro(c, l), 'cents', l)).toEqual({ ok: true, value: c });
+        expect(parseValue(fmtEuroExact(rat(2n * c + 1n, 2n), l), 'halfCents', l)).toEqual({ ok: true, value: 2n * c + 1n });
+      }),
+      { numRuns: 400 }
+    );
+  });
+
+  it('ungültige Eingaben bleiben beim Sprachwechsel unverändert und ungültig; nichts wird still umgedeutet', () => {
+    const bad = fc.oneof(fc.string({ maxLength: 12 }), fc.constantFrom('1,50', '1.50', '1.5.0', '1,5,0', '12.34.5', '1 2', '--1', '1e3', '0x10', '+1', '1,000,0', '€', '1..5'));
+    fc.assert(
+      fc.property(bad, arbLang, arbLang, (t, a, b) => {
+        const f = fieldOf(t, a);
+        if (t.trim() === '' || parseValue(t, 'cents', a).ok) return;
+        const moved = relocalize(f, 'cents', b);
+        expect(moved).toBe(f);
+        if (a !== b) expect(foreignInvalid(moved, 'cents', b)).not.toBeNull();
+      }),
+      { numRuns: 800 }
+    );
+  });
+
+  it('Formatregeln je Sprache: keine geratenen Dezimal- oder Gruppentrennzeichen', () => {
+    const v = (t: string, l: LangCode) => parseValue(t, 'cents', l);
+    expect(v('1,50', 'en').ok).toBe(false);
+    expect(v('1.50', 'en')).toEqual({ ok: true, value: 150n });
+    expect(v('1,500.00', 'en')).toEqual({ ok: true, value: 150_000n });
+    for (const l of ['de', 'hr', 'es', 'nl', 'it'] as const) {
+      expect(v('1.500,00', l)).toEqual({ ok: true, value: 150_000n });
+      expect(v('1,50', l)).toEqual({ ok: true, value: 150n });
+      expect(v('1.50', l).ok).toBe(false);
+    }
+    expect(v('1 500,00', 'fr')).toEqual({ ok: true, value: 150_000n });
+    expect(v('1 500,00', 'fr')).toEqual({ ok: true, value: 150_000n });
+    expect(v('1.500,00', 'fr').ok).toBe(false);
+    expect(v('1 500 000,5', 'fr')).toEqual({ ok: true, value: 150_000_050n });
+    expect(v('1 500 000', 'fr').ok).toBe(false); // gemischte Trennzeichen
+    expect(v('€ 1.500,00', 'nl')).toEqual({ ok: true, value: 150_000n });
+    expect(v('1.500,001', 'de')).toEqual({ ok: false, code: 'AMOUNT_TOO_MANY_DECIMALS' });
+    expect(parseValue('2,75 %', 'percentBp', 'fr')).toEqual({ ok: true, value: 275 });
+    expect(parseValue('2.75%', 'percentBp', 'en')).toEqual({ ok: true, value: 275 });
+    expect(parseValue('1000', 'percentBp', 'en').ok).toBe(false);
+    expect(parseInputDecimal('1.234.567,89', inputFormat('de'), 2)).toEqual({ ok: true, value: { negative: false, int: '1234567', frac: '89' } });
+  });
+});

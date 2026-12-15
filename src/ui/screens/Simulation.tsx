@@ -14,12 +14,11 @@ import {
   editScenario,
   newScenarioDraft,
   nextHireId,
-  parseEuroText,
-  parsePercentText,
   rebaseScenario,
   saveScenarioDraft,
   scenarioResult,
   scenarioStatus,
+  specEquals,
   updateScenarioDraft,
   type AdjustmentRule,
   type GroupSimulation,
@@ -37,20 +36,24 @@ import { cmp, rat, toFixed, toNumber, type Rational } from '../../math/rational'
 import { Help } from '../components/Help';
 import { Icon, Notice, Segmented, Swatch, TableScroll } from '../components/ui';
 import { useApp } from '../context';
-import { fmtEuro, fmtEuroExact, fmtInt, fmtPercent, fmtPp, localizeDecimal, type Lang } from '../format';
+import { fmtEuro, fmtEuroExact, fmtInt, fmtPercent, fmtPp, type Lang } from '../format';
+import type { LangCode } from '../../i18n/languages';
+import { fieldOf, formatValue, parseValue, relocalize, type LocalizedField, type NumberKind } from '../localizedInput';
+import { ForeignFormat, useOnLangChange } from '../components/NumberInput';
 
 // ---------------------------------------------------------------- Formular (nur Texte → exakte Werte)
 
 type RuleKind = AdjustmentRule['kind'];
+/** Regel im Formular: Zahlentext mit der Sprache, in der er eingegeben wurde (F-11). */
 interface RuleForm {
   readonly kind: RuleKind;
-  readonly text: string;
+  readonly value: LocalizedField;
 }
 interface HireForm {
   readonly id: string;
   readonly groupKey: string;
-  readonly base: string;
-  readonly allowance: string;
+  readonly base: LocalizedField;
+  readonly allowance: LocalizedField;
 }
 interface Form {
   readonly name: string;
@@ -63,13 +66,13 @@ interface Form {
 }
 type Errors = Readonly<Record<string, ImportCode>>;
 
-const locale = (lang: Lang): 'de' | 'en' => (lang === 'de' ? 'de' : 'en');
-const centsText = (c: bigint, lang: Lang): string => localizeDecimal(toFixed(rat(c, 100n), 2), lang, false);
-const bpText = (bp: number, lang: Lang): string => localizeDecimal(toFixed(rat(BigInt(bp), 100n), 2).replace(/\.?0+$/, ''), lang, false);
-const ruleForm = (r: AdjustmentRule, lang: Lang): RuleForm => (r.kind === 'none' ? { kind: 'none', text: '' } : r.kind === 'percent' ? { kind: 'percent', text: bpText(r.basisPoints, lang) } : { kind: 'absolute', text: centsText(r.cents, lang) });
+const bpText = (bp: number, lang: LangCode): string => formatValue(bp, 'percentBp', lang);
+const ruleKindOf = (k: RuleKind): NumberKind => (k === 'percent' ? 'percentBp' : 'cents');
+const ruleForm = (r: AdjustmentRule, lang: LangCode): RuleForm =>
+  r.kind === 'none' ? { kind: 'none', value: fieldOf('', lang) } : r.kind === 'percent' ? { kind: 'percent', value: fieldOf(formatValue(r.basisPoints, 'percentBp', lang), lang) } : { kind: 'absolute', value: fieldOf(formatValue(r.cents, 'cents', lang), lang) };
 const sameRule = (a: AdjustmentRule, b: AdjustmentRule): boolean => a.kind === b.kind && (a.kind !== 'percent' || a.basisPoints === (b as typeof a).basisPoints) && (a.kind !== 'absolute' || a.cents === (b as typeof a).cents);
 
-function formOf(d: ScenarioDraft, lang: Lang): Form {
+function formOf(d: ScenarioDraft, lang: LangCode): Form {
   const rules = d.spec.groups;
   const uniform = rules.length > 0 && rules.every((g) => sameRule(g.rule, rules[0]!.rule));
   return {
@@ -77,37 +80,49 @@ function formOf(d: ScenarioDraft, lang: Lang): Form {
     year: d.spec.baselineYear,
     groups: rules.map((g) => g.groupKey),
     mode: rules.length <= 1 || uniform ? 'uniform' : 'perGroup',
-    uniform: rules.length > 0 ? ruleForm(rules[0]!.rule, lang) : { kind: 'percent', text: '' },
+    uniform: rules.length > 0 ? ruleForm(rules[0]!.rule, lang) : { kind: 'percent', value: fieldOf('', lang) },
     perGroup: Object.fromEntries(rules.map((g) => [g.groupKey, ruleForm(g.rule, lang)])),
-    hires: d.spec.hires.map((h) => ({ id: h.id, groupKey: h.groupKey, base: centsText(h.baseCents, lang), allowance: h.allowanceCents === null ? '' : centsText(h.allowanceCents, lang) }))
+    hires: d.spec.hires.map((h) => ({ id: h.id, groupKey: h.groupKey, base: fieldOf(formatValue(h.baseCents, 'cents', lang), lang), allowance: fieldOf(h.allowanceCents === null ? '' : formatValue(h.allowanceCents, 'cents', lang), lang) }))
   };
 }
 
-function parseRule(f: RuleForm, lang: Lang): AdjustmentRule | ImportCode {
-  if (f.kind === 'none') return { kind: 'none' };
-  if (f.kind === 'percent') {
-    const bp = parsePercentText(f.text, locale(lang));
-    return bp === null || bp < 1 || bp > SCENARIO_RULE_LIMITS.maxBasisPoints ? 'SCENARIO_RULE_INVALID' : { kind: 'percent', basisPoints: bp };
-  }
-  const c = parseEuroText(f.text, locale(lang));
-  return !c.ok || c.cents === null || c.cents < 1n || c.cents > SCENARIO_RULE_LIMITS.maxAbsoluteCents ? 'SCENARIO_RULE_INVALID' : { kind: 'absolute', cents: c.cents };
+/** Sprachwechsel: jedes Zahlenfeld nach den Regeln aus localizedInput.ts (gültig → neu formatiert, ungültig → bleibt). */
+function relocalizeForm(f: Form, to: LangCode): Form {
+  const rule = (r: RuleForm): RuleForm => (r.kind === 'none' ? r : { ...r, value: relocalize(r.value, ruleKindOf(r.kind), to) });
+  return {
+    ...f,
+    uniform: rule(f.uniform),
+    perGroup: Object.fromEntries(Object.entries(f.perGroup).map(([k, r]) => [k, rule(r)])),
+    hires: f.hires.map((h) => ({ ...h, base: relocalize(h.base, 'cents', to), allowance: relocalize(h.allowance, 'cents', to) }))
+  };
 }
 
-function specOf(f: Form, lang: Lang): { spec: ScenarioSpec; errors: Errors } {
+/** Liest immer in der Sprache, in der der Text eingegeben wurde. */
+function parseRule(f: RuleForm): AdjustmentRule | ImportCode {
+  if (f.kind === 'none') return { kind: 'none' };
+  if (f.kind === 'percent') {
+    const bp = parseValue(f.value.text, 'percentBp', f.value.lang);
+    return !bp.ok || bp.value < 1 || bp.value > SCENARIO_RULE_LIMITS.maxBasisPoints ? 'SCENARIO_RULE_INVALID' : { kind: 'percent', basisPoints: bp.value };
+  }
+  const c = parseValue(f.value.text, 'cents', f.value.lang);
+  return !c.ok || c.value < 1n || c.value > SCENARIO_RULE_LIMITS.maxAbsoluteCents ? 'SCENARIO_RULE_INVALID' : { kind: 'absolute', cents: c.value };
+}
+
+function specOf(f: Form): { spec: ScenarioSpec; errors: Errors } {
   const errors: Record<string, ImportCode> = {};
   const groups = f.groups.map((g) => {
-    const src = f.mode === 'uniform' ? f.uniform : (f.perGroup[g] ?? { kind: 'none', text: '' });
-    const r = parseRule(src, lang);
+    const src = f.mode === 'uniform' ? f.uniform : (f.perGroup[g] ?? { kind: 'none', value: fieldOf('', f.uniform.value.lang) });
+    const r = parseRule(src);
     if (typeof r === 'string') errors[f.mode === 'uniform' ? 'rule:uniform' : `rule:${g}`] = r;
     return { groupKey: g, rule: typeof r === 'string' ? ({ kind: 'none' } as const) : r };
   });
   const hires = f.hires.map((h) => {
-    const b = parseEuroText(h.base, locale(lang));
-    const a = parseEuroText(h.allowance, locale(lang));
-    if (!b.ok || b.cents === null || b.cents <= 0n) errors[`hire:${h.id}:base`] = 'SCENARIO_HIRE_INVALID';
-    if (!a.ok || (a.cents !== null && a.cents < 0n)) errors[`hire:${h.id}:allowance`] = 'SCENARIO_HIRE_INVALID';
+    const b = h.base.text.trim() === '' ? null : parseValue(h.base.text, 'cents', h.base.lang);
+    const a = h.allowance.text.trim() === '' ? null : parseValue(h.allowance.text, 'cents', h.allowance.lang);
+    if (b === null || !b.ok || b.value <= 0n) errors[`hire:${h.id}:base`] = 'SCENARIO_HIRE_INVALID';
+    if (a !== null && (!a.ok || a.value < 0n)) errors[`hire:${h.id}:allowance`] = 'SCENARIO_HIRE_INVALID';
     if (!f.groups.includes(h.groupKey)) errors[`hire:${h.id}:group`] = 'SCENARIO_HIRE_GROUP_NOT_SELECTED';
-    return { id: h.id, groupKey: h.groupKey, baseCents: b.ok && b.cents !== null ? b.cents : 1n, allowanceCents: a.ok ? a.cents : null };
+    return { id: h.id, groupKey: h.groupKey, baseCents: b !== null && b.ok ? b.value : 1n, allowanceCents: a !== null && a.ok ? a.value : null };
   });
   return { spec: { baselineYear: f.year, groups, hires }, errors };
 }
@@ -302,17 +317,21 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
     prevStatus.current = status;
   }, [status]);
 
-  const parsed = useMemo(() => specOf(form, lang), [form, lang]);
+  const parsed = useMemo(() => specOf(form), [form]);
   const fieldOk = Object.keys(parsed.errors).length === 0;
-  // Ergebnis aus dem Entwurf des Arbeitsbereichs (dieselbe Grundlage, die gespeichert würde)
-  const result = useMemo(() => (fieldOk && status === 'current' ? scenarioResult(project, p.draft, toOptions(ws.settings)) : null), [fieldOk, status, project, p.draft, ws.settings]);
+  // F-11: Eingaben, Datenmodell, Ergebnis und Speicherstand müssen übereinstimmen. Ergebnis und Speichern nur, wenn die
+  // Eingaben gültig sind UND der Entwurf im Arbeitsbereich genau diese Werte enthält – nie mit einem veralteten Stand.
+  const inSync = fieldOk && specEquals(parsed.spec, p.draft.spec);
+  const result = useMemo(() => (inSync && status === 'current' ? scenarioResult(project, p.draft, toOptions(ws.settings)) : null), [inSync, status, project, p.draft, ws.settings]);
 
   const change = (next: Form): void => {
     setForm(next);
     setIssues([]);
-    const s = specOf(next, lang);
+    const s = specOf(next);
     update((w) => updateScenarioDraft(w, Object.keys(s.errors).length === 0 ? { name: next.name, spec: s.spec } : { name: next.name }));
   };
+  // Sprachwechsel: gültige Werte unverändert und neu formatiert, ungültige bleiben ungültig (F-11)
+  useOnLangChange(lang, (to) => setForm((f) => relocalizeForm(f, to)));
   const groupOf = (k: string): GroupView | undefined => groups.find((g) => g.key === k);
   const slotOf = (k: string): number => {
     const i = groups.findIndex((g) => g.key === k);
@@ -321,6 +340,7 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
   const available = groups.filter((g) => project.observations.some((o) => o.groupKey === g.key && o.year === form.year) || form.groups.includes(g.key));
 
   const save = (): void => {
+    if (!inSync) return;
     const r = saveScenarioDraft(ws);
     if (!r.ok) {
       setIssues(r.issues.map((i) => i.code));
@@ -347,13 +367,13 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
           { value: 'percent', label: tr.t('sim.rule.percent') },
           { value: 'absolute', label: tr.t('sim.rule.absolute') }
         ]}
-        onChange={(k) => set({ kind: k, text: k === value.kind ? value.text : '' })}
+        onChange={(k) => set({ kind: k, value: k === value.kind ? value.value : fieldOf('', lang) })}
       />
       {value.kind !== 'none' && (
         <div class={`field rule-value${err(key) ? ' invalid' : ''}`}>
           <label for={`rv-${key}`}>{value.kind === 'percent' ? tr.t('sim.rule.percentLabel') : tr.t('sim.rule.absoluteLabel')}</label>
           <div class="input-unit">
-            <input id={`rv-${key}`} inputMode="decimal" value={value.text} aria-invalid={err(key) ? 'true' : undefined} aria-describedby={err(key) ? `rv-${key}-e` : undefined} onInput={(e) => set({ ...value, text: (e.currentTarget as HTMLInputElement).value })} />
+            <input id={`rv-${key}`} inputMode="decimal" value={value.value.text} aria-invalid={err(key) ? 'true' : undefined} aria-describedby={err(key) ? `rv-${key}-e` : undefined} onInput={(e) => set({ ...value, value: fieldOf((e.currentTarget as HTMLInputElement).value, lang) })} />
             <span aria-hidden="true">{value.kind === 'percent' ? '%' : tr.t('sim.rule.unitPerYear')}</span>
           </div>
           {err(key) && (
@@ -361,6 +381,7 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
               {tr.code(err(key)!)}
             </p>
           )}
+          <ForeignFormat field={value.value} kind={ruleKindOf(value.kind)} onAdopt={(v) => set({ ...value, value: v })} />
         </div>
       )}
     </div>
@@ -425,7 +446,7 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
                     onChange={(e) => {
                       const on = (e.currentTarget as HTMLInputElement).checked;
                       const gs = on ? groups.filter((x) => x.key === g.key || form.groups.includes(x.key)).map((x) => x.key) : form.groups.filter((k) => k !== g.key);
-                      change({ ...form, groups: gs, perGroup: { ...form.perGroup, [g.key]: form.perGroup[g.key] ?? { kind: 'none', text: '' } } });
+                      change({ ...form, groups: gs, perGroup: { ...form.perGroup, [g.key]: form.perGroup[g.key] ?? { kind: 'none', value: fieldOf('', lang) } } });
                     }}
                   />
                   <Swatch slot={slotOf(g.key)} />
@@ -473,7 +494,7 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
                       <Swatch slot={slotOf(g)} />
                       {groupOf(g)?.label ?? g}
                     </p>
-                    {ruleEditor(g, form.perGroup[g] ?? { kind: 'none', text: '' }, (r) => change({ ...form, perGroup: { ...form.perGroup, [g]: r } }), tr.t('sim.rule.forGroup', { group: groupOf(g)?.label ?? g }))}
+                    {ruleEditor(g, form.perGroup[g] ?? { kind: 'none', value: fieldOf('', lang) }, (r) => change({ ...form, perGroup: { ...form.perGroup, [g]: r } }), tr.t('sim.rule.forGroup', { group: groupOf(g)?.label ?? g }))}
                   </div>
                 ))}
               </div>
@@ -508,14 +529,16 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
                     </div>
                     <div class={`field${err(`hire:${h.id}:base`) ? ' invalid' : ''}`}>
                       <label for={`hb-${h.id}`}>{tr.t('sim.hireBase')}</label>
-                      <input id={`hb-${h.id}`} inputMode="decimal" value={h.base} aria-invalid={err(`hire:${h.id}:base`) ? 'true' : undefined} onInput={(e) => change({ ...form, hires: form.hires.map((x, j) => (j === i ? { ...x, base: (e.currentTarget as HTMLInputElement).value } : x)) })} />
+                      <input id={`hb-${h.id}`} inputMode="decimal" value={h.base.text} aria-invalid={err(`hire:${h.id}:base`) ? 'true' : undefined} onInput={(e) => change({ ...form, hires: form.hires.map((x, j) => (j === i ? { ...x, base: fieldOf((e.currentTarget as HTMLInputElement).value, lang) } : x)) })} />
+                      <ForeignFormat field={h.base} kind="cents" onAdopt={(v) => change({ ...form, hires: form.hires.map((x, j) => (j === i ? { ...x, base: v } : x)) })} />
                       {err(`hire:${h.id}:base`) && <p class="field-error">{tr.t('sim.hireBaseError')}</p>}
                     </div>
                     <div class={`field${err(`hire:${h.id}:allowance`) ? ' invalid' : ''}`}>
                       <label for={`ha-${h.id}`}>{tr.t('sim.hireAllowance')}</label>
-                      <input id={`ha-${h.id}`} inputMode="decimal" value={h.allowance} aria-describedby={`ha-${h.id}-h`} onInput={(e) => change({ ...form, hires: form.hires.map((x, j) => (j === i ? { ...x, allowance: (e.currentTarget as HTMLInputElement).value } : x)) })} />
+                      <input id={`ha-${h.id}`} inputMode="decimal" value={h.allowance.text} aria-describedby={`ha-${h.id}-h`} onInput={(e) => change({ ...form, hires: form.hires.map((x, j) => (j === i ? { ...x, allowance: fieldOf((e.currentTarget as HTMLInputElement).value, lang) } : x)) })} />
+                      <ForeignFormat field={h.allowance} kind="cents" onAdopt={(v) => change({ ...form, hires: form.hires.map((x, j) => (j === i ? { ...x, allowance: v } : x)) })} />
                       <p class="field-hint" id={`ha-${h.id}-h`}>
-                        {h.allowance.trim() === '' ? <strong>{tr.t('sim.allowanceUnknown')}</strong> : tr.t('sim.allowanceKnown')}
+                        {h.allowance.text.trim() === '' ? <strong>{tr.t('sim.allowanceUnknown')}</strong> : tr.t('sim.allowanceKnown')}
                       </p>
                       {err(`hire:${h.id}:allowance`) && <p class="field-error">{tr.t('sim.hireAllowanceError')}</p>}
                     </div>
@@ -531,7 +554,7 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
               class="btn btn-small"
               data-testid="hire-add"
               disabled={form.hires.length >= 200}
-              onClick={() => change({ ...form, hires: [...form.hires, { id: nextHireId(form.hires), groupKey: form.groups[0]!, base: '', allowance: '' }] })}
+              onClick={() => change({ ...form, hires: [...form.hires, { id: nextHireId(form.hires), groupKey: form.groups[0]!, base: fieldOf('', lang), allowance: fieldOf('', lang) }] })}
             >
               {tr.t('sim.hireAdd')}
             </button>

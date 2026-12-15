@@ -5,6 +5,7 @@
 import type { AnalysisOptions, Basis } from '../domain/types';
 import { DEFAULT_OPTIONS } from '../engine/analyze';
 import { cmp, div, parseDecimal, rat, toFractionString, parseFractionString, type Rational } from '../math/rational';
+import { parseInputMicroPp, type InputNumberFormat } from './numberInput';
 
 export interface AnalysisSettings {
   readonly basis: Basis;
@@ -28,7 +29,14 @@ const MAX_EPSILON = rat(1n);
  * Toleranz in Prozentpunkten aus Text ("1", "0,5", "0.25") → Bruch.
  * Akzeptiert Komma oder Punkt als Dezimalzeichen, höchstens 4 Nachkommastellen, 0 ≤ ε ≤ 100 Pp.
  */
-export function parseEpsilonPp(text: string): Rational | null {
+export function parseEpsilonPp(text: string, fmt?: InputNumberFormat): Rational | null {
+  if (fmt) {
+    // Zahlenformat der Oberfläche (F-11): streng, ohne Raten des Dezimalzeichens
+    const r = parseInputMicroPp(text, fmt);
+    if (!r.ok) return null;
+    const e = rat(r.value, 1_000_000n);
+    return cmp(e, MAX_EPSILON) > 0 ? null : e;
+  }
   const t = text.trim().replace(',', '.');
   if (!/^\d{1,3}(\.\d{1,4})?$/.test(t)) return null;
   const e = div(parseDecimal(t), rat(100n));

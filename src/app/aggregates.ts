@@ -9,6 +9,7 @@ import type { Basis } from '../domain/types';
 import { isCleanText, isValidYear, MAX_AMOUNT_CENTS, MAX_GROUP_KEY_CHARS } from '../domain/validate';
 import type { AggregateInput } from '../engine/aggregate';
 import { parseAmountText, type NumberLocale } from '../import/values';
+import { parseInputHalfCents, type InputNumberFormat } from './numberInput';
 
 export interface AggregateRow {
   readonly groupKey: string;
@@ -57,7 +58,13 @@ export function validateAggregates(rows: readonly AggregateRow[]): (ImportIssue 
  * Median-Eingabe in Euro → 2 × Median in Cent. Zulässig sind höchstens zwei Nachkommastellen oder genau drei mit
  * Endziffer 0 oder 5 (halber Cent, z. B. „50.000,005“). Ein Median kann bei gerader Anzahl auf einen halben Cent fallen.
  */
-export function parseMedian2(text: string, locale: NumberLocale): { readonly ok: true; readonly median2: bigint } | { readonly ok: false; readonly code: ImportCode } {
+export function parseMedian2(text: string, locale: NumberLocale | InputNumberFormat): { readonly ok: true; readonly median2: bigint } | { readonly ok: false; readonly code: ImportCode } {
+  if (typeof locale !== 'string') {
+    // Zahlenformat der Oberfläche (F-11)
+    const r = parseInputHalfCents(text, locale);
+    if (!r.ok) return r.code === 'AMOUNT_INVALID' || r.code === 'AMOUNT_TOO_MANY_DECIMALS' || r.code === 'AMOUNT_OUT_OF_RANGE' ? { ok: false, code: r.code } : { ok: false, code: 'AMOUNT_INVALID' };
+    return r.value < 0n ? { ok: false, code: 'AMOUNT_INVALID' } : { ok: true, median2: r.value };
+  }
   const t = text.trim().replace(/^(€|EUR)\s*/i, '').replace(/\s*(€|EUR)$/i, '');
   const sep = locale === 'de' ? ',' : '\\.';
   const half = new RegExp(`^(.*${sep}\\d\\d)([05])$`).exec(t);

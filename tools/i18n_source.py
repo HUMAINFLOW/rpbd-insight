@@ -567,6 +567,9 @@ T = {
 "sim.method.3": ("Danach werden hypothetische Neueinstellungen hinzugefügt; sie werden nicht angepasst.", "Hypothetical new hires are added afterwards; they are not adjusted."),
 "sim.method.4": ("Kennzahlen für Ist und Szenario mit derselben Berechnung und Entgeltbasis ({basis}) wie in der Analyse.", "Measures for actual and scenario use the same calculation and pay basis ({basis}) as the analysis."),
 "sim.method.limits": ("Methode {version}. Die Simulation beschreibt, wie sich die beobachtete Spreizung unter den Annahmen verändern würde. Eine niedrigere RPBD ist kein Nachweis von mehr Gehaltsgerechtigkeit; vertragliche und rechtliche Zulässigkeit werden nicht geprüft.", "Method {version}. The simulation describes how the observed spread would change under the assumptions. A lower RPBD is not evidence of greater pay fairness; contractual and legal admissibility are not checked."),
+# AP03.1 – lokalisierte Eingaben (F-11)
+"input.foreignFormat": ("Diese Eingabe wurde im Zahlenformat „{language}“ gemacht und ist dort ungültig. Bitte im aktuellen Format neu eingeben.", "This entry was made in the “{language}” number format and is invalid there. Please enter it again in the current format."),
+"input.adopt": ("Als {value} übernehmen", "Use as {value}"),
 }
 base = os.path.join(os.path.dirname(__file__), '..', 'src', 'i18n')
 for i, lang in enumerate(('de', 'en')):

@@ -9,7 +9,9 @@ import { setAggregates } from '../../app/workspace';
 import type { ImportCode } from '../../domain/codes';
 import type { Basis } from '../../domain/types';
 import { isValidYear } from '../../domain/validate';
-import { parseAmountText } from '../../import/values';
+import type { LangCode } from '../../i18n/languages';
+import { ForeignFormat, useOnLangChange } from '../components/NumberInput';
+import { foreignInvalid, inputFormat, parseValue, relocalize, type NumberKind } from '../localizedInput';
 import { Notice, Segmented, TableScroll } from '../components/ui';
 import { useApp } from '../context';
 import { fmtEuro, fmtEuroExact, fmtPercent } from '../format';
@@ -25,10 +27,26 @@ interface Form {
   max: string;
 }
 type Errors = Partial<Record<keyof Form, ImportCode>>;
+type AmountKey = 'min' | 'median' | 'max';
+const AMOUNTS: readonly AmountKey[] = ['min', 'median', 'max'];
+const KIND: Readonly<Record<AmountKey, NumberKind>> = { min: 'cents', median: 'halfCents', max: 'cents' };
 
 export function DataAggregate(): JSX.Element {
   const { tr, lang, ws, update, groups, announce } = useApp();
   const [f, setF] = useState<Form>({ group: '', year: '', basis: ws.settings.basis, n: '', min: '', median: '', max: '' });
+  // Eingabesprache der Betragsfelder (F-11): Lesen immer in dieser Sprache; beim Sprachwechsel gültige Beträge neu formatieren
+  const [langs, setLangs] = useState<Record<AmountKey, LangCode>>({ min: lang, median: lang, max: lang });
+  useOnLangChange(lang, (to) => {
+    const next = { ...langs };
+    const nf: Partial<Form> = {};
+    for (const k of AMOUNTS) {
+      const r = relocalize({ text: f[k], lang: langs[k] }, KIND[k], to);
+      nf[k] = r.text;
+      next[k] = r.lang;
+    }
+    setF({ ...f, ...nf });
+    setLangs(next);
+  });
   const [err, setErr] = useState<Errors>({});
   const [rowError, setRowError] = useState<string | null>(null);
 
@@ -42,8 +60,10 @@ export function DataAggregate(): JSX.Element {
     else if (!isValidYear(year)) errors.year = 'YEAR_OUT_OF_RANGE';
     const n = Number(f.n);
     if (!/^\d{1,7}$/.test(f.n.trim()) || n < 1) errors.n = 'AGGREGATE_ROW_INVALID';
-    const amt = (k: 'min' | 'median' | 'max'): bigint | null => {
-      const r = parseAmountText(f[k], lang);
+    const foreign = (k: AmountKey): boolean => foreignInvalid({ text: f[k], lang: langs[k] }, KIND[k], lang) !== null;
+    const amt = (k: 'min' | 'max'): bigint | null => {
+      if (foreign(k)) return (errors[k] = 'AMOUNT_INVALID'), null;
+      const r = parseValue(f[k], 'cents', lang);
       if (!r.ok) return (errors[k] = r.code), null;
       if (r.value <= 0n) return (errors[k] = 'AMOUNT_INVALID'), null;
       return r.value;
@@ -51,9 +71,10 @@ export function DataAggregate(): JSX.Element {
     const min = amt('min');
     const max = amt('max');
     // Median darf auf einen halben Cent fallen (z. B. 50.000,005 bei gerader Anzahl)
-    const med = parseMedian2(f.median, lang);
+    const med = parseMedian2(f.median, inputFormat(lang));
     let median2: bigint | null = null;
-    if (!med.ok) errors.median = med.code;
+    if (foreign('median')) errors.median = 'AMOUNT_INVALID';
+    else if (!med.ok) errors.median = med.code;
     else if (med.median2 <= 0n) errors.median = 'AMOUNT_INVALID';
     else median2 = med.median2;
     setErr(errors);
@@ -76,13 +97,19 @@ export function DataAggregate(): JSX.Element {
         value={f[k]}
         aria-invalid={err[k] ? 'true' : undefined}
         aria-describedby={err[k] ? `agg-${k}-err` : undefined}
-        onInput={(e) => setF({ ...f, [k]: (e.currentTarget as HTMLInputElement).value })}
+        onInput={(e) => {
+          setF({ ...f, [k]: (e.currentTarget as HTMLInputElement).value });
+          if (k === 'min' || k === 'median' || k === 'max') setLangs({ ...langs, [k]: lang });
+        }}
         {...extra}
       />
       {err[k] && (
         <span class="field-error" id={`agg-${k}-err`}>
           {tr.code(err[k]!)}
         </span>
+      )}
+      {(k === 'min' || k === 'median' || k === 'max') && (
+        <ForeignFormat field={{ text: f[k], lang: langs[k] }} kind={KIND[k]} onAdopt={(v) => setLangs({ ...langs, [k]: v.lang })} />
       )}
     </div>
   );
