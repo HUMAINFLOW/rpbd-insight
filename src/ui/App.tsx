@@ -2,7 +2,7 @@
 import type { JSX } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { aggregateOverview, buildOverview, type GroupView, type Overview } from '../app/viewmodel';
-import { hasData, initialWorkspace, loadDemo, type Workspace } from '../app/workspace';
+import { hasData, initialWorkspace, relabelDemo, type Workspace } from '../app/workspace';
 import { METHOD_VERSIONS } from '../domain/types';
 import { AVAILABLE_LANGS, languageInfo } from '../i18n/languages';
 import { AppContext, type AppState, type DataTab, type Route } from './context';
@@ -50,8 +50,9 @@ export function App(): JSX.Element {
     (l: Lang) => {
       setLangState(l);
       saveLang(l);
-      // Unveränderte Demodaten: Bezeichnungen in der neuen Sprache (Werte identisch, E-09)
-      setWs((w) => (w.source?.kind === 'demo' && !w.source.modified && w.draft === null ? { ...loadDemo(w, l), settings: w.settings, revision: w.revision } : w));
+      // Unveränderte Demodaten: nur die synthetischen Gruppentexte in der neuen Sprache (E-09). Daten, Szenarien,
+      // Entwürfe und Einstellungen bleiben unverändert (F-10)
+      setWs((w) => relabelDemo(w, l));
     },
     []
   );

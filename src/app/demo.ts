@@ -128,6 +128,11 @@ const median100 = (xs: readonly number[]): number => {
 const cents = (base100: number): bigint => BigInt(base100) * 10000n;
 const allowanceCents = (base100: number, bp: number): bigint => BigInt(Math.round((base100 * 100 * bp) / 10000 / 10) * 10) * 100n;
 
+/** Gruppenmetadaten der Demodaten in einer Sprache (Bezeichnung, Beschreibung, Zuordnungsgrundlage). */
+export function demoGroupTexts(lang: DemoLang): ReadonlyMap<string, { readonly label: string; readonly description: string; readonly assignmentBasis: string }> {
+  return new Map(GROUPS.map((g) => [g.key, { label: g.label[lang], description: g.description[lang], assignmentBasis: g.basis[lang] }]));
+}
+
 /** Erzeugt das Demoprojekt. Gleicher Seed → identisches Projekt (byteweise gleiche Serialisierung). */
 export function demoProject(lang: DemoLang = 'de', seed: number = DEMO_SEED): Project {
   const rnd = mulberry32(seed);

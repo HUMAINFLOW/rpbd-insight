@@ -7,7 +7,7 @@
 import type { IdMode, Project } from '../domain/types';
 import { validateProject } from '../domain/validate';
 import { validateAggregates, type AggregateRow } from './aggregates';
-import { demoProject, type DemoLang } from './demo';
+import { demoGroupTexts, demoProject, type DemoLang } from './demo';
 import { emptyProject, newDraft, type Draft } from './editor';
 import type { Workbook } from './projectFile';
 import type { SavedScenario, ScenarioDraft } from './scenarios';
@@ -87,6 +87,21 @@ export function setOpened(ws: Workspace, wb: Workbook, fileName: string): Worksp
 }
 
 export const setSettings = (ws: Workspace, settings: AnalysisSettings): Workspace => ({ ...ws, settings });
+
+/**
+ * Sprachwechsel bei unveränderten Demodaten (F-10, Nachtrag N6): Es werden ausschließlich die synthetischen
+ * Gruppentexte (Bezeichnung, Beschreibung, Zuordnungsgrundlage) in der neuen Sprache gesetzt. Beobachtungen
+ * (dasselbe Objekt), Gruppenschlüssel, Strukturbrüche, Einstellungen, gespeicherte Szenarien, Szenarioentwurf,
+ * Quelle und Revision bleiben unverändert. In jedem anderen Fall bleibt der Arbeitsbereich unverändert.
+ */
+export function relabelDemo(ws: Workspace, lang: DemoLang): Workspace {
+  const p = ws.project;
+  if (ws.mode !== 'individual' || p === null || ws.source?.kind !== 'demo' || ws.source.modified || ws.draft !== null) return ws;
+  const texts = demoGroupTexts(lang);
+  if (p.groups.some((g) => !texts.has(g.key))) return ws;
+  const groups = Object.freeze(p.groups.map((g) => Object.freeze({ ...g, ...texts.get(g.key)! })));
+  return { ...ws, project: Object.freeze({ ...p, groups }) };
+}
 export const setDraft = (ws: Workspace, draft: Draft | null): Workspace => ({ ...ws, draft });
 export const setConfirmed = (ws: Workspace, project: Project): Workspace => ({
   ...ws,
