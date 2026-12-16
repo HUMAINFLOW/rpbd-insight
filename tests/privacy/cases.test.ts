@@ -4,7 +4,7 @@ import { createRelease } from '../../src/privacy/filter';
 import { emptyLedger } from '../../src/privacy/ledger';
 import { loadPrivacyCases } from '../../tools/privacy-cases';
 
-describe('Privacy-Filter PRIV-FILTER-1 – synthetische Fälle', () => {
+describe('Privacy-Filter PRIV-FILTER-2 – synthetische Fälle', () => {
   for (const c of loadPrivacyCases()) {
     it(`${c.id}: ${c.title}`, () => {
       const r = createRelease(c.input, c.config, emptyLedger());

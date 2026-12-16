@@ -152,7 +152,7 @@ export function protectedRulesMd(): string {
   out.push('');
   out.push('> Erzeugt mit `tsx tools/gen-docs.ts` aus `src/protected/insight.ts`, den Sprachkatalogen und dieser Vorlage. Nicht von Hand ändern; `tests/unit/docs.test.ts` prüft den Gleichstand.');
   out.push('');
-  out.push('## 1. Grundsätze (Nachtrag N7, Policy v1.2)');
+  out.push('## 1. Grundsätze (Nachträge N7 und N8, Policy v1.3)');
   out.push('');
   out.push('- **Einzige Quelle ist das PrivacySafeResult** (Schicht `src/protected/`, Architekturtest): veröffentlichte gerundete Niveaus und Δ, Einstufung bzw. Richtung aus dem gerundeten Wert, Kohortensicht, Strukturbruchjahre, Freigabestatus. Die Interpretation der Analystensicht (`docs/INSIGHT_RULES.md`) wird nicht wiederverwendet.');
   out.push('- **Keine Rekonstruktion.** Δ-Aussagen nur aus veröffentlichtem Δ; kein Δ aus Niveaus; keine Aussage unterhalb der Auflösung.');

@@ -1,5 +1,5 @@
 /**
- * Der einzige Privacy-Filter (P-09, Version PRIV-FILTER-1): erzeugt aus analystenseitigen Fakten, der Konfiguration und
+ * Der einzige Privacy-Filter (P-09, Version PRIV-FILTER-2): erzeugt aus analystenseitigen Fakten, der Konfiguration und
  * dem Freigabeprotokoll genau ein `PrivacySafeResult` – das einzige Datenobjekt aller geschützten Ausgaben.
  *
  * Ableitungsgraph je Gruppe und Kohortensicht (P-10, N2.5): Knoten sind die Wurzel R, die Jahre und die Szenarien;

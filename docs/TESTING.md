@@ -1,4 +1,4 @@
-# RPBD INSIGHT – Testdokumentation (Stand AP04)
+# RPBD INSIGHT – Testdokumentation (Stand AP04.1)
 
 ## Ausführen
 
@@ -15,7 +15,7 @@ Einzeln:
 |---|---|
 | `npm run typecheck` | `tsc` strict: `src/` ohne UI (ohne DOM- und Node-Typen), `src/ui` mit DOM-Typen, Tests |
 | `npm run build` | Vite-Build und `tools/build-offline.ts` (Offline-Einzeldatei mit CSP-Hash, Online-Variante) |
-| `npm run e2e` | 84 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
+| `npm run e2e` | 86 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
 | `npm test` | Vitest, alle Testdateien |
 | `npm run test:coverage` | wie oben, mit Abdeckung (`out/coverage`) |
 | `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse; `reference/compare.py` (143 Vergleiche) und `tools/compare-simulation.py` (S01–S03, 10 Vergleiche) vergleichen sie unabhängig mit der AP00-Referenz; `tools/export-insight.ts` + `tools/compare-insight.py`: 31 synthetische Interpretationsfälle (X21–X31 Regression F-13/F-14 und Grenzfälle), Erwartung = Python = TypeScript; `tools/export-privacy.ts` + `tools/compare-privacy.py`: 14 synthetische Freigabefälle Q01–Q14 (`tests/fixtures/privacy_cases.json`, darunter Spez. P01, P02, P04, Lücken, Brüche, Aggregat, feste Kohorte, Szenarien, Freigabeprotokoll), unabhängige Python-Implementierung des Filters, Erwartung = Python = TypeScript |
@@ -24,6 +24,7 @@ Einzeln:
 | `node tools/repro-ap03_1.mjs <html> [projekt.json]` | Reproduktion von F-10 und F-11 im Browser (gegen alten und neuen Build lauffähig) |
 | `npx tsx tools/repro-f12.ts` | Reproduktion von F-12 |
 | `npx tsx tools/repro-f13-f14.ts` | Reproduktion von F-13 und F-14 (gegen alten und neuen Stand lauffähig) |
+| `npx tsx tools/repro-ap04_1.ts` | Reproduktion von F-15 bis F-21 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-ap01_1.ts` | Reproduktion der Befunde F-01–F-04 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-f05.ts` | Reproduktion von F-05 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-ap02_1.ts` | Reproduktion von F-06 bis F-08 (gegen alten und neuen Stand lauffähig) |
@@ -113,8 +114,16 @@ Einzeln:
 | N7 Architektur | einziger Erzeuger von PrivacySafeResult; `protected` ohne Arbeitsbereich, Projekt, Analyse; vertraulicher Bericht ohne PrivacySafeResult | `unit/architecture.test.ts` | ✓ |
 | N7 E2E | Freigabe, Kommunikationsansicht, veraltete Freigabe, Bezeichnungen, Berichte (HTML, CSV, XLSX, PNG, Druckansicht, PDF), Analystenbericht, Rohdaten-Opt-in, AI Advisor, sieben Sprachen bei 390 px mit axe | `e2e/ap04.spec.ts` | ✓ (Chromium) |
 | N7 F-13/F-14 | Reproduktion, Regression, Eigenschaftstests, Python-Fälle X21–X31, Hinweis „Abweichende Grundlage“ | `regression/ap04_f13_f14.test.ts`, `e2e/ap04.spec.ts` | ✓ |
+| N8 F-15 | Privacy-Objekt Pflicht ab Version 3; fehlende oder inkonsistente Einträge (views, nodes, values, Kennungen, Basis, Jahre, Graph, geschützte Kanten); Prüfsumme; Versionen 1/2 mit Migrationsvermerk; Version 3 lesbar | `regression/ap04_1.test.ts`, `privacy/filter.test.ts`, `regression/ap04_projectfile.test.ts`, E2E `ap04_1.spec.ts` | ✓ |
+| N8 F-16 | gruppenweite Sperre nach LEGACY_EXPOSURE (Reproduktionsfall, Szenarien, andere Gruppen unberührt); Eigenschaft in 300 Fällen | `regression/ap04_1.test.ts`, `privacy/properties.test.ts` | ✓ |
+| N8 F-17 | Szenario löschen, Gruppen ersetzen, Gruppe löschen und wieder anlegen: Rundreise, historische Codes, Hinweis beim Ersetzen | `regression/ap04_1.test.ts`, E2E `ap04_1.spec.ts` | ✓ |
+| N8 F-18 | Gruppenschlüssel constructor, toString, __proto__, hasOwnProperty, valueOf: Codes, Sichten, Bezeichnungen, Rundreise | `regression/ap04_1.test.ts` | ✓ |
+| N8 F-19 | 9 × 0,01 € / 1 × 1.000.000 € freigegeben und rundgereist; Werte über 2⁵³ → VALUE_RANGE; exakte vertrauliche Exporte | `regression/ap04_1.test.ts` | ✓ |
+| N8 F-20 | Bestätigung gebunden an Bezeichnungen: Umbenennung, neue Gruppe, Rundreise, Prompt mit Codes | `regression/ap04_1.test.ts`, E2E `ap04_1.spec.ts` | ✓ |
+| N8 §8 | Prozentregeln mit Cent-Rundung (unabhängig nachgerechnet), BASE/TOTAL mit unveränderten Zulagen, Basisbindung, mehrere Szenarien, alle Kanäle gleichzeitig | `privacy/ap04_1_extra.test.ts` | ✓ |
+| N8 F-21 | gruppenübergreifende Überschneidung reproduziert; Lösungskonzeption in N8.5 (Entscheidung offen) | `tools/repro-ap04_1.ts` | Konzept |
 | §10.3 Browser | Firefox, Safari, Edge | – | AP05 (in der Prüfumgebung nur Chromium verfügbar) |
 
-## Ergebnisse (AP04)
+## Ergebnisse (AP04.1)
 
-Siehe `out/verify_ap04.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/crosscheck.md`, `out/crosscheck_simulation.md`, `out/crosscheck_insight.md`, `out/privacy_results.json`, `out/e2e_ap04_full.log`, `out/e2e-results.json`, `out/screenshots/`, `out/repro_f13_f14_before_7a82ea2.txt`, `out/repro_f13_f14_after.txt` sowie die Protokolle früherer Arbeitspakete. Die Zahlen stehen im AP04-Bericht, Abschnitt 9.
+Siehe `out/verify_ap04.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/crosscheck.md`, `out/crosscheck_simulation.md`, `out/crosscheck_insight.md`, `out/privacy_results.json`, `out/e2e_ap04_full.log`, `out/e2e-results.json`, `out/screenshots/`, `out/repro_f13_f14_before_7a82ea2.txt`, `out/repro_f13_f14_after.txt` sowie die Protokolle früherer Arbeitspakete. Die Zahlen stehen im Bericht AP04.1. Reproduktionen F-15 bis F-21: `out/repro_ap04_1_before_31a2b77.txt`, `out/repro_ap04_1_after.txt`.
