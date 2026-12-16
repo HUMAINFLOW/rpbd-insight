@@ -1,11 +1,11 @@
-# RPBD INSIGHT – Testdokumentation (Stand AP03)
+# RPBD INSIGHT – Testdokumentation (Stand AP03.1)
 
 ## Ausführen
 
 ```bash
 nvm use            # Node 22 (.nvmrc); geprüft mit Node 22.23.5, npm 10.9.9
 npm ci             # exakt die Versionen aus package-lock.json
-npm run verify     # Typprüfung + alle Unit-Tests mit Abdeckung + Gegenprüfung + Build
+npm run verify     # Typprüfung + alle Unit-Tests mit Abdeckung + Gegenprüfungen + Doku-Gleichstand + Build
 npm run e2e        # E2E (Playwright, Chromium) gegen dist-offline/RPBD_INSIGHT.html; vorher ggf. npx playwright install chromium
 ```
 
@@ -15,10 +15,14 @@ Einzeln:
 |---|---|
 | `npm run typecheck` | `tsc` strict: `src/` ohne UI (ohne DOM- und Node-Typen), `src/ui` mit DOM-Typen, Tests |
 | `npm run build` | Vite-Build und `tools/build-offline.ts` (Offline-Einzeldatei mit CSP-Hash, Online-Variante) |
-| `npm run e2e` | 55 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
+| `npm run e2e` | 69 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
 | `npm test` | Vitest, alle Testdateien |
 | `npm run test:coverage` | wie oben, mit Abdeckung (`out/coverage`) |
-| `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse; `reference/compare.py` (143 Vergleiche) und `tools/compare-simulation.py` (S01–S03, 10 Vergleiche) vergleichen sie unabhängig mit der AP00-Referenz |
+| `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse; `reference/compare.py` (143 Vergleiche) und `tools/compare-simulation.py` (S01–S03, 10 Vergleiche) vergleichen sie unabhängig mit der AP00-Referenz; `tools/export-insight.ts` + `tools/compare-insight.py`: 20 synthetische Interpretationsfälle, Erwartung = Python = TypeScript |
+| `npm run docs` | erzeugt `docs/INSIGHT_RULES.md` und `docs/GLOSSARY.md`; `tsx tools/gen-docs.ts --check` (Teil von verify) prüft den Gleichstand |
+| `python3 tools/i18n_source.py` | erzeugt die Kataloge aller sieben Sprachen und bricht ab bei fehlenden/überzähligen Schlüsseln, leeren Texten oder abweichenden Platzhaltern |
+| `node tools/repro-ap03_1.mjs <html> [projekt.json]` | Reproduktion von F-10 und F-11 im Browser (gegen alten und neuen Build lauffähig) |
+| `npx tsx tools/repro-f12.ts` | Reproduktion von F-12 |
 | `npx tsx tools/repro-ap01_1.ts` | Reproduktion der Befunde F-01–F-04 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-f05.ts` | Reproduktion von F-05 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-ap02_1.ts` | Reproduktion von F-06 bis F-08 (gegen alten und neuen Stand lauffähig) |
@@ -83,9 +87,18 @@ Einzeln:
 | N5.4 Sprache | Englisch beim Erstaufruf (auch bei de-DE); gespeicherte Wahl; sieben Formatprofile = CLDR (Intl); Sprache ohne Einfluss auf Ergebnisse | `unit/i18n.test.ts`, `e2e/ap03.spec.ts` | ✓ |
 | N5.4 Band | standardmäßig an, abschaltbar, bei fester Kohorte nicht verfügbar | `e2e/ap03.spec.ts` | ✓ |
 | N5 Hilfe | Register vollständig; Pilotinhalte DE/EN; Rechenbeispiele = Engine | `unit/i18n.test.ts`, `e2e/ap03.spec.ts` | ✓ |
+| **N6 F-10** | Sprachwechsel: gespeicherte Szenarien, Entwurf, Ist-Daten, Einstellungen bleiben; nur Demo-Beschriftungen wechseln | `regression/ap03_1.test.ts`, `e2e/ap03_1.spec.ts` | ✓ |
+| **N6 F-11** | Eingabe = Modell = Ergebnis = gespeichertes Szenario; gültige Werte verlustfrei umformatiert, ungültige bleiben ungültig bis Neueingabe/Übernahme; Eigenschaftstests über sieben Sprachen; E2E über alle sieben Sprachen | `regression/ap03_1.test.ts`, `e2e/ap03_1.spec.ts` | ✓ |
+| **N6 F-12** | Kennungen S/H stets im Format, kollisionsfrei (Lückensuche), Eigenschaftstest; Projektdatei mit S9999/H9999 bleibt nach Anlegen speicher- und öffenbar | `regression/ap03_1.test.ts` | ✓ |
+| N6 Interpretation | Paper-Beispiel, Gate, Demo, S01–S03, Determinismus, Unterdrückung (300 Fälle), Kommunikationsansicht; 20 synthetische Fälle mit unabhängiger Python-Implementierung | `insight/insight.test.ts`, `insight/cases.test.ts`, `tools/compare-insight.py` | ✓ |
+| N6 Interpretation UI | Zusammenfassung, Vertiefung mit Belegen, Guide-Verweise, Regelwerk-Version; Einjahresfall; Simulation mit Richtung statt Einstufung; keine Interpretation ungültiger Eingaben | `e2e/ap03_1.spec.ts` | ✓ |
+| N6 Guide | 28 Themen vollständig in sieben Sprachen; Rechenbeispiele = Engine (Handrechnung); Platzhalter je Sprache; Importbeispiele importierbar; Verzeichnis und Glossar auf der Methodenseite | `guide/examples.test.ts`, `unit/i18n.test.ts`, `e2e/ap03_1.spec.ts` | ✓ |
+| N6 Sprachen | Schlüssel, Platzhalter, keine leeren Texte; Sprachmischung (Funktionswörter fremder Sprachen, unübersetzte Sätze) mit Gegenprobe; Glossar an festen Stellen; Prozentpunkt-Kürzel je Profil; Demotexte | `unit/i18n_seven.test.ts` | ✓ |
+| N6 Sprachen E2E | je Sprache alle Bereiche ohne fehlende Texte, 390 px ohne Überlauf, `lang`-Attribut, axe auf Analyse und Simulation | `e2e/ap03_1.spec.ts` | ✓ (Chromium) |
+| N6 Dokumentation | Regeln und Glossar aus den Quellen erzeugt und aktuell | `unit/docs.test.ts` | ✓ |
 | P01–P05, A01–A04 | Privacy-Filter, Prompt | – | AP04 (Regeln in Policy v1.1) |
 | §10.3 Browser | Firefox, Safari, Edge | – | AP05 (in der Prüfumgebung nur Chromium verfügbar) |
 
-## Ergebnisse (15.12.2026, AP03)
+## Ergebnisse (AP03.1)
 
-Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`, `out/e2e-results.json`, `out/perf-ui.json`, `out/screenshots/`, `out/repro_f05_before_cb1d259.txt`, `out/repro_f05_after.txt`, `out/repro_ap02_1_before_e05c2ca.txt`, `out/repro_ap02_1_after.txt`, `out/repro_f09_before_e6c4ee2.txt`, `out/repro_f09_after.txt`, `out/crosscheck_simulation.md`. Die Zahlen stehen im AP03-Bericht, Abschnitt 7.
+Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`, `out/crosscheck_simulation.md`, `out/crosscheck_insight.md`, `out/e2e-results.json`, `out/perf-ui.json`, `out/screenshots/`, `out/repro_ap03_1_before_23cc59b.txt`, `out/repro_ap03_1_after.txt`, `out/repro_f12_after.txt` sowie die Protokolle früherer Arbeitspakete. Die Zahlen stehen im AP03.1-Bericht, Abschnitt 8.

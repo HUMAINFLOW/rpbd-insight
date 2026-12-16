@@ -1,0 +1,166 @@
+/**
+ * Erzeugt docs/INSIGHT_RULES.md und docs/GLOSSARY.md aus den Quellen (Regelwerk, Sprachkataloge, Glossar).
+ * Aufruf: tsx tools/gen-docs.ts [--check]   (--check: bricht ab, wenn die Dateien nicht dem Stand der Quellen entsprechen)
+ * tests/unit/docs.test.ts prüft dasselbe, damit Dokumentation und Regelwerk nicht auseinanderlaufen.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { GLOSSARY, GLOSSARY_VERSION } from '../src/i18n/glossary';
+import { LANG_CODES, languageInfo } from '../src/i18n/languages';
+import { GENERAL, QCTRL_RATIO, RULES, SMALL_N } from '../src/insight/rules';
+import { INSIGHT_RULES_VERSION } from '../src/insight/types';
+import { DICTS } from '../src/ui/translate';
+
+/** Formale Bedingung und Begründung je Regel (Δ = RPBD_B − RPBD_A; R Spannweite, M Median, Q RPBD_Q). */
+export const RULE_DOC: Readonly<Record<string, { readonly condition: string; readonly rationale: string }>> = {
+  'C-DIR': { condition: 'immer, sobald das Gate passiert ist. Analyse: Einstufung class(Δ, ε); Simulation: Richtung sign(Δ).', rationale: 'Die Beobachtung steht am Anfang und nennt beide Werte, die Differenz und die Einstufungsregel – sonst nichts.' },
+  'C-REL-DOWN': { condition: 'Analyse; Δ < 0 und R_B ≥ R_A.', rationale: 'Aus R_B/M_B < R_A/M_A und R_B ≥ R_A folgt zwingend M_B > M_A: sinkende relative Spreizung bei nicht kleinerer absoluter Spreizung (Paper, Abschnitt Grenzen).' },
+  'C-REL-UP': { condition: 'Analyse; Δ > 0 und R_B ≤ R_A.', rationale: 'Spiegelbild: aus R_B ≤ R_A und steigender RPBD folgt M_B < M_A.' },
+  'C-DECOMP': { condition: 'Δ ≠ 0 und M_A > 0. cf = R_B / M_A; Spannweiteneffekt = cf − RPBD_A; Medianeffekt = RPBD_B − cf.', rationale: 'Exakte additive Zerlegung (Summe = Δ, rationale Arithmetik); sie zeigt, welcher Teil der Veränderung aus Spannweite bzw. Median stammt.' },
+  'C-QCTRL': { condition: `class(Δ) ≠ STABLE und (class(ΔQ) = STABLE oder class(ΔQ) ≠ class(Δ) oder |ΔQ| < ${QCTRL_RATIO.n}/${QCTRL_RATIO.d} · |Δ|).`, rationale: 'Bewegt sich die robuste Größe deutlich schwächer oder anders, tragen vermutlich Randwerte die Veränderung. Formuliert als mögliche Erklärung, ohne Ursache.' },
+  'C-QEXP': { condition: 'Q_A und Q_B verfügbar.', rationale: 'Wer RPBD_Q liest, erfährt, dass es experimentell ist und ab welchem n es berechnet wird.' },
+  'C-SMALLN': { condition: `min(n_A, n_B) < ${SMALL_N}.`, rationale: 'Einzelne Personen bestimmen Minimum, Maximum und Median kleiner Gruppen; entspricht dem Hinweis „unter 10 Beobachtungen“ der Analyse.' },
+  'C-EXCL': { condition: 'ausgeschlossen_A + ausgeschlossen_B > 0.', rationale: 'Ausgeschlossene Zeilen verändern die Grundlage; die Zahl wird genannt.' },
+  'A-PROP': { condition: 'Analyse; class(Δ) = STABLE, R_A ≠ R_B, R_A > 0, M_A > 0. Genannt: R_B/R_A − 1 und M_B/M_A − 1.', rationale: '„Stabil“ wird nicht als „unverändert“ missverstanden.' },
+  'A-COMP': { condition: 'Analyse; dynamische Kohorte; Zugänge + Abgänge > 0 im Zeitraum.', rationale: 'Zusammensetzungseffekt als mögliche Erklärung, nie als Ursache.' },
+  'A-COHORT-DIFF': { condition: 'Analyse; Einzeldaten; class(Δ) ≠ class(Δ der jeweils anderen Kohorte) bei gleichem ε.', rationale: 'Unterschiedliche Einstufung beider Kohorten ist der empirische Hinweis auf Zu- und Abgangseffekte.' },
+  'A-COHORT-SAME': { condition: 'Analyse; Einzeldaten; class(Δ) = class(Δ der anderen Kohorte).', rationale: 'Robustheit gegenüber der Kohortenwahl (Vertiefung).' },
+  'A-FIXCOV': { condition: 'Analyse; feste Kohorte; Mitglieder < ½ der dynamischen n in mindestens einem Jahr (COHORT_LOW_COVERAGE).', rationale: 'Die feste Kohorte beschreibt dann vor allem die Stammbelegschaft.' },
+  'A-MIXED': { condition: 'Analyse; die Jahresschritte im Zeitraum enthalten Konvergenz und Divergenz.', rationale: 'Die Gesamtveränderung verdeckt gegenläufige Schritte.' },
+  'A-BREAK': { condition: 'Analyse; gekennzeichnete Strukturbrüche b mit from < b ≤ to.', rationale: 'Vergleiche über eine geänderte Gruppendefinition sind eingeschränkt.' },
+  'A-GAP': { condition: 'Analyse; Jahre zwischen from und to ohne Beobachtungen.', rationale: 'Der Verlauf in fehlenden Jahren ist unbekannt.' },
+  'A-AGG': { condition: 'Analyse; Datenart Aggregat.', rationale: 'Ohne Einzeldaten keine Prüfung von Zusammensetzung, Kohorten und RPBD_Q.' },
+  'S-PCT': { condition: 'Simulation; Regel prozentual; keine Neueinstellungen.', rationale: 'Proportionalität: nur Rundung je Person und – bei TOTAL – unveränderte Zulagen verändern die RPBD.' },
+  'S-ABS': { condition: 'Simulation; Regel Betrag je Person; keine Neueinstellungen; R_A = R_B.', rationale: 'Verschiebung um einen festen Betrag: gleiche Spannweite, höherer Median, rechnerisch niedrigere RPBD.' },
+  'S-HIRE-OUT': { condition: 'Simulation; Neueinstellungen unter Minimum oder über Maximum des Ist-Jahres (gleiche Entgeltbasis) > 0.', rationale: 'Nennt die Lage der Neueinstellungen und die Spannweite vorher/nachher, ohne Kausalbehauptung.' },
+  'S-HIRE-IN': { condition: 'Simulation; Neueinstellungen > 0, alle innerhalb der bisherigen Spannweite.', rationale: 'Median vorher/nachher; Beiträge von Neueinstellungen und Regel werden nicht getrennt behauptet.' },
+  'S-SUM': { condition: 'Simulation; Modellbetrag Ist > 0. Differenz und relative Veränderung exakt.', rationale: 'Größenordnung der Annahme (FTE-normiert).' },
+  'S-FTE': { condition: 'Simulation; Modellbeträge verfügbar.', rationale: 'Abgrenzung zu Personalkosten und Budget.' }
+};
+
+const GENERAL_DOC: Readonly<Record<string, string>> = {
+  'G-FAIR': 'Analyse und Simulation, sobald mindestens eine Gruppe interpretiert wird. Keine Gleichsetzung sinkender RPBD mit Gerechtigkeit; keine Rechtsbewertung.',
+  'G-HYP': 'Analyse und Simulation, sobald mindestens eine Gruppe interpretiert wird. Erklärungen sind Hypothesen.',
+  'G-SCEN': 'Nur Simulation, sobald mindestens eine Gruppe interpretiert wird. Szenarien sind hypothetisch und keine Empfehlung für einzelne Gehälter.'
+};
+
+const PART_DE: Readonly<Record<string, string>> = { observation: 'Beobachtung', relation: 'Rechnerischer Zusammenhang', explanation: 'Mögliche Erklärung', limitation: 'Methodische Einschränkung' };
+const SCOPE_DE: Readonly<Record<string, string>> = { analysis: 'Analyse', scenario: 'Simulation', both: 'beide' };
+const esc = (s: string): string => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const keysOf = (id: string): string[] => (id === 'C-DIR' || id === 'C-EXCL' ? [`insight.${id}.analysis`, `insight.${id}.scenario`] : [`insight.${id}`]);
+
+export function insightRulesMd(): string {
+  const de = DICTS.de.ui;
+  const en = DICTS.en.ui;
+  const out: string[] = [];
+  out.push(`# RPBD INSIGHT – Interpretationsregeln ${INSIGHT_RULES_VERSION}`);
+  out.push('');
+  out.push('> Erzeugt mit `tsx tools/gen-docs.ts` aus `src/insight/rules.ts`, den Sprachkatalogen und dieser Vorlage. Nicht von Hand ändern; `tests/unit/docs.test.ts` prüft den Gleichstand.');
+  out.push('');
+  out.push('## 1. Grundsätze');
+  out.push('');
+  out.push('- **Lokal und deterministisch.** Reine Funktion `interpret(input)` in `src/insight/` (Schicht hängt nur von `math` ab): keine Uhr, kein Zufall, keine Netzwerk- oder KI-Anbindung. Gleiche Eingaben ergeben gleiche Aussagen in gleicher Reihenfolge.');
+  out.push('- **Faktenmodell.** Jede Kennzahl ist `ok` (Wert), `na` (nicht verfügbar, mit Begründungscodes) oder `suppressed` (durch die Privacy-Schicht unterdrückt). Eine Regel deklariert die Fakten, die sie liest (`requires`), und feuert nur, wenn alle `ok` sind; unterdrückte Fakten können deshalb weder direkt noch über eine Regel in einen Text gelangen.');
+  out.push('- **Gate.** Fehlt die RPBD in A oder B, wird die Gruppe nicht interpretiert; ausgegeben wird nur „keine Interpretation“ mit den Codes der nicht verfügbaren Fakten (unterdrückte Fakten werden nicht als Beleg genannt). Bei einem einzelnen Jahr werden nur Niveau- und Datenqualitätsaussagen erzeugt (L-LEVEL, L-SMALLN, L-EXCL).');
+  out.push('- **Vier Teile.** Jede Aussage gehört genau einem Teil an: Beobachtung, rechnerischer Zusammenhang, mögliche Erklärung, methodische Einschränkung. Reihenfolge je Gruppe: Teile in dieser Folge, innerhalb eines Teils Regelreihenfolge.');
+  out.push('- **Rückführbarkeit.** Jede Aussage trägt ihre Belege (Fakten und Seite A/B/Kontext) und einen Verweis auf das passende Guide-Thema. Zahlen werden exakt (rational) berechnet und erst in der Oberfläche sprachgerecht formatiert.');
+  out.push('- **Grenzen der Aussagen.** Keine unbelegten Kausalaussagen (Erklärungen sind ausdrücklich „mögliche“), keine Rechts- oder Konformitätsbewertung, keine individuellen Gehaltsempfehlungen, keine Gleichsetzung sinkender RPBD mit mehr Gerechtigkeit (G-FAIR steht bei jeder Interpretation).');
+  out.push('- **Kommunikationsansicht (AP04, vorbereitet).** `interpret` lehnt Eingaben der Sicht `communication` ab, sobald absolute Beträge (Median, Spannweite, Modellbeträge) enthalten sind (`InsightPolicyError`, Policy P-04). Die spätere Ansicht kann nur auf freigegebenen, relativen Kennzahlen aufsetzen.');
+  out.push(`- **Versionierung.** Jede Änderung einer Bedingung, einer Schwelle, der Reihenfolge oder der Bedeutung eines Textes erhöht die Version (${INSIGHT_RULES_VERSION}). Schwellen dieser Version: kleine Gruppe n < ${SMALL_N}; Quantilkontrolle |ΔQ| < ${QCTRL_RATIO.n}/${QCTRL_RATIO.d} · |Δ|; Stabilitätstoleranz ε aus den Analyseeinstellungen.`);
+  out.push('');
+  out.push('## 2. Regeln');
+  out.push('');
+  out.push('Δ = RPBD_B − RPBD_A (Analyse: A = Anfangsjahr, B = Endjahr; Simulation: A = Ist-Jahr, B = Szenario). R = Spannweite, M = Median, Q = RPBD_Q, class(·, ε) = Einstufung wie in der Analyse.');
+  out.push('');
+  out.push('| Regel | Teil | Ebene | Bereich | Liest (requires) | Belege zusätzlich | Guide |');
+  out.push('|---|---|---|---|---|---|---|');
+  for (const r of RULES) out.push(`| ${r.id} | ${PART_DE[r.part]} | ${r.level === 'summary' ? 'Zusammenfassung' : 'Vertiefung'} | ${SCOPE_DE[r.scope]} | ${r.requires.join(', ') || '–'} | ${(r.cites ?? []).join(', ') || '–'} | ${r.guide ?? '–'} |`);
+  out.push('');
+  for (const r of RULES) {
+    const d = RULE_DOC[r.id];
+    out.push(`### ${r.id}`);
+    out.push('');
+    out.push(`- **Bedingung:** ${d?.condition ?? '(fehlt)'}`);
+    out.push(`- **Begründung:** ${d?.rationale ?? '(fehlt)'}`);
+    for (const k of keysOf(r.id)) {
+      out.push(`- **DE** \`${k}\`: ${de[k]}`);
+      out.push(`- **EN** \`${k}\`: ${en[k]}`);
+    }
+    out.push('');
+  }
+  out.push('## 3. Allgemeine Hinweise und Sonderfälle');
+  out.push('');
+  for (const g of GENERAL) {
+    out.push(`### ${g.id} (${SCOPE_DE[g.scope]})`);
+    out.push('');
+    out.push(`- **Bedingung:** ${GENERAL_DOC[g.id]}`);
+    out.push(`- **DE:** ${de[`insight.${g.id}`]}`);
+    out.push(`- **EN:** ${en[`insight.${g.id}`]}`);
+    out.push('');
+  }
+  for (const id of ['NA', 'L-LEVEL', 'L-SMALLN', 'L-EXCL']) {
+    out.push(`### ${id}`);
+    out.push('');
+    out.push(`- **Bedingung:** ${id === 'NA' ? 'RPBD in A oder B nicht verfügbar (Gate).' : id === 'L-LEVEL' ? 'nur ein Jahr gewählt; RPBD verfügbar.' : id === 'L-SMALLN' ? `nur ein Jahr; n < ${SMALL_N}.` : 'nur ein Jahr; ausgeschlossene Beobachtungen > 0.'}`);
+    out.push(`- **DE:** ${de[`insight.${id}`]}`);
+    out.push(`- **EN:** ${en[`insight.${id}`]}`);
+    out.push('');
+  }
+  out.push('## 4. Prüfung');
+  out.push('');
+  out.push('- `tests/insight/insight.test.ts`: Paper-Beispiel, Gate, Demodaten, Simulation, Determinismus, Unterdrückungseigenschaft (300 zufällige Fälle: kein unterdrückter Fakt erscheint in Parametern oder Belegen), Kommunikationsansicht.');
+  out.push('- `tests/fixtures/insight_cases.json`: 20 synthetische Fälle X01–X20 mit von Hand hergeleiteten erwarteten Aussagen und Hinweisen.');
+  out.push('- `tools/compare-insight.py`: unabhängige Python-Implementierung derselben Regeln; Dreifachvergleich Erwartung = Python = TypeScript (`npm run crosscheck`, Protokoll `out/crosscheck_insight.md`).');
+  out.push('- Alle Texte liegen in sieben Sprachen vor; `tests/unit/i18n_seven.test.ts` prüft Schlüssel, Platzhalter, Sprachmischung und Glossar.');
+  out.push('');
+  return out.join('\n');
+}
+
+export function glossaryMd(): string {
+  const out: string[] = [];
+  out.push(`# RPBD INSIGHT – Mehrsprachiges Fachglossar ${GLOSSARY_VERSION}`);
+  out.push('');
+  out.push('> Erzeugt mit `tsx tools/gen-docs.ts` aus `src/i18n/glossary.ts`. Nicht von Hand ändern.');
+  out.push('');
+  out.push('Eine Quelle für alle sieben Sprachen der Oberfläche. Die Sprachkataloge verwenden diese Begriffe; `tests/unit/i18n_seven.test.ts` prüft das an den genannten Katalogstellen (Wortstamm, damit Flexion erlaubt ist). Die Begriffe für HR, ES, NL, FR und IT sind vor einer Veröffentlichung durch muttersprachliche Fachleute zu prüfen.');
+  out.push('');
+  out.push(`| Kennung | ${LANG_CODES.map((l) => `${languageInfo(l).native} (${l})`).join(' | ')} | geprüft in |`);
+  out.push(`|---|${LANG_CODES.map(() => '---').join('|')}|---|`);
+  for (const g of GLOSSARY) out.push(`| ${g.id} | ${LANG_CODES.map((l) => esc(g.terms[l])).join(' | ')} | ${g.usedIn.map((k) => `\`${k}\``).join(', ')} |`);
+  out.push('');
+  out.push('## Zahlen- und Einheitenprofile');
+  out.push('');
+  out.push('Formate nach CLDR 48 (geprüft gegen `Intl` in `tests/unit/i18n.test.ts`). Prozentpunkt-Kürzel je Sprache aus dem Formatprofil; `tests/unit/i18n_seven.test.ts` prüft, dass die Kataloge genau dieses Kürzel verwenden.');
+  out.push('');
+  out.push('| Sprache | Dezimalzeichen | Gruppierung | Mindestgruppierung (Stellen) | Prozent | Prozentpunkt | Währung |');
+  out.push('|---|---|---|---|---|---|---|');
+  const show = (s: string): string => (s === ' ' ? 'geschütztes Leerzeichen' : s === ' ' ? 'schmales geschütztes Leerzeichen' : s === '' ? '(ohne)' : `„${s}“`);
+  for (const l of LANG_CODES) {
+    const n = languageInfo(l).number;
+    const cur = n.currency === 'prefix' ? '€1' : n.currency === 'prefixSpaced' ? '€ 1' : '1 €';
+    out.push(`| ${languageInfo(l).native} | ${show(n.decimal)} | ${show(n.group)} | ${n.minGroupingDigits} | 12${n.decimal}5${n.percentGap === '' ? '' : ' '}% | ${n.percentPoint.replace(/ /g, ' ')} | ${cur} |`);
+  }
+  out.push('');
+  return out.join('\n');
+}
+
+const files: readonly [string, () => string][] = [
+  ['docs/INSIGHT_RULES.md', insightRulesMd],
+  ['docs/GLOSSARY.md', glossaryMd]
+];
+
+if (process.argv[1]?.endsWith('gen-docs.ts')) {
+  const check = process.argv.includes('--check');
+  let stale = 0;
+  for (const [path, gen] of files) {
+    const text = gen();
+    if (check) {
+      const cur = readFileSync(path, 'utf8');
+      if (cur !== text) {
+        console.error(`veraltet: ${path}`);
+        stale++;
+      }
+    } else writeFileSync(path, text);
+  }
+  if (stale) process.exit(1);
+  console.log(check ? 'Dokumentation aktuell' : `geschrieben: ${files.map((f) => f[0]).join(', ')}`);
+}
