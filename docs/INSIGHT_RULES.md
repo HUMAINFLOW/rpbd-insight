@@ -1,4 +1,4 @@
-# RPBD INSIGHT – Interpretationsregeln RPBD-INSIGHT-RULES-1
+# RPBD INSIGHT – Interpretationsregeln RPBD-INSIGHT-RULES-2
 
 > Erzeugt mit `tsx tools/gen-docs.ts` aus `src/insight/rules.ts`, den Sprachkatalogen und dieser Vorlage. Nicht von Hand ändern; `tests/unit/docs.test.ts` prüft den Gleichstand.
 
@@ -11,7 +11,7 @@
 - **Rückführbarkeit.** Jede Aussage trägt ihre Belege (Fakten und Seite A/B/Kontext) und einen Verweis auf das passende Guide-Thema. Zahlen werden exakt (rational) berechnet und erst in der Oberfläche sprachgerecht formatiert.
 - **Grenzen der Aussagen.** Keine unbelegten Kausalaussagen (Erklärungen sind ausdrücklich „mögliche“), keine Rechts- oder Konformitätsbewertung, keine individuellen Gehaltsempfehlungen, keine Gleichsetzung sinkender RPBD mit mehr Gerechtigkeit (G-FAIR steht bei jeder Interpretation).
 - **Kommunikationsansicht (AP04, vorbereitet).** `interpret` lehnt Eingaben der Sicht `communication` ab, sobald absolute Beträge (Median, Spannweite, Modellbeträge) enthalten sind (`InsightPolicyError`, Policy P-04). Die spätere Ansicht kann nur auf freigegebenen, relativen Kennzahlen aufsetzen.
-- **Versionierung.** Jede Änderung einer Bedingung, einer Schwelle, der Reihenfolge oder der Bedeutung eines Textes erhöht die Version (RPBD-INSIGHT-RULES-1). Schwellen dieser Version: kleine Gruppe n < 10; Quantilkontrolle |ΔQ| < 1/2 · |Δ|; Stabilitätstoleranz ε aus den Analyseeinstellungen.
+- **Versionierung.** Jede Änderung einer Bedingung, einer Schwelle, der Reihenfolge oder der Bedeutung eines Textes erhöht die Version (RPBD-INSIGHT-RULES-2). Schwellen dieser Version: kleine Gruppe n < 10; Gegenüberstellung RPBD/RPBD_Q |ΔQ| < 1/2 · |Δ| (heuristisch, kein Nachweis); Stabilitätstoleranz ε aus den Analyseeinstellungen.
 
 ## 2. Regeln
 
@@ -23,11 +23,15 @@
 | C-REL-DOWN | Rechnerischer Zusammenhang | Zusammenfassung | Analyse | a.rpbd, b.rpbd, a.range, b.range, a.median, b.median | – | spread |
 | C-REL-UP | Rechnerischer Zusammenhang | Zusammenfassung | Analyse | a.rpbd, b.rpbd, a.range, b.range, a.median, b.median | – | spread |
 | C-DECOMP | Rechnerischer Zusammenhang | Vertiefung | beide | a.rpbd, b.rpbd, a.range, b.range, a.median, b.median | – | rpbd |
-| C-QCTRL | Mögliche Erklärung | Zusammenfassung | beide | a.rpbd, b.rpbd, a.quantile, b.quantile | – | rpbdQ |
+| C-QDIFF | Beobachtung | Zusammenfassung | beide | a.rpbd, b.rpbd, a.quantile, b.quantile | – | rpbdQ |
+| C-QMED | Rechnerischer Zusammenhang | Zusammenfassung | beide | a.rpbd, b.rpbd, a.range, b.range, a.median, b.median, a.quantile, b.quantile | – | spread |
+| C-QEDGE | Mögliche Erklärung | Zusammenfassung | beide | a.rpbd, b.rpbd, a.range, b.range, a.median, b.median, a.quantile, b.quantile | – | rpbdQ |
+| C-QLIM | Methodische Einschränkung | Zusammenfassung | beide | a.rpbd, b.rpbd, a.quantile, b.quantile | – | rpbdQ |
 | C-QEXP | Methodische Einschränkung | Vertiefung | beide | a.quantile, b.quantile | – | rpbdQ |
 | C-SMALLN | Methodische Einschränkung | Zusammenfassung | beide | a.n, b.n | – | median |
 | C-EXCL | Methodische Einschränkung | Zusammenfassung | beide | a.excluded, b.excluded | – | basis |
-| A-PROP | Rechnerischer Zusammenhang | Vertiefung | Analyse | a.rpbd, b.rpbd, a.range, b.range, a.median, b.median | – | tolerance |
+| A-PROP | Rechnerischer Zusammenhang | Vertiefung | Analyse | a.rpbd, b.rpbd, a.range, b.range, a.median, b.median | – | spread |
+| A-STAB | Rechnerischer Zusammenhang | Vertiefung | Analyse | a.rpbd, b.rpbd, a.range, b.range, a.median, b.median | – | tolerance |
 | A-COMP | Mögliche Erklärung | Zusammenfassung | Analyse | a.rpbd, b.rpbd, context.joined, context.left | – | cohorts |
 | A-COHORT-DIFF | Mögliche Erklärung | Zusammenfassung | Analyse | a.rpbd, b.rpbd, context.otherCohortDelta | – | cohorts |
 | A-COHORT-SAME | Rechnerischer Zusammenhang | Vertiefung | Analyse | a.rpbd, b.rpbd, context.otherCohortDelta | – | cohorts |
@@ -56,8 +60,8 @@
 
 - **Bedingung:** Analyse; Δ < 0 und R_B ≥ R_A.
 - **Begründung:** Aus R_B/M_B < R_A/M_A und R_B ≥ R_A folgt zwingend M_B > M_A: sinkende relative Spreizung bei nicht kleinerer absoluter Spreizung (Paper, Abschnitt Grenzen).
-- **DE** `insight.C-REL-DOWN`: Die relative Spreizung ist gesunken, obwohl die Spannweite nicht kleiner wurde ({rangeA} → {rangeB}). Rechnerisch ist das nur möglich, weil der Median stärker stieg ({medianA} → {medianB}). Die absoluten Abstände sind nicht geschrumpft.
-- **EN** `insight.C-REL-DOWN`: Relative spread fell although the range did not shrink ({rangeA} → {rangeB}). Arithmetically this is only possible because the median rose more strongly ({medianA} → {medianB}). The absolute gaps did not narrow.
+- **DE** `insight.C-REL-DOWN`: Die relative Spreizung ist gesunken, obwohl die Spannweite nicht kleiner wurde ({rangeA} → {rangeB}). Rechnerisch ist das nur möglich, weil der Median stärker stieg ({medianA} → {medianB}). Die Spannweite in Euro ist nicht kleiner geworden.
+- **EN** `insight.C-REL-DOWN`: Relative spread fell although the range did not shrink ({rangeA} → {rangeB}). Arithmetically this is only possible because the median rose more strongly ({medianA} → {medianB}). The range in euros did not shrink.
 
 ### C-REL-UP
 
@@ -73,12 +77,33 @@
 - **DE** `insight.C-DECOMP`: Zerlegung der Veränderung: Spannweiteneffekt {rangeEffect}, Medianeffekt {medianEffect}. Der Spannweiteneffekt ist die Veränderung bei altem Median: Spannweite {rangeB} geteilt durch Median {medianA} ergäbe {cf}. Beide Effekte ergeben zusammen genau die Veränderung der RPBD.
 - **EN** `insight.C-DECOMP`: Decomposition of the change: range effect {rangeEffect}, median effect {medianEffect}. The range effect is the change at the old median: range {rangeB} divided by median {medianA} would give {cf}. Together both effects add up exactly to the change in RPBD.
 
-### C-QCTRL
+### C-QDIFF
 
-- **Bedingung:** class(Δ) ≠ STABLE und (class(ΔQ) = STABLE oder class(ΔQ) ≠ class(Δ) oder |ΔQ| < 1/2 · |Δ|).
-- **Begründung:** Bewegt sich die robuste Größe deutlich schwächer oder anders, tragen vermutlich Randwerte die Veränderung. Formuliert als mögliche Erklärung, ohne Ursache.
-- **DE** `insight.C-QCTRL`: Die robuste Kontrollgröße RPBD_Q veränderte sich schwächer oder in andere Richtung ({qA} → {qB}, {qDelta}) als die RPBD ({delta}). Das deutet darauf hin, dass vor allem einzelne Werte an den Rändern die Veränderung tragen. Warum diese Werte sich verändert haben, lässt sich daraus nicht ablesen.
-- **EN** `insight.C-QCTRL`: The robust control measure RPBD_Q changed less or in another direction ({qA} → {qB}, {qDelta}) than the RPBD ({delta}). This suggests that the change is driven mainly by single values at the edges. Why those values changed cannot be read from this.
+- **Bedingung:** class(Δ) ≠ STABLE und (class(ΔQ) = STABLE oder class(ΔQ) ≠ class(Δ) oder |ΔQ| < 1/2 · |Δ|) – im Folgenden „qdiff“.
+- **Begründung:** F-13: Die unterschiedliche Entwicklung von RPBD und RPBD_Q wird zunächst nur beobachtet. Die Schwelle ½ ist eine explorative, versionierte Heuristik (Abnahme AP03.1), kein Nachweis eines Rand- oder Ausreißereffekts.
+- **DE** `insight.C-QDIFF`: RPBD und RPBD_Q entwickelten sich unterschiedlich: Die RPBD veränderte sich um {delta}, RPBD_Q von {qA} auf {qB} ({qDelta}).
+- **EN** `insight.C-QDIFF`: RPBD and RPBD_Q developed differently: the RPBD changed by {delta}, RPBD_Q from {qA} to {qB} ({qDelta}).
+
+### C-QMED
+
+- **Bedingung:** qdiff; R und M beider Seiten verfügbar; M_A > 0; |Medianeffekt| ≥ |Spannweiteneffekt| (Zerlegung wie C-DECOMP). Genannt: beide Effekte, R_A und R_B.
+- **Begründung:** F-13: Überwiegt rechnerisch die Medianveränderung (etwa bei unveränderter Spannweite), ist die abweichende Entwicklung von RPBD_Q kein Hinweis auf Werte an den Rändern; das wird ausdrücklich gesagt.
+- **DE** `insight.C-QMED`: Rechnerisch ist der Medianeffekt ({medianEffect}) mindestens so groß wie der Spannweiteneffekt ({rangeEffect}; Spannweite {rangeA} → {rangeB}). Die abweichende Entwicklung von RPBD_Q lässt sich deshalb nicht als Hinweis auf Werte an den Rändern der Verteilung lesen.
+- **EN** `insight.C-QMED`: Arithmetically, the median effect ({medianEffect}) is at least as large as the range effect ({rangeEffect}; range {rangeA} → {rangeB}). The different development of RPBD_Q can therefore not be read as an indication of values at the edges of the distribution.
+
+### C-QEDGE
+
+- **Bedingung:** qdiff; R und M beider Seiten verfügbar; M_A > 0; |Spannweiteneffekt| > |Medianeffekt|.
+- **Begründung:** Nur wenn die Zerlegung eine Veränderung der Spannweite (also von Minimum oder Maximum) als größeren Anteil ausweist, wird eine Veränderung an den Rändern als mögliche Erklärung genannt – ausdrücklich ohne Zuschreibung zu einzelnen Werten.
+- **DE** `insight.C-QEDGE`: Möglich ist, dass Veränderungen an den Rändern der Verteilung (Minimum oder Maximum) die Entwicklung prägen: Rechnerisch ist der Spannweiteneffekt ({rangeEffect}) größer als der Medianeffekt ({medianEffect}), und RPBD_Q, das die Ränder ausblendet, entwickelte sich schwächer oder anders. Ob einzelne untypische Werte dafür verantwortlich sind, lässt sich aus diesen Kennzahlen nicht feststellen.
+- **EN** `insight.C-QEDGE`: It is possible that changes at the edges of the distribution (minimum or maximum) shape the development: arithmetically, the range effect ({rangeEffect}) is larger than the median effect ({medianEffect}), and RPBD_Q, which leaves out the edges, developed less strongly or differently. Whether single atypical values are responsible cannot be determined from these measures.
+
+### C-QLIM
+
+- **Bedingung:** qdiff.
+- **Begründung:** F-13: Die Grenze der Gegenüberstellung steht immer dabei: heuristische Schwelle, kein Nachweis; Ursachen lassen sich aus diesen Kennzahlen nicht bestimmen.
+- **DE** `insight.C-QLIM`: Die Gegenüberstellung von RPBD und RPBD_Q beruht auf einer heuristischen Schwelle (RPBD_Q stabil, anders eingestuft oder weniger als halb so stark verändert) und weist keinen Rand- oder Ausreißereffekt nach. Ursachen lassen sich aus diesen Kennzahlen nicht bestimmen.
+- **EN** `insight.C-QLIM`: The comparison of RPBD and RPBD_Q rests on a heuristic threshold (RPBD_Q stable, classified differently or changed less than half as much) and does not prove an edge or outlier effect. Causes cannot be determined from these measures.
 
 ### C-QEXP
 
@@ -105,24 +130,31 @@
 
 ### A-PROP
 
-- **Bedingung:** Analyse; class(Δ) = STABLE, R_A ≠ R_B, R_A > 0, M_A > 0. Genannt: R_B/R_A − 1 und M_B/M_A − 1.
-- **Begründung:** „Stabil“ wird nicht als „unverändert“ missverstanden.
-- **DE** `insight.A-PROP`: „Stabil“ heißt nicht, dass sich nichts verändert hat: Spannweite ({rangeRel}) und Median ({medianRel}) haben sich annähernd im gleichen Verhältnis verändert.
-- **EN** `insight.A-PROP`: “Stable” does not mean nothing changed: the range ({rangeRel}) and the median ({medianRel}) changed in roughly the same proportion.
+- **Bedingung:** Analyse; Δ = 0 exakt (rationale Arithmetik), R_A ≠ R_B, R_A > 0, M_A > 0. Genannt: R_B/R_A − 1 (= M_B/M_A − 1).
+- **Begründung:** F-14: Proportionalität wird nur behauptet, wenn sie rechnerisch nachgewiesen ist – bei exakt gleicher RPBD und veränderter Spannweite haben sich Spannweite und Median exakt im gleichen Verhältnis verändert.
+- **DE** `insight.A-PROP`: Spannweite und Median veränderten sich exakt im gleichen Verhältnis ({rel}); deshalb ist die RPBD unverändert.
+- **EN** `insight.A-PROP`: Range and median changed in exactly the same proportion ({rel}); this is why the RPBD is unchanged.
+
+### A-STAB
+
+- **Bedingung:** Analyse; class(Δ) = STABLE, M_A > 0, nicht die Bedingung von A-PROP, und R_A ≠ R_B oder M_A ≠ M_B. Genannt: ε, R_A, R_B, M_A, M_B, M_B/M_A − 1 und – nur bei R_A > 0 – R_B/R_A − 1 (sonst Textvariante ohne relative Spannweitenänderung).
+- **Begründung:** F-14: „Stabil“ heißt nur |Δ| ≤ ε. Spannweite und Median werden mit ihren tatsächlichen Veränderungen genannt, statt aus der Stabilität eine Proportionalität abzuleiten.
+- **DE** `insight.A-STAB`: „Stabil“ heißt nur, dass sich die RPBD um höchstens ±{eps} verändert hat – nicht, dass Spannweite und Median gleich blieben oder sich im gleichen Verhältnis veränderten: Spannweite {rangeA} → {rangeB} ({rangeRel}), Median {medianA} → {medianB} ({medianRel}).
+- **EN** `insight.A-STAB`: “Stable” only means that the RPBD changed by at most ±{eps} – not that range and median stayed the same or changed in the same proportion: range {rangeA} → {rangeB} ({rangeRel}), median {medianA} → {medianB} ({medianRel}).
 
 ### A-COMP
 
 - **Bedingung:** Analyse; dynamische Kohorte; Zugänge + Abgänge > 0 im Zeitraum.
-- **Begründung:** Zusammensetzungseffekt als mögliche Erklärung, nie als Ursache.
-- **DE** `insight.A-COMP`: Die Zusammensetzung hat sich zwischen {from} und {to} verändert (Zugänge: {joined}, Abgänge: {left}). Ein Teil der Veränderung kann auf diese Wechsel zurückgehen statt auf veränderte Vergütungen derselben Personen.
-- **EN** `insight.A-COMP`: The composition changed between {from} and {to} (joiners: {joined}, leavers: {left}). Part of the change may stem from these movements rather than from changed pay of the same people.
+- **Begründung:** Zusammensetzungseffekt als mögliche Erklärung, nie als Ursache. Zu- und Abgänge sind Personen, die in den Daten der Gruppe neu bzw. nicht mehr beobachtet werden – nicht notwendig Ein- oder Austritte im Unternehmen (auch Gruppenwechsel, fehlende Datensätze); der Text sagt das ausdrücklich (Präzisierung AP04).
+- **DE** `insight.A-COMP`: Die Zusammensetzung hat sich zwischen {from} und {to} verändert (neu beobachtet: {joined}, nicht mehr beobachtet: {left}). Gemeint sind Personen, die in den Daten dieser Gruppe hinzukommen oder fehlen – nicht notwendig Ein- oder Austritte im Unternehmen, sondern etwa auch Gruppenwechsel oder fehlende Datensätze. Ein Teil der Veränderung kann auf diese Wechsel zurückgehen statt auf veränderte Vergütungen derselben Personen.
+- **EN** `insight.A-COMP`: The composition changed between {from} and {to} (newly observed: {joined}, no longer observed: {left}). These are people who appear in or disappear from this group’s data – not necessarily hires or exits of the organisation, but also, for example, group changes or missing records. Part of the change may stem from these movements rather than from changed pay of the same people.
 
 ### A-COHORT-DIFF
 
 - **Bedingung:** Analyse; Einzeldaten; class(Δ) ≠ class(Δ der jeweils anderen Kohorte) bei gleichem ε.
-- **Begründung:** Unterschiedliche Einstufung beider Kohorten ist der empirische Hinweis auf Zu- und Abgangseffekte.
-- **DE** `insight.A-COHORT-DIFF`: Die andere Kohortensicht kommt zu einem anderen Ergebnis: In der {cohort} ergibt sich {cls}, in der jeweils anderen Kohorte {otherDelta} ({otherCls}). Unterschiede zwischen dynamischer und fester Kohorte sprechen für einen Einfluss von Zu- und Abgängen.
-- **EN** `insight.A-COHORT-DIFF`: The other cohort view leads to a different result: the {cohort} shows {cls}, the other cohort {otherDelta} ({otherCls}). Differences between the dynamic and the fixed cohort point to an influence of joiners and leavers.
+- **Begründung:** Beide Kohorten unterscheiden sich rechnerisch nur durch die nicht in allen Jahren beobachteten Personen; die unterschiedliche Einstufung zeigt, dass deren Hinzukommen oder Fehlen die Entwicklung mitbestimmen kann.
+- **DE** `insight.A-COHORT-DIFF`: Die andere Kohortensicht kommt zu einem anderen Ergebnis: In der {cohort} ergibt sich {cls}, in der jeweils anderen Kohorte {otherDelta} ({otherCls}). Rechnerisch unterscheiden sich beide Sichten nur durch die Personen, die nicht in allen Jahren in den Daten der Gruppe beobachtet wurden; ihr Hinzukommen oder Fehlen kann die Entwicklung mitbestimmen.
+- **EN** `insight.A-COHORT-DIFF`: The other cohort view leads to a different result: the {cohort} shows {cls}, the other cohort {otherDelta} ({otherCls}). Arithmetically, the two views differ only by the people who were not observed in the group’s data in every year; their appearing or disappearing can shape the development.
 
 ### A-COHORT-SAME
 
@@ -134,9 +166,9 @@
 ### A-FIXCOV
 
 - **Bedingung:** Analyse; feste Kohorte; Mitglieder < ½ der dynamischen n in mindestens einem Jahr (COHORT_LOW_COVERAGE).
-- **Begründung:** Die feste Kohorte beschreibt dann vor allem die Stammbelegschaft.
-- **DE** `insight.A-FIXCOV`: Die feste Kohorte umfasst nur {members} Personen und in mindestens einem Jahr weniger als die Hälfte der Gruppe. Sie beschreibt dann vor allem die durchgehend beschäftigten Personen, nicht die ganze Gruppe.
-- **EN** `insight.A-FIXCOV`: The fixed cohort contains only {members} people and in at least one year less than half of the group. It then mainly describes the people employed throughout, not the whole group.
+- **Begründung:** Die feste Kohorte beschreibt dann vor allem die durchgehend in den Daten der Gruppe beobachteten Personen.
+- **DE** `insight.A-FIXCOV`: Die feste Kohorte umfasst nur {members} Personen und in mindestens einem Jahr weniger als die Hälfte der Gruppe. Sie beschreibt dann vor allem die Personen, die in allen Jahren in den Daten der Gruppe beobachtet wurden, nicht die ganze Gruppe.
+- **EN** `insight.A-FIXCOV`: The fixed cohort contains only {members} people and in at least one year less than half of the group. It then mainly describes the people observed in the group’s data in every year, not the whole group.
 
 ### A-MIXED
 
@@ -175,24 +207,24 @@
 
 ### S-ABS
 
-- **Bedingung:** Simulation; Regel Betrag je Person; keine Neueinstellungen; R_A = R_B.
-- **Begründung:** Verschiebung um einen festen Betrag: gleiche Spannweite, höherer Median, rechnerisch niedrigere RPBD.
+- **Bedingung:** Simulation; Regel Betrag je Person; keine Neueinstellungen; R_A = R_B; R_A > 0.
+- **Begründung:** Verschiebung um einen festen Betrag: gleiche Spannweite, höherer Median, rechnerisch niedrigere RPBD. Bei Spannweite 0 bleibt die RPBD 0; dann entfällt die Aussage (Durchsicht AP04).
 - **DE** `insight.S-ABS`: Ein gleicher Betrag für alle verschiebt alle Vergütungen um denselben Wert: Die Spannweite bleibt {range}, der Median steigt von {medianA} auf {medianB}. Bei gleicher Spannweite und höherem Median sinkt die RPBD rechnerisch, obwohl die absoluten Abstände gleich bleiben.
 - **EN** `insight.S-ABS`: The same amount for everyone shifts all pay by the same value: the range stays {range}, the median rises from {medianA} to {medianB}. With an unchanged range and a higher median the RPBD falls arithmetically, although the absolute gaps stay the same.
 
 ### S-HIRE-OUT
 
 - **Bedingung:** Simulation; Neueinstellungen unter Minimum oder über Maximum des Ist-Jahres (gleiche Entgeltbasis) > 0.
-- **Begründung:** Nennt die Lage der Neueinstellungen und die Spannweite vorher/nachher, ohne Kausalbehauptung.
-- **DE** `insight.S-HIRE-OUT`: Neueinstellungen außerhalb der bisherigen Spannweite des Ist-Jahres: {below} darunter, {above} darüber. Die Spannweite verändert sich von {rangeA} auf {rangeB}.
-- **EN** `insight.S-HIRE-OUT`: New hires outside the previous range of the actual year: {below} below, {above} above. The range changes from {rangeA} to {rangeB}.
+- **Begründung:** Nennt die Lage der Neueinstellungen und die Spannweite vorher/nachher, ohne Kausalbehauptung. Durchsicht AP04: neutrale Gegenüberstellung statt „verändert sich“ (bei einer Betragsregel kann die Spannweite trotz Neueinstellung über dem bisherigen Maximum gleich bleiben); Anteile von Neueinstellungen und Regel werden ausdrücklich nicht getrennt.
+- **DE** `insight.S-HIRE-OUT`: Neueinstellungen außerhalb der bisherigen Spannweite des Ist-Jahres: {below} darunter, {above} darüber. Spannweite im Ist-Jahr {rangeA}, im Szenario {rangeB}. Die Anteile von Neueinstellungen und einer etwaigen Anpassungsregel daran werden nicht getrennt ausgewiesen.
+- **EN** `insight.S-HIRE-OUT`: New hires outside the previous range of the actual year: {below} below, {above} above. Range {rangeA} in the actual year, {rangeB} in the scenario. The shares of the new hires and of any adjustment rule in this are not shown separately.
 
 ### S-HIRE-IN
 
 - **Bedingung:** Simulation; Neueinstellungen > 0, alle innerhalb der bisherigen Spannweite.
-- **Begründung:** Median vorher/nachher; Beiträge von Neueinstellungen und Regel werden nicht getrennt behauptet.
-- **DE** `insight.S-HIRE-IN`: Alle Neueinstellungen ({hires}) liegen innerhalb der bisherigen Spannweite des Ist-Jahres. Der Median verändert sich von {medianA} auf {medianB}; dazu tragen die Neueinstellungen und eine Anpassungsregel gemeinsam bei.
-- **EN** `insight.S-HIRE-IN`: All new hires ({hires}) lie within the previous range of the actual year. The median changes from {medianA} to {medianB}; the new hires and any adjustment rule contribute to this together.
+- **Begründung:** Median vorher/nachher; Beiträge von Neueinstellungen und Regel werden nicht getrennt. Durchsicht AP04: keine Behauptung einer gemeinsamen Wirkung (auch ohne Anpassungsregel zutreffend) und keine behauptete Veränderung bei gleichem Median.
+- **DE** `insight.S-HIRE-IN`: Alle Neueinstellungen ({hires}) liegen innerhalb der bisherigen Spannweite des Ist-Jahres. Median im Ist-Jahr {medianA}, im Szenario {medianB}. Die Anteile von Neueinstellungen und einer etwaigen Anpassungsregel daran werden nicht getrennt ausgewiesen.
+- **EN** `insight.S-HIRE-IN`: All new hires ({hires}) lie within the previous range of the actual year. Median {medianA} in the actual year, {medianB} in the scenario. The shares of the new hires and of any adjustment rule in this are not shown separately.
 
 ### S-SUM
 
@@ -254,7 +286,8 @@
 
 ## 4. Prüfung
 
+- `tests/regression/ap04_f13_f14.test.ts`: Reproduktion F-13 (Simulation und Analyse) und F-14 über die vollständige Rechenkette, Grenzfälle und Eigenschaftstests (Proportionalität nur bei Δ = 0; Erklärung über die Ränder nur bei überwiegendem Spannweiteneffekt).
 - `tests/insight/insight.test.ts`: Paper-Beispiel, Gate, Demodaten, Simulation, Determinismus, Unterdrückungseigenschaft (300 zufällige Fälle: kein unterdrückter Fakt erscheint in Parametern oder Belegen), Kommunikationsansicht.
-- `tests/fixtures/insight_cases.json`: 20 synthetische Fälle X01–X20 mit von Hand hergeleiteten erwarteten Aussagen und Hinweisen.
+- `tests/fixtures/insight_cases.json`: 31 synthetische Fälle X01–X31 mit von Hand hergeleiteten erwarteten Aussagen und Hinweisen (X21–X31: Regression F-13/F-14 und Grenzfälle).
 - `tools/compare-insight.py`: unabhängige Python-Implementierung derselben Regeln; Dreifachvergleich Erwartung = Python = TypeScript (`npm run crosscheck`, Protokoll `out/crosscheck_insight.md`).
 - Alle Texte liegen in sieben Sprachen vor; `tests/unit/i18n_seven.test.ts` prüft Schlüssel, Platzhalter, Sprachmischung und Glossar.

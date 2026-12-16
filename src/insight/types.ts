@@ -6,7 +6,7 @@
  */
 import type { Rational } from '../math/rational';
 
-export const INSIGHT_RULES_VERSION = 'RPBD-INSIGHT-RULES-1' as const;
+export const INSIGHT_RULES_VERSION = 'RPBD-INSIGHT-RULES-2' as const;
 
 /** Sicht: Analystenansicht (vertraulich, lokal) oder künftige Kommunikationsansicht (nur freigegebene Fakten, AP04). */
 export type InsightView = 'analyst' | 'communication';

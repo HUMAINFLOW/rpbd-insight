@@ -33,21 +33,20 @@ input.adopt	Preuzmi kao {value}
 input.foreignFormat	Ovaj je unos napravljen u formatu brojeva „{language}” i u njemu nije valjan. Unesite ga ponovno u trenutačnom formatu.
 insight.A-AGG	Agregirani unos: RPBD se temelji na unesenim vrijednostima minimuma, medijana i maksimuma. Sastav, kohorte i RPBD_Q s njima se ne mogu provjeriti.
 insight.A-BREAK	Označen strukturni lom ({years}). Usporedbe preko strukturnog loma imaju samo ograničenu vrijednost.
-insight.A-COHORT-DIFF	Drugi prikaz kohorte dovodi do drukčijeg rezultata: {cohort} – {cls}; druga kohorta – {otherDelta} ({otherCls}). Razlike između dinamičke i fiksne kohorte upućuju na utjecaj dolazaka i odlazaka.
+insight.A-COHORT-DIFF	Drugi prikaz kohorte dovodi do drukčijeg rezultata: {cohort} – {cls}; druga kohorta – {otherDelta} ({otherCls}). Računski se oba prikaza razlikuju samo po osobama koje nisu opažene u podacima skupine u svim godinama; njihovo pojavljivanje ili izostanak može utjecati na kretanje.
 insight.A-COHORT-SAME	Druga kohorta u istom razdoblju ima isto razvrstavanje ({otherDelta}). Razvrstavanje stoga ne ovisi o odabiru kohorte.
-insight.A-COMP	Sastav se promijenio između {from}. i {to}. (dolasci: {joined}, odlasci: {left}). Dio promjene može proizlaziti iz tih kretanja, a ne iz promijenjenih plaća istih osoba.
-insight.A-FIXCOV	Fiksna kohorta obuhvaća samo {members} osoba i u najmanje jednoj godini manje od polovice skupine. Tada prije svega opisuje osobe zaposlene tijekom cijelog razdoblja, a ne cijelu skupinu.
+insight.A-COMP	Sastav se promijenio između {from}. i {to}. (novo opaženi: {joined}, više ne opaženi: {left}). Riječ je o osobama koje se u podacima ove skupine pojavljuju ili nedostaju – to nisu nužno zapošljavanja ili odlasci iz organizacije, nego primjerice i promjene skupine ili nedostajući zapisi. Dio promjene može proizlaziti iz tih kretanja, a ne iz promijenjenih plaća istih osoba.
+insight.A-FIXCOV	Fiksna kohorta obuhvaća samo {members} osoba i u najmanje jednoj godini manje od polovice skupine. Tada prije svega opisuje osobe opažene u podacima skupine u svim godinama, a ne cijelu skupinu.
 insight.A-GAP	Unutar razdoblja nedostaju opažanja za {years}. Kretanje u tim godinama nije poznato.
 insight.A-MIXED	Između {from}. i {to}. izmjenjuju se konvergencija i divergencija. Ukupna promjena objedinjuje godišnje korake suprotnih smjerova.
-insight.A-PROP	„Stabilno” ne znači da se ništa nije promijenilo: raspon ({rangeRel}) i medijan ({medianRel}) promijenili su se otprilike u istom omjeru.
+insight.A-PROP	Raspon i medijan promijenili su se točno u istom omjeru ({rel}); zato je RPBD nepromijenjen.
 insight.C-DECOMP	Rastav promjene: učinak raspona {rangeEffect}, učinak medijana {medianEffect}. Učinak raspona je promjena uz stari medijan: raspon {rangeB} podijeljen medijanom {medianA} dao bi {cf}. Zajedno oba učinka daju točno promjenu RPBD-a.
 insight.C-DIR.analysis	RPBD je {from}. iznosio {rpbdA}, a {to}. {rpbdB}, što je promjena od {delta}. Uz toleranciju ±{eps} to je razvrstano kao {cls}.
 insight.C-DIR.scenario	U scenariju bi RPBD iznosio {rpbdB} umjesto {rpbdA} u stvarnoj godini {year}.: {delta}, {dir}.
 insight.C-EXCL.analysis	Isključena opažanja: {exA} u {from}. i {exB} u {to}., primjerice jer nedostaju sastavnice plaće. Pokazatelji se temelje samo na ostalima.
 insight.C-EXCL.scenario	Isključena opažanja: {exA} u stvarnoj godini i {exB} u scenariju, primjerice jer su dodaci kod ukupne plaće nepoznati. Pokazatelji se temelje samo na ostalima.
-insight.C-QCTRL	Robusni kontrolni pokazatelj RPBD_Q promijenio se slabije ili u drugom smjeru ({qA} → {qB}, {qDelta}) nego RPBD ({delta}). To upućuje na to da promjenu ponajprije nose pojedinačne vrijednosti na rubovima. Zašto su se te vrijednosti promijenile, iz toga se ne može iščitati.
 insight.C-QEXP	RPBD_Q je eksperimentalan: razmak između 10. i 90. percentila podijeljen medijanom; izračunava se tek od n ≥ {minN}.
-insight.C-REL-DOWN	Relativna raspršenost se smanjila iako se raspon nije suzio ({rangeA} → {rangeB}). Računski je to moguće samo zato što je medijan snažnije porastao ({medianA} → {medianB}). Apsolutne razlike nisu se smanjile.
+insight.C-REL-DOWN	Relativna raspršenost se smanjila iako se raspon nije suzio ({rangeA} → {rangeB}). Računski je to moguće samo zato što je medijan snažnije porastao ({medianA} → {medianB}). Raspon u eurima nije se smanjio.
 insight.C-REL-UP	Relativna raspršenost se povećala iako se raspon nije proširio ({rangeA} → {rangeB}). Računski je to moguće samo zato što se medijan smanjio ({medianA} → {medianB}).
 insight.C-SMALLN	Mala skupina (najmanji n = {n}, manje od {minN}): pojedinačne osobe mogu znatno pomaknuti raspon i medijan. Promjene treba tumačiti s odgovarajućim oprezom.
 insight.G-FAIR	Niži RPBD ne znači veću pravednost plaća, a viši ne znači manju. Pokazatelj opisuje raspršenost, a ne njezine uzroke ni primjerenost. Ne provodi se pravna ni ugovorna procjena.
@@ -60,8 +59,8 @@ insight.L-SMALLN	Mala skupina (n = {n}, manje od {minN}): pojedinačne osobe mog
 insight.NA	Nema tumačenja: RPBD za ovu usporedbu nije dostupan. {reasons}
 insight.S-ABS	Jednak iznos za sve pomiče sve plaće za istu vrijednost: raspon ostaje {range}, medijan raste s {medianA} na {medianB}. Uz isti raspon i viši medijan RPBD se računski smanjuje, iako apsolutne razlike ostaju iste.
 insight.S-FTE	Modelni iznos je zbroj usporedivih godišnjih ekvivalenata punog radnog vremena – nisu to stvarni troškovi osoblja ni proračun.
-insight.S-HIRE-IN	Svi novozaposleni ({hires}) nalaze se unutar dosadašnjeg raspona stvarne godine. Medijan se mijenja s {medianA} na {medianB}; tome zajedno pridonose novozaposleni i eventualno pravilo prilagodbe.
-insight.S-HIRE-OUT	Novozaposleni izvan dosadašnjeg raspona stvarne godine: ispod {below}, iznad {above}. Raspon se mijenja s {rangeA} na {rangeB}.
+insight.S-HIRE-IN	Svi novozaposleni ({hires}) nalaze se unutar dosadašnjeg raspona stvarne godine. Medijan u stvarnoj godini {medianA}, u scenariju {medianB}. Udjeli novozaposlenih i eventualnog pravila prilagodbe u tome ne iskazuju se zasebno.
+insight.S-HIRE-OUT	Novozaposleni izvan dosadašnjeg raspona stvarne godine: ispod {below}, iznad {above}. Raspon u stvarnoj godini {rangeA}, u scenariju {rangeB}. Udjeli novozaposlenih i eventualnog pravila prilagodbe u tome ne iskazuju se zasebno.
 insight.S-PCT	Postotno povećanje ({bp}) primjenjuje se na osnovnu plaću; bez novozaposlenih RPBD se mijenja za {delta} ({dir}). Kad bi se ista stopa primijenila na cijelu promatranu plaću, RPBD bi ostao isti, osim zaokruživanja po osobi; odstupanja proizlaze iz tog zaokruživanja i, kod ukupne plaće, iz nepromijenjenih dodataka.
 insight.S-SUM	Modelni iznos normiran na FTE mijenja se s {sumA} na {sumB} ({diff}, {rel}).
 insight.basis.analysis	Tumači se: RPBD ({cohort}) od {from}. do {to}.; osnovica plaće: {basis}; tolerancija stabilnosti ±{eps}.
@@ -99,7 +98,8 @@ insight.part.explanation	Moguće objašnjenje
 insight.part.limitation	Metodološko ograničenje
 insight.part.observation	Opažanje
 insight.part.relation	Računski odnos
-insight.quantileModeNote	Grafikoni prikazuju RPBD_Q. Tumačenje se i dalje odnosi na izvorni RPBD; RPBD_Q služi kao kontrolni pokazatelj.
+insight.quantileModeNote	Grafikoni prikazuju RPBD_Q, a ovo se tumačenje odnosi na izvorni RPBD. RPBD_Q ovdje služi samo kao kontrolni pokazatelj.
+insight.quantileModeNoteTitle	Različita osnova
 insight.showDetail	Produbljeno: sve tvrdnje s osnovom (još {n})
 insight.side.baseline	stvarno {year}.
 insight.side.scenario	scenarij
@@ -239,3 +239,10 @@ settings.clearAll	Izbriši sve
 settings.clearConfirm	Da, izbriši sve
 settings.clearText	Odbacuje podatke, nacrte, scenarije, rezultate i postavke u memoriji. Već preuzete datoteke ne mogu se opozvati.
 settings.clearTitle	Izbriši sve
+
+insight.C-QDIFF	RPBD i RPBD_Q kretali su se različito: RPBD se promijenio za {delta}, RPBD_Q s {qA} na {qB} ({qDelta}).
+insight.C-QMED	Računski je učinak medijana ({medianEffect}) najmanje jednako velik kao učinak raspona ({rangeEffect}; raspon {rangeA} → {rangeB}). Različito kretanje RPBD_Q stoga se ne može tumačiti kao naznaka vrijednosti na rubovima raspodjele.
+insight.C-QEDGE	Moguće je da promjene na rubovima raspodjele (minimum ili maksimum) obilježavaju kretanje: računski je učinak raspona ({rangeEffect}) veći od učinka medijana ({medianEffect}), a RPBD_Q, koji izostavlja rubove, kretao se slabije ili drukčije. Jesu li za to odgovorne pojedinačne netipične vrijednosti, iz ovih se pokazatelja ne može utvrditi.
+insight.C-QLIM	Usporedba RPBD-a i RPBD_Q temelji se na heurističkom pragu (RPBD_Q stabilan, drukčije razvrstan ili promijenjen manje od upola) i ne dokazuje učinak rubnih ili ekstremnih vrijednosti. Uzroci se iz ovih pokazatelja ne mogu odrediti.
+insight.A-STAB	„Stabilno” znači samo da se RPBD promijenio najviše za ±{eps} – a ne da su raspon i medijan ostali isti ili se promijenili u istom omjeru: raspon {rangeA} → {rangeB} ({rangeRel}), medijan {medianA} → {medianB} ({medianRel}).
+insight.A-STAB.abs	„Stabilno” znači samo da se RPBD promijenio najviše za ±{eps} – a ne da su raspon i medijan ostali isti: raspon {rangeA} → {rangeB}, medijan {medianA} → {medianB} ({medianRel}).

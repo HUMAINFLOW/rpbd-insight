@@ -1,6 +1,6 @@
 """
-RPBD INSIGHT – unabhängige Prüfung der Interpretationsregeln (RPBD-INSIGHT-RULES-1, AP03.1)
-=========================================================================================
+RPBD INSIGHT – unabhängige Prüfung der Interpretationsregeln (RPBD-INSIGHT-RULES-2, AP04 F-13/F-14)
+=================================================================================================
 Implementiert die Regelbedingungen aus docs/INSIGHT_RULES.md eigenständig in Python (Standardbibliothek, exakte Brüche)
 und vergleicht drei Quellen je synthetischem Fall (tests/fixtures/insight_cases.json):
   1. Erwartung von Hand  2. diese Python-Implementierung  3. TypeScript-Ergebnis (out/insight_results.json)
@@ -18,8 +18,10 @@ PARTS = ["observation", "relation", "explanation", "limitation"]
 # (Regel, Teil, Geltungsbereich) in Dokumentationsreihenfolge
 ORDER = [
     ("C-DIR", "observation", "both"), ("C-REL-DOWN", "relation", "analysis"), ("C-REL-UP", "relation", "analysis"),
-    ("C-DECOMP", "relation", "both"), ("C-QCTRL", "explanation", "both"), ("C-QEXP", "limitation", "both"),
+    ("C-DECOMP", "relation", "both"), ("C-QDIFF", "observation", "both"), ("C-QMED", "relation", "both"),
+    ("C-QEDGE", "explanation", "both"), ("C-QLIM", "limitation", "both"), ("C-QEXP", "limitation", "both"),
     ("C-SMALLN", "limitation", "both"), ("C-EXCL", "limitation", "both"), ("A-PROP", "relation", "analysis"),
+    ("A-STAB", "relation", "analysis"),
     ("A-COMP", "explanation", "analysis"), ("A-COHORT-DIFF", "explanation", "analysis"), ("A-COHORT-SAME", "relation", "analysis"),
     ("A-FIXCOV", "limitation", "analysis"), ("A-MIXED", "observation", "analysis"), ("A-BREAK", "limitation", "analysis"),
     ("A-GAP", "limitation", "analysis"), ("A-AGG", "limitation", "analysis"), ("S-PCT", "relation", "scenario"),
@@ -82,14 +84,23 @@ def evaluate(c):
         dq = val(b["quantile"]) - val(a["quantile"])
         c1, c2 = cls(d, eps), cls(dq, eps)
         if c1 != "STABLE" and (c2 == "STABLE" or c2 != c1 or abs(dq) < QCTRL_RATIO * abs(d)):
-            fired.add("C-QCTRL")
+            # F-13: zunächst nur Beobachtung und Grenze; Erklärung nur nach rechnerischer Zerlegung
+            fired.update(["C-QDIFF", "C-QLIM"])
+            if shape and val(a["median"]) > 0:
+                cf = val(b["range"]) / val(a["median"])
+                range_eff, median_eff = cf - rA, rB - cf
+                fired.add("C-QMED" if abs(median_eff) >= abs(range_eff) else "C-QEDGE")
     if have(a["n"], b["n"]) and min(val(a["n"]), val(b["n"])) < SMALL_N:
         fired.add("C-SMALLN")
     if have(a["excluded"], b["excluded"]) and val(a["excluded"]) + val(b["excluded"]) > 0:
         fired.add("C-EXCL")
     if kind == "analysis":
-        if shape and cls(d, eps) == "STABLE" and val(a["range"]) != val(b["range"]) and val(a["range"]) > 0 and val(a["median"]) > 0:
-            fired.add("A-PROP")
+        if shape and val(a["median"]) > 0:
+            exact_prop = d == 0 and val(a["range"]) != val(b["range"]) and val(a["range"]) > 0
+            if exact_prop:
+                fired.add("A-PROP")  # F-14: nur bei rechnerisch exakter Proportionalität
+            elif cls(d, eps) == "STABLE" and (val(a["range"]) != val(b["range"]) or val(a["median"]) != val(b["median"])):
+                fired.add("A-STAB")
         if ctx["cohort"] == "dynamic" and have(ctx["joined"], ctx["left"]) and val(ctx["joined"]) + val(ctx["left"]) > 0:
             fired.add("A-COMP")
         if ctx["cohort"] != "aggregate" and ok(ctx["otherCohortDelta"]):
@@ -110,7 +121,7 @@ def evaluate(c):
         rule = ctx["rule"]["kind"]
         if rule == "percent" and ctx["hires"] == 0:
             fired.add("S-PCT")
-        if rule == "absolute" and ctx["hires"] == 0 and shape and val(a["range"]) == val(b["range"]):
+        if rule == "absolute" and ctx["hires"] == 0 and shape and val(a["range"]) == val(b["range"]) and val(a["range"]) > 0:
             fired.add("S-ABS")
         hb, ha = ctx["hiresBelow"], ctx["hiresAbove"]
         if have(a["range"], b["range"], hb, ha) and val(hb) + val(ha) > 0:
@@ -142,7 +153,7 @@ def main(cases_path, ts_path):
                 and (exp.get("interpretable", True) or py["reasons"] == exp["reasons"] == t["reasons"]))
         bad += 0 if same else 1
         rows.append((c["id"], c["title"], " ".join(py["statements"]), "OK" if same else f"ABWEICHUNG (TS: {' '.join(t['statements'])}; Erwartung: {' '.join(exp['statements'])})"))
-    print("# Unabhängige Prüfung der Interpretationsregeln (RPBD-INSIGHT-RULES-1)\n")
+    print("# Unabhängige Prüfung der Interpretationsregeln (RPBD-INSIGHT-RULES-2)\n")
     print("| Fall | Beschreibung | Aussagen (Python) | Ergebnis |")
     print("|---|---|---|---|")
     for r in rows:

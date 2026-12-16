@@ -182,16 +182,19 @@ Ein Szenario ist eine ausdrückliche Annahme über ein unverändertes Ist-Jahr. 
 
 **Grenzen der Aussage:** Die Simulation beschreibt, wie sich die beobachtete Spreizung unter den Annahmen verändern würde. Eine niedrigere RPBD ist kein Nachweis von mehr Gehaltsgerechtigkeit. Es gibt keine Empfehlung oder Optimierung individueller Gehälter. Vertragliche und rechtliche Zulässigkeit werden nicht geprüft. Aus Aggregatdaten wird nichts simuliert.
 
-## 10. Interpretation (RPBD-INSIGHT-RULES-1, Nachtrag N6)
+## 10. Interpretation (RPBD-INSIGHT-RULES-2; Nachtrag N6, Korrekturen F-13/F-14 in Nachtrag N7)
 
 Die Interpretation fügt keine Kennzahl hinzu. Sie liest die Ergebnisse der Analyse (Endjahre des gewählten Zeitraums, Kohorte, Entgeltbasis, ε) bzw. der Simulation (Ist-Jahr gegen Szenario) und ordnet sie in vier Teilen ein: Beobachtung, rechnerischer Zusammenhang, mögliche Erklärung, methodische Einschränkung.
 
-- **Grundlage:** interpretiert wird stets die ursprüngliche RPBD; RPBD_Q dient nur als Kontrollgröße (auch wenn die Diagramme RPBD_Q zeigen).
+- **Grundlage:** interpretiert wird stets die ursprüngliche RPBD; RPBD_Q dient nur als Kontrollgröße. Zeigen die Diagramme RPBD_Q, steht über der Interpretation ein eigener Hinweis „Abweichende Grundlage“ (Bedingung der Abnahme AP03.1 zu Entscheidung 3).
 - **Rechnerische Zusammenhänge** sind exakte Folgerungen. Beispiel: Sinkt die RPBD, obwohl die Spannweite nicht kleiner wurde, muss der Median gestiegen sein. Die Zerlegung Δ = (R_B/M_A − R_A/M_A) + (R_B/M_B − R_B/M_A) ist exakt additiv.
-- **Mögliche Erklärungen** (Zusammensetzung, Randwerte, abweichende Kohorten) werden nur genannt, wenn eine Regel sie aus den Daten stützt, und sind als Hypothesen formuliert.
+- **Mögliche Erklärungen** (Zusammensetzung, Veränderungen an den Rändern der Verteilung, abweichende Kohorten) werden nur genannt, wenn eine Regel sie aus den Daten stützt, und sind als Hypothesen formuliert.
+- **RPBD und RPBD_Q (F-13):** Eine unterschiedliche Entwicklung beider Größen wird zunächst nur als Beobachtung genannt (C-QDIFF), zusammen mit der Grenze, dass die Schwelle ½ eine Heuristik ist und keine Ursachenanalyse erlaubt (C-QLIM). Eine Veränderung an den Rändern wird nur dann als mögliche Erklärung genannt, wenn die exakte Zerlegung einen größeren Spannweiten- als Medianeffekt ausweist (C-QEDGE) – ohne Zuschreibung zu einzelnen Werten. Überwiegt der Medianeffekt (etwa bei unveränderter Spannweite), wird ausdrücklich gesagt, dass die Abweichung kein Hinweis auf Randwerte ist (C-QMED).
+- **Stabil ist nicht proportional (F-14):** „Stabil“ heißt nur |Δ| ≤ ε. Proportionalität wird nur behauptet, wenn die RPBD exakt gleich bleibt (A-PROP); sonst werden Spannweite und Median mit ihren tatsächlichen Veränderungen genannt (A-STAB).
+- **Zu- und Abgänge** sind Personen, die in den Daten einer Gruppe neu bzw. nicht mehr beobachtet werden. Sie sind nicht mit Ein- oder Austritten im Unternehmen gleichzusetzen (auch Gruppenwechsel oder fehlende Datensätze).
 - **Einschränkungen** (kleine Gruppen, Ausschlüsse, Lücken, Strukturbrüche, Aggregatdaten, FTE-Modellbetrag) haben Vorrang vor weiteren Aussagen.
 - **Keine Interpretation** ohne RPBD in beiden Zuständen (Gate) und keine Entwicklungsaussage bei einem einzelnen Jahr.
-- **Schwellen dieser Version:** kleine Gruppe n < 10 (wie der Hinweis der Analyse); Quantilkontrolle, wenn |ΔRPBD_Q| < ½ · |ΔRPBD| oder die Einstufungen abweichen.
+- **Schwellen dieser Version:** kleine Gruppe n < 10 (wie der Hinweis der Analyse); Gegenüberstellung RPBD/RPBD_Q, wenn die RPBD nicht stabil ist und RPBD_Q stabil ist, anders eingestuft ist oder |ΔRPBD_Q| < ½ · |ΔRPBD| (explorative, versionierte Heuristik, kein validierter Nachweis eines Rand- oder Ausreißereffekts).
 
 Bedingungen, Texte in DE/EN und Prüfungen je Regel: `docs/INSIGHT_RULES.md` (erzeugt aus dem Regelwerk).
 

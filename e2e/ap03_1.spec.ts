@@ -131,7 +131,7 @@ test.describe('RPBD INSIGHT – Interpretation in Analyse und Simulation', () =>
     const ins = page.getByTestId('insight-analysis');
     await expect(ins).toBeVisible();
     await expect(ins.getByTestId('insight-basis')).toContainText('Interpretiert wird die RPBD der dynamischen Kohorte von 2022 bis 2026');
-    await expect(ins).toContainText('RPBD-INSIGHT-RULES-1');
+    await expect(ins).toContainText('RPBD-INSIGHT-RULES-2');
     // Jede Gruppe beginnt mit der Beobachtung; Teile sind beschriftet
     const sw = ins.locator('article[data-group="DEMO-SWE"]');
     await expect(sw.locator('li').first()).toHaveAttribute('data-rule', 'C-DIR');

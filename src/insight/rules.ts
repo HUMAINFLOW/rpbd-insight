@@ -1,5 +1,5 @@
 /**
- * Interpretationsregeln RPBD-INSIGHT-RULES-1 (dokumentiert in docs/INSIGHT_RULES.md, unabhängig nachgeprüft durch
+ * Interpretationsregeln RPBD-INSIGHT-RULES-2 (dokumentiert in docs/INSIGHT_RULES.md, unabhängig nachgeprüft durch
  * tools/compare-insight.py). Jede Regel deklariert die Fakten, die sie benötigt (`requires`). Fehlt einer davon oder ist
  * er unterdrückt, feuert die Regel nicht – sie kann ihn damit weder direkt noch indirekt offenlegen.
  * Bedingungen arbeiten mit exakten Brüchen; Toleranz ε wie in der Analyse (Grenzen inklusiv stabil).
@@ -9,8 +9,10 @@ import type { Classification, Comparison, Param, Part } from './types';
 
 export const SMALL_N = 10;
 /**
- * C-QCTRL: Anteil, unterhalb dessen die Veränderung des robusten Kontrollindikators als „deutlich schwächer“ gilt
- * (|Δ RPBD_Q| < 1/2 · |Δ RPBD|). Heuristische, dokumentierte Schwelle der Regelversion 1.
+ * Gegenüberstellung RPBD/RPBD_Q (C-QDIFF und Folgeregeln): Anteil, unterhalb dessen die Veränderung von RPBD_Q als
+ * „deutlich schwächer“ gilt (|Δ RPBD_Q| < 1/2 · |Δ RPBD|). Explorative, versionierte Heuristik (bestätigt mit der Abnahme
+ * AP03.1) – kein validierter Nachweis eines Rand- oder Ausreißereffekts. Seit Version 2 (F-13) begründet sie nur eine
+ * Beobachtung; eine Erklärung über die Ränder setzt zusätzlich voraus, dass rechnerisch der Spannweiteneffekt überwiegt.
  */
 export const QCTRL_RATIO = rat(1n, 2n);
 
@@ -44,6 +46,19 @@ export function classify(delta: Rational, eps: Rational): Classification {
 }
 const delta = (x: Access): Rational => sub(x.r('b.rpbd'), x.r('a.rpbd'));
 const qdelta = (x: Access): Rational => sub(x.r('b.quantile'), x.r('a.quantile'));
+/** Heuristik: RPBD nicht stabil, RPBD_Q stabil, anders eingestuft oder weniger als halb so stark verändert. */
+function qdiff(x: Access): boolean {
+  const c1 = classify(delta(x), x.c.epsilon);
+  const c2 = classify(qdelta(x), x.c.epsilon);
+  const weaker = cmp(abs(qdelta(x)), mul(QCTRL_RATIO, abs(delta(x)))) < 0;
+  return c1 !== 'STABLE' && (c2 === 'STABLE' || c2 !== c1 || weaker);
+}
+/** Exakte Zerlegung Δ = Spannweiteneffekt + Medianeffekt (siehe C-DECOMP). */
+function effects(x: Access): { readonly cf: Rational; readonly range: Rational; readonly median: Rational } {
+  const cf = div(x.r('b.range'), x.r('a.median'));
+  return { cf, range: sub(cf, x.r('a.rpbd')), median: sub(x.r('b.rpbd'), cf) };
+}
+const rel = (b: Rational, a: Rational): Rational => div(sub(b, a), a);
 const dir = (d: Rational): 'lower' | 'unchanged' | 'higher' => (sign(d) < 0 ? 'lower' : sign(d) > 0 ? 'higher' : 'unchanged');
 const isAnalysis = (c: Comparison): boolean => c.context.kind === 'analysis';
 const ctx = <K extends string>(c: Comparison, k: K): unknown => (c.context as unknown as Record<string, unknown>)[k];
@@ -106,25 +121,54 @@ export const RULES: readonly Rule[] = [
     requires: SHAPE,
     when: (x) => sign(delta(x)) !== 0 && sign(x.r('a.median')) > 0,
     params: (x) => {
-      const cf = div(x.r('b.range'), x.r('a.median'));
-      return { ...sides(x.c), cf: { t: 'ratio', v: cf }, rangeEffect: { t: 'pp', v: sub(cf, x.r('a.rpbd')) }, medianEffect: { t: 'pp', v: sub(x.r('b.rpbd'), cf) }, medianA: { t: 'eur', v: x.r('a.median') }, rangeB: { t: 'eur', v: x.r('b.range') } };
+      const e = effects(x);
+      return { ...sides(x.c), cf: { t: 'ratio', v: e.cf }, rangeEffect: { t: 'pp', v: e.range }, medianEffect: { t: 'pp', v: e.median }, medianA: { t: 'eur', v: x.r('a.median') }, rangeB: { t: 'eur', v: x.r('b.range') } };
     }
   },
   {
-    // RPBD verändert sich deutlich (über ε), der robuste Kontrollindikator aber nicht oder gegenläufig → Extremwerte
-    id: 'C-QCTRL',
-    part: 'explanation',
+    // F-13: Unterschiedliche Entwicklung von RPBD und RPBD_Q ist zunächst nur eine Beobachtung (heuristische Schwelle)
+    id: 'C-QDIFF',
+    part: 'observation',
     level: 'summary',
     scope: 'both',
     guide: 'rpbdQ',
     requires: ['a.rpbd', 'b.rpbd', 'a.quantile', 'b.quantile'],
-    when: (x) => {
-      const c1 = classify(delta(x), x.c.epsilon);
-      const c2 = classify(qdelta(x), x.c.epsilon);
-      const weaker = cmp(abs(qdelta(x)), mul(QCTRL_RATIO, abs(delta(x)))) < 0;
-      return c1 !== 'STABLE' && (c2 === 'STABLE' || c2 !== c1 || weaker);
-    },
-    params: (x) => ({ ...sides(x.c), qA: { t: 'ratio', v: x.r('a.quantile') }, qB: { t: 'ratio', v: x.r('b.quantile') }, qDelta: { t: 'pp', v: qdelta(x) }, delta: { t: 'pp', v: delta(x) } })
+    when: qdiff,
+    params: (x) => ({ qA: { t: 'ratio', v: x.r('a.quantile') }, qB: { t: 'ratio', v: x.r('b.quantile') }, qDelta: { t: 'pp', v: qdelta(x) }, delta: { t: 'pp', v: delta(x) } })
+  },
+  {
+    // F-13: Überwiegt rechnerisch der Medianeffekt (z. B. unveränderte Spannweite), ist die Abweichung kein Hinweis auf Ränder
+    id: 'C-QMED',
+    part: 'relation',
+    level: 'summary',
+    scope: 'both',
+    guide: 'spread',
+    requires: [...SHAPE, 'a.quantile', 'b.quantile'],
+    when: (x) => qdiff(x) && sign(x.r('a.median')) > 0 && cmp(abs(effects(x).median), abs(effects(x).range)) >= 0,
+    params: (x) => ({ medianEffect: { t: 'pp', v: effects(x).median }, rangeEffect: { t: 'pp', v: effects(x).range }, rangeA: { t: 'eur', v: x.r('a.range') }, rangeB: { t: 'eur', v: x.r('b.range') } })
+  },
+  {
+    // Nur wenn rechnerisch der Spannweiteneffekt überwiegt: Veränderungen an den Rändern als mögliche Erklärung, ohne
+    // Zuschreibung zu einzelnen Werten
+    id: 'C-QEDGE',
+    part: 'explanation',
+    level: 'summary',
+    scope: 'both',
+    guide: 'rpbdQ',
+    requires: [...SHAPE, 'a.quantile', 'b.quantile'],
+    when: (x) => qdiff(x) && sign(x.r('a.median')) > 0 && cmp(abs(effects(x).range), abs(effects(x).median)) > 0,
+    params: (x) => ({ rangeEffect: { t: 'pp', v: effects(x).range }, medianEffect: { t: 'pp', v: effects(x).median } })
+  },
+  {
+    // Grenzen der Gegenüberstellung: heuristisch, keine Ursachenanalyse möglich
+    id: 'C-QLIM',
+    part: 'limitation',
+    level: 'summary',
+    scope: 'both',
+    guide: 'rpbdQ',
+    requires: ['a.rpbd', 'b.rpbd', 'a.quantile', 'b.quantile'],
+    when: qdiff,
+    params: () => ({})
   },
   {
     id: 'C-QEXP',
@@ -158,17 +202,37 @@ export const RULES: readonly Rule[] = [
   },
   // ---------------------------------------------------------------- Analyse
   {
+    // F-14: Proportionalität nur, wenn rechnerisch nachgewiesen: RPBD exakt gleich (Δ = 0) bei veränderter Spannweite
     id: 'A-PROP',
+    part: 'relation',
+    level: 'detail',
+    scope: 'analysis',
+    guide: 'spread',
+    requires: SHAPE,
+    when: (x) => sign(delta(x)) === 0 && cmp(x.r('a.range'), x.r('b.range')) !== 0 && sign(x.r('a.range')) > 0 && sign(x.r('a.median')) > 0,
+    params: (x) => ({ rel: { t: 'rel', v: rel(x.r('b.range'), x.r('a.range')) } })
+  },
+  {
+    // F-14: „stabil“ heißt nur |Δ| ≤ ε; Spannweite und Median werden mit ihren tatsächlichen Veränderungen genannt
+    id: 'A-STAB',
     part: 'relation',
     level: 'detail',
     scope: 'analysis',
     guide: 'tolerance',
     requires: SHAPE,
-    when: (x) => classify(delta(x), x.c.epsilon) === 'STABLE' && cmp(x.r('a.range'), x.r('b.range')) !== 0 && sign(x.r('a.range')) > 0 && sign(x.r('a.median')) > 0,
+    when: (x) =>
+      classify(delta(x), x.c.epsilon) === 'STABLE' &&
+      sign(x.r('a.median')) > 0 &&
+      !(sign(delta(x)) === 0 && cmp(x.r('a.range'), x.r('b.range')) !== 0 && sign(x.r('a.range')) > 0) &&
+      (cmp(x.r('a.range'), x.r('b.range')) !== 0 || cmp(x.r('a.median'), x.r('b.median')) !== 0),
     params: (x) => ({
-      ...sides(x.c),
-      rangeRel: { t: 'rel', v: div(sub(x.r('b.range'), x.r('a.range')), x.r('a.range')) },
-      medianRel: { t: 'rel', v: div(sub(x.r('b.median'), x.r('a.median')), x.r('a.median')) }
+      eps: { t: 'pp', v: x.c.epsilon },
+      rangeA: { t: 'eur', v: x.r('a.range') },
+      rangeB: { t: 'eur', v: x.r('b.range') },
+      medianA: { t: 'eur', v: x.r('a.median') },
+      medianB: { t: 'eur', v: x.r('b.median') },
+      medianRel: { t: 'rel', v: rel(x.r('b.median'), x.r('a.median')) },
+      ...(sign(x.r('a.range')) > 0 ? { rangeRel: { t: 'rel', v: rel(x.r('b.range'), x.r('a.range')) } } : {})
     })
   },
   {
@@ -287,7 +351,7 @@ export const RULES: readonly Rule[] = [
     guide: 'simRules',
     requires: SHAPE,
     cites: ['context.rule', 'context.hires'],
-    when: (x) => (ctx(x.c, 'rule') as { kind: string }).kind === 'absolute' && ctx(x.c, 'hires') === 0 && cmp(x.r('a.range'), x.r('b.range')) === 0,
+    when: (x) => (ctx(x.c, 'rule') as { kind: string }).kind === 'absolute' && ctx(x.c, 'hires') === 0 && cmp(x.r('a.range'), x.r('b.range')) === 0 && sign(x.r('a.range')) > 0,
     params: (x) => ({ range: { t: 'eur', v: x.r('a.range') }, medianA: { t: 'eur', v: x.r('a.median') }, medianB: { t: 'eur', v: x.r('b.median') } })
   },
   {

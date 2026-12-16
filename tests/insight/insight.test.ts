@@ -104,9 +104,11 @@ describe('Demodaten: Zusammensetzung, Kohortenvergleich, Strukturbruch, Lücke',
     const i = analysisOf(p, { fromYear: 2026, toYear: 2026 });
     for (const g of i.groups) expect(g.statements.every((s) => s.rule.startsWith('L-'))).toBe(true);
   });
-  it('Softwareentwicklung 2024–2025: RPBD +58,5 Pp, RPBD_Q nur +1,1 Pp → Hinweis auf Extremwerte (Ausreißer 2025)', () => {
+  it('Softwareentwicklung 2024–2025: RPBD +58,5 Pp, RPBD_Q nur +1,1 Pp; Spannweiteneffekt überwiegt → Beobachtung, mögliche Erklärung über die Ränder, Grenze', () => {
     const i = analysisOf(p, { groups: ['DEMO-SWE'], fromYear: 2024, toYear: 2025 });
-    expect(ids(i, 'DEMO-SWE')).toContain('C-QCTRL');
+    const r = ids(i, 'DEMO-SWE');
+    expect(r).toEqual(expect.arrayContaining(['C-QDIFF', 'C-QEDGE', 'C-QLIM']));
+    expect(r).not.toContain('C-QMED');
   });
 });
 

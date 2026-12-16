@@ -33,21 +33,20 @@ input.adopt	Overnemen als {value}
 input.foreignFormat	Deze invoer is gedaan in het getalformaat “{language}” en is daarin ongeldig. Voer de waarde opnieuw in het huidige formaat in.
 insight.A-AGG	Geaggregeerde invoer: de RPBD is gebaseerd op ingevoerde waarden voor minimum, mediaan en maximum. Samenstelling, cohorten en RPBD_Q kunnen daarmee niet worden gecontroleerd.
 insight.A-BREAK	Structuurbreuk gemarkeerd ({years}). Vergelijkingen over een structuurbreuk heen zijn slechts beperkt zinvol.
-insight.A-COHORT-DIFF	De andere cohortweergave komt tot een ander resultaat: {cohort} – {cls}; ander cohort – {otherDelta} ({otherCls}). Verschillen tussen het dynamisch en het vaste cohort wijzen op een invloed van in- en uitstroom.
+insight.A-COHORT-DIFF	De andere cohortweergave komt tot een ander resultaat: {cohort} – {cls}; ander cohort – {otherDelta} ({otherCls}). Rekenkundig verschillen beide weergaven alleen door de personen die niet in alle jaren in de gegevens van de groep zijn waargenomen; hun verschijnen of ontbreken kan de ontwikkeling mede bepalen.
 insight.A-COHORT-SAME	Het andere cohort heeft over dezelfde periode dezelfde indeling ({otherDelta}). De indeling hangt dus niet af van de keuze van het cohort.
-insight.A-COMP	De samenstelling is tussen {from} en {to} veranderd (instroom: {joined}, uitstroom: {left}). Een deel van de verandering kan op deze wisselingen berusten in plaats van op veranderde beloning van dezelfde personen.
-insight.A-FIXCOV	Het vaste cohort omvat slechts {members} personen en in ten minste één jaar minder dan de helft van de groep. Het beschrijft dan vooral de personen die de hele periode in dienst waren, niet de hele groep.
+insight.A-COMP	De samenstelling is tussen {from} en {to} veranderd (nieuw waargenomen: {joined}, niet meer waargenomen: {left}). Het gaat om personen die in de gegevens van deze groep verschijnen of ontbreken – niet noodzakelijk in- of uitdiensttredingen bij de organisatie, maar bijvoorbeeld ook groepswisselingen of ontbrekende records. Een deel van de verandering kan op deze wisselingen berusten in plaats van op veranderde beloning van dezelfde personen.
+insight.A-FIXCOV	Het vaste cohort omvat slechts {members} personen en in ten minste één jaar minder dan de helft van de groep. Het beschrijft dan vooral de personen die in alle jaren in de gegevens van de groep zijn waargenomen, niet de hele groep.
 insight.A-GAP	Binnen de periode ontbreken waarnemingen voor {years}. Het verloop in die jaren is onbekend.
 insight.A-MIXED	Tussen {from} en {to} wisselen convergentie en divergentie elkaar af. De totale verandering vat jaarstappen in tegengestelde richting samen.
-insight.A-PROP	“Stabiel” betekent niet dat er niets veranderd is: bereik ({rangeRel}) en mediaan ({medianRel}) zijn ongeveer in dezelfde verhouding veranderd.
+insight.A-PROP	Bereik en mediaan veranderden precies in dezelfde verhouding ({rel}); daarom is de RPBD ongewijzigd.
 insight.C-DECOMP	Ontleding van de verandering: bereikeffect {rangeEffect}, mediaaneffect {medianEffect}. Het bereikeffect is de verandering bij de oude mediaan: bereik {rangeB} gedeeld door mediaan {medianA} zou {cf} geven. Samen tellen beide effecten precies op tot de verandering van de RPBD.
 insight.C-DIR.analysis	De RPBD was {rpbdA} in {from} en {rpbdB} in {to}, een verandering van {delta}. Bij een tolerantie van ±{eps} is dit ingedeeld als {cls}.
 insight.C-DIR.scenario	In het scenario zou de RPBD {rpbdB} zijn in plaats van {rpbdA} in het werkelijke jaar {year}: {delta}, {dir}.
 insight.C-EXCL.analysis	Uitgesloten waarnemingen: {exA} in {from} en {exB} in {to}, bijvoorbeeld omdat beloningsbestanddelen ontbreken. De maatstaven zijn alleen op de overige gebaseerd.
 insight.C-EXCL.scenario	Uitgesloten waarnemingen: {exA} in het werkelijke jaar en {exB} in het scenario, bijvoorbeeld omdat toeslagen bij totale beloning onbekend zijn. De maatstaven zijn alleen op de overige gebaseerd.
-insight.C-QCTRL	De robuuste controlemaatstaf RPBD_Q veranderde minder sterk of in een andere richting ({qA} → {qB}, {qDelta}) dan de RPBD ({delta}). Dit wijst erop dat de verandering vooral door afzonderlijke waarden aan de randen wordt gedragen. Waarom die waarden veranderden, valt hieruit niet af te leiden.
 insight.C-QEXP	RPBD_Q is experimenteel: de afstand tussen het 10e en 90e percentiel gedeeld door de mediaan; alleen berekend vanaf n ≥ {minN}.
-insight.C-REL-DOWN	De relatieve spreiding is gedaald, hoewel het bereik niet kleiner werd ({rangeA} → {rangeB}). Rekenkundig is dat alleen mogelijk doordat de mediaan sterker steeg ({medianA} → {medianB}). De absolute verschillen zijn niet kleiner geworden.
+insight.C-REL-DOWN	De relatieve spreiding is gedaald, hoewel het bereik niet kleiner werd ({rangeA} → {rangeB}). Rekenkundig is dat alleen mogelijk doordat de mediaan sterker steeg ({medianA} → {medianB}). Het bereik in euro is niet kleiner geworden.
 insight.C-REL-UP	De relatieve spreiding is gestegen, hoewel het bereik niet groter werd ({rangeA} → {rangeB}). Rekenkundig is dat alleen mogelijk doordat de mediaan daalde ({medianA} → {medianB}).
 insight.C-SMALLN	Kleine groep (kleinste n = {n}, minder dan {minN}): afzonderlijke personen kunnen bereik en mediaan sterk verschuiven. Lees veranderingen met de nodige voorzichtigheid.
 insight.G-FAIR	Een lagere RPBD betekent niet meer beloningsgelijkheid en een hogere niet minder. De maatstaf beschrijft spreiding, niet de oorzaken of de redelijkheid ervan. Er vindt geen juridische of contractuele beoordeling plaats.
@@ -60,8 +59,8 @@ insight.L-SMALLN	Kleine groep (n = {n}, minder dan {minN}): afzonderlijke person
 insight.NA	Geen interpretatie: de RPBD is voor deze vergelijking niet beschikbaar. {reasons}
 insight.S-ABS	Hetzelfde bedrag voor iedereen verschuift alle beloningen met dezelfde waarde: het bereik blijft {range}, de mediaan stijgt van {medianA} naar {medianB}. Bij gelijk bereik en hogere mediaan daalt de RPBD rekenkundig, hoewel de absolute verschillen gelijk blijven.
 insight.S-FTE	Het modelbedrag is de som van vergelijkbare jaarlijkse voltijdequivalenten – geen werkelijke personeelskosten en geen budget.
-insight.S-HIRE-IN	Alle nieuwe medewerkers ({hires}) liggen binnen het eerdere bereik van het werkelijke jaar. De mediaan verandert van {medianA} naar {medianB}; daaraan dragen de nieuwe medewerkers en een eventuele aanpassingsregel samen bij.
-insight.S-HIRE-OUT	Nieuwe medewerkers buiten het eerdere bereik van het werkelijke jaar: {below} eronder, {above} erboven. Het bereik verandert van {rangeA} naar {rangeB}.
+insight.S-HIRE-IN	Alle nieuwe medewerkers ({hires}) liggen binnen het eerdere bereik van het werkelijke jaar. Mediaan in het werkelijke jaar {medianA}, in het scenario {medianB}. Het aandeel van de nieuwe medewerkers en van een eventuele aanpassingsregel daarin wordt niet afzonderlijk weergegeven.
+insight.S-HIRE-OUT	Nieuwe medewerkers buiten het eerdere bereik van het werkelijke jaar: {below} eronder, {above} erboven. Bereik in het werkelijke jaar {rangeA}, in het scenario {rangeB}. Het aandeel van de nieuwe medewerkers en van een eventuele aanpassingsregel daarin wordt niet afzonderlijk weergegeven.
 insight.S-PCT	De procentuele verhoging ({bp}) geldt voor het basissalaris; zonder nieuwe medewerkers verandert de RPBD met {delta} ({dir}). Zou hetzelfde percentage voor de gehele beschouwde beloning gelden, dan bleef de RPBD op de afronding per persoon na gelijk; afwijkingen ontstaan door deze afronding en bij totale beloning door ongewijzigde toeslagen.
 insight.S-SUM	Het FTE-genormaliseerd modelbedrag verandert van {sumA} naar {sumB} ({diff}, {rel}).
 insight.basis.analysis	Geïnterpreteerd: de RPBD ({cohort}) van {from} tot {to}; beloningsbasis: {basis}; stabiliteitstolerantie ±{eps}.
@@ -99,7 +98,8 @@ insight.part.explanation	Mogelijke verklaring
 insight.part.limitation	Methodologische beperking
 insight.part.observation	Waarneming
 insight.part.relation	Rekenkundig verband
-insight.quantileModeNote	De diagrammen tonen RPBD_Q. De interpretatie heeft nog steeds betrekking op de oorspronkelijke RPBD; RPBD_Q dient als controlemaatstaf.
+insight.quantileModeNote	De diagrammen tonen RPBD_Q, deze interpretatie heeft daarentegen betrekking op de oorspronkelijke RPBD. RPBD_Q dient hier alleen als controlemaatstaf.
+insight.quantileModeNoteTitle	Afwijkende basis
 insight.showDetail	Verdieping: alle uitspraken met hun grondslag ({n} meer)
 insight.side.baseline	werkelijk {year}
 insight.side.scenario	scenario
@@ -239,3 +239,10 @@ settings.clearAll	Alles verwijderen
 settings.clearConfirm	Ja, alles verwijderen
 settings.clearText	Verwijdert gegevens, concepten, scenario’s, resultaten en instellingen uit het geheugen. Reeds gedownloade bestanden kunnen niet worden teruggehaald.
 settings.clearTitle	Alles verwijderen
+
+insight.C-QDIFF	RPBD en RPBD_Q ontwikkelden zich verschillend: de RPBD veranderde met {delta}, RPBD_Q van {qA} naar {qB} ({qDelta}).
+insight.C-QMED	Rekenkundig is het mediaaneffect ({medianEffect}) minstens even groot als het bereikeffect ({rangeEffect}; bereik {rangeA} → {rangeB}). De afwijkende ontwikkeling van RPBD_Q is daarom niet te lezen als aanwijzing voor waarden aan de randen van de verdeling.
+insight.C-QEDGE	Mogelijk bepalen veranderingen aan de randen van de verdeling (minimum of maximum) de ontwikkeling: rekenkundig is het bereikeffect ({rangeEffect}) groter dan het mediaaneffect ({medianEffect}), en RPBD_Q, dat de randen buiten beschouwing laat, ontwikkelde zich zwakker of anders. Of afzonderlijke atypische waarden daarvoor verantwoordelijk zijn, valt uit deze maatstaven niet vast te stellen.
+insight.C-QLIM	De vergelijking van RPBD en RPBD_Q berust op een heuristische drempel (RPBD_Q stabiel, anders ingedeeld of minder dan half zo sterk veranderd) en bewijst geen rand- of uitschietereffect. Oorzaken zijn uit deze maatstaven niet te bepalen.
+insight.A-STAB	“Stabiel” betekent alleen dat de RPBD met hoogstens ±{eps} veranderde – niet dat bereik en mediaan gelijk bleven of in dezelfde verhouding veranderden: bereik {rangeA} → {rangeB} ({rangeRel}), mediaan {medianA} → {medianB} ({medianRel}).
+insight.A-STAB.abs	“Stabiel” betekent alleen dat de RPBD met hoogstens ±{eps} veranderde – niet dat bereik en mediaan gelijk bleven: bereik {rangeA} → {rangeB}, mediaan {medianA} → {medianB} ({medianRel}).

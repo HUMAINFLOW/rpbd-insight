@@ -45,7 +45,7 @@ Voraussetzungen: Node 22 (`.nvmrc`), Python ≥ 3.9 (nur Standardbibliothek) fü
 | `src/domain/` | Datenmodell, Methodenversionen, reason codes, Importcodes, Projektgrenzen und Projektvalidierung |
 | `src/engine/` | RPBD, Δ, Intervall-Δ, Klassifikation, feste Kohorte, Quantilindikator (experimentell), Aggregatmodus |
 | `src/simulate/` | Simulationsschicht RPBD-SIM-1, Kennungen im zulässigen Format (`ids.ts`, F-12) |
-| `src/insight/` | Interpretationsschicht RPBD-INSIGHT-RULES-1: Faktenmodell, Regeln, Gate, Privacy-Grenze (hängt nur von `math` ab) |
+| `src/insight/` | Interpretationsschicht RPBD-INSIGHT-RULES-2: Faktenmodell, Regeln, Gate, Privacy-Grenze (hängt nur von `math` ab) |
 | `src/import/` | CSV, ZIP-/XML-/XLSX-Datenleser, Zellinterpretation, Validierung, Vorschau und atomarer Commit |
 | `src/app/` | Arbeitsbereich (nur RAM), Demodaten in sieben Sprachen, Projektdatei (Version 2), Szenarien, lokalisierte Zahleneingabe (`numberInput.ts`), Faktenadapter für die Interpretation (`insightFacts.ts`), Guide-Rechenbeispiele (`guideExamples.ts`) |
 | `src/ui/` | Preact-Oberfläche, eigene SVG-Diagramme, exakte lokalisierte Formatierung, Guide (`help/topics.ts`), Interpretationsfläche (`components/InsightPanel.tsx`) |

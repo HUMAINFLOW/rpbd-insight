@@ -33,21 +33,20 @@ input.adopt	Adotta come {value}
 input.foreignFormat	Questo valore è stato inserito nel formato numerico «{language}» e in esso non è valido. Inserirlo di nuovo nel formato corrente.
 insight.A-AGG	Inserimento aggregato: la RPBD si basa su valori inseriti di minimo, mediana e massimo. Con essi non è possibile verificare composizione, coorti e RPBD_Q.
 insight.A-BREAK	Rottura strutturale segnalata ({years}). I confronti attraverso una rottura strutturale hanno un valore limitato.
-insight.A-COHORT-DIFF	L’altra vista di coorte giunge a un risultato diverso: {cohort} – {cls}; altra coorte – {otherDelta} ({otherCls}). Le differenze tra coorte dinamica e coorte fissa indicano un’influenza di ingressi e uscite.
+insight.A-COHORT-DIFF	L’altra vista di coorte giunge a un risultato diverso: {cohort} – {cls}; altra coorte – {otherDelta} ({otherCls}). Aritmeticamente le due viste differiscono solo per le persone che non sono state osservate nei dati del gruppo in tutti gli anni; la loro comparsa o assenza può influire sull’andamento.
 insight.A-COHORT-SAME	L’altra coorte ha la stessa classificazione nello stesso periodo ({otherDelta}). La classificazione non dipende quindi dalla scelta della coorte.
-insight.A-COMP	La composizione è cambiata tra il {from} e il {to} (ingressi: {joined}, uscite: {left}). Parte della variazione può derivare da questi movimenti anziché da variazioni retributive delle stesse persone.
-insight.A-FIXCOV	La coorte fissa comprende solo {members} persone e, in almeno un anno, meno della metà del gruppo. Descrive quindi soprattutto le persone occupate per tutto il periodo, non l’intero gruppo.
+insight.A-COMP	La composizione è cambiata tra il {from} e il {to} (nuove osservazioni: {joined}, non più osservate: {left}). Si tratta di persone che compaiono o mancano nei dati di questo gruppo, non necessariamente di assunzioni o uscite dall’organizzazione, ma ad esempio anche di cambi di gruppo o record mancanti. Parte della variazione può derivare da questi movimenti anziché da variazioni retributive delle stesse persone.
+insight.A-FIXCOV	La coorte fissa comprende solo {members} persone e, in almeno un anno, meno della metà del gruppo. Descrive quindi soprattutto le persone osservate nei dati del gruppo in tutti gli anni, non l’intero gruppo.
 insight.A-GAP	Nel periodo mancano osservazioni per {years}. L’andamento in quegli anni è sconosciuto.
 insight.A-MIXED	Tra il {from} e il {to} si alternano convergenza e divergenza. La variazione complessiva riunisce passaggi annuali di segno opposto.
-insight.A-PROP	«Stabile» non significa che nulla sia cambiato: il campo di variazione ({rangeRel}) e la mediana ({medianRel}) sono variati all’incirca nella stessa proporzione.
+insight.A-PROP	Campo di variazione e mediana sono variati esattamente nella stessa proporzione ({rel}); per questo la RPBD è invariata.
 insight.C-DECOMP	Scomposizione della variazione: effetto campo di variazione {rangeEffect}, effetto mediana {medianEffect}. L’effetto campo di variazione è la variazione a mediana invariata: il campo di variazione {rangeB} diviso per la mediana {medianA} darebbe {cf}. Insieme, i due effetti danno esattamente la variazione della RPBD.
 insight.C-DIR.analysis	La RPBD era {rpbdA} nel {from} e {rpbdB} nel {to}, una variazione di {delta}. Con una tolleranza di ±{eps} è classificata come {cls}.
 insight.C-DIR.scenario	Nello scenario la RPBD sarebbe {rpbdB} invece di {rpbdA} nell’anno effettivo {year}: {delta}, {dir}.
 insight.C-EXCL.analysis	Osservazioni escluse: {exA} nel {from} e {exB} nel {to}, ad esempio perché mancano componenti retributive. Gli indicatori si basano solo sulle restanti.
 insight.C-EXCL.scenario	Osservazioni escluse: {exA} nell’anno effettivo e {exB} nello scenario, ad esempio perché le indennità sono sconosciute nella retribuzione totale. Gli indicatori si basano solo sulle restanti.
-insight.C-QCTRL	L’indicatore di controllo robusto RPBD_Q è variato meno o in un’altra direzione ({qA} → {qB}, {qDelta}) rispetto alla RPBD ({delta}). Ciò suggerisce che la variazione sia dovuta soprattutto a singoli valori agli estremi. Perché tali valori siano cambiati non si può dedurre da questo.
 insight.C-QEXP	RPBD_Q è sperimentale: distanza tra il 10° e il 90° percentile divisa per la mediana; calcolato solo a partire da n ≥ {minN}.
-insight.C-REL-DOWN	La dispersione relativa è diminuita sebbene il campo di variazione non si sia ridotto ({rangeA} → {rangeB}). Aritmeticamente ciò è possibile solo perché la mediana è aumentata di più ({medianA} → {medianB}). Le differenze assolute non si sono ristrette.
+insight.C-REL-DOWN	La dispersione relativa è diminuita sebbene il campo di variazione non si sia ridotto ({rangeA} → {rangeB}). Aritmeticamente ciò è possibile solo perché la mediana è aumentata di più ({medianA} → {medianB}). Il campo di variazione in euro non si è ridotto.
 insight.C-REL-UP	La dispersione relativa è aumentata sebbene il campo di variazione non si sia ampliato ({rangeA} → {rangeB}). Aritmeticamente ciò è possibile solo perché la mediana è diminuita ({medianA} → {medianB}).
 insight.C-SMALLN	Gruppo piccolo (n minimo = {n}, meno di {minN}): singole persone possono spostare sensibilmente campo di variazione e mediana. Le variazioni vanno lette con la dovuta cautela.
 insight.G-FAIR	Una RPBD più bassa non significa maggiore equità retributiva, né una più alta minore equità. L’indicatore descrive la dispersione, non le sue cause né la sua adeguatezza. Non viene effettuata alcuna valutazione giuridica o contrattuale.
@@ -60,8 +59,8 @@ insight.L-SMALLN	Gruppo piccolo (n = {n}, meno di {minN}): singole persone posso
 insight.NA	Nessuna interpretazione: la RPBD non è disponibile per questo confronto. {reasons}
 insight.S-ABS	Uno stesso importo per tutti sposta tutte le retribuzioni dello stesso valore: il campo di variazione resta {range}, la mediana sale da {medianA} a {medianB}. Con campo di variazione invariato e mediana più alta, la RPBD diminuisce aritmeticamente, sebbene le differenze assolute restino uguali.
 insight.S-FTE	L’importo modello è la somma di equivalenti a tempo pieno annui comparabili, non costi effettivi del personale né un budget.
-insight.S-HIRE-IN	Tutte le assunzioni ({hires}) rientrano nel campo di variazione precedente dell’anno effettivo. La mediana passa da {medianA} a {medianB}; vi contribuiscono insieme le assunzioni e un’eventuale regola di adeguamento.
-insight.S-HIRE-OUT	Assunzioni al di fuori del campo di variazione precedente dell’anno effettivo: {below} al di sotto, {above} al di sopra. Il campo di variazione passa da {rangeA} a {rangeB}.
+insight.S-HIRE-IN	Tutte le assunzioni ({hires}) rientrano nel campo di variazione precedente dell’anno effettivo. Mediana nell’anno effettivo {medianA}, nello scenario {medianB}. Le quote delle assunzioni e di un’eventuale regola di adeguamento non sono indicate separatamente.
+insight.S-HIRE-OUT	Assunzioni al di fuori del campo di variazione precedente dell’anno effettivo: {below} al di sotto, {above} al di sopra. Campo di variazione nell’anno effettivo {rangeA}, nello scenario {rangeB}. Le quote delle assunzioni e di un’eventuale regola di adeguamento non sono indicate separatamente.
 insight.S-PCT	L’aumento percentuale ({bp}) si applica alla retribuzione base; senza assunzioni la RPBD varia di {delta} ({dir}). Se la stessa aliquota si applicasse all’intera retribuzione considerata, la RPBD resterebbe invariata salvo l’arrotondamento per persona; le differenze derivano da tale arrotondamento e, nella retribuzione totale, dalle indennità invariate.
 insight.S-SUM	L’importo modello normalizzato FTE passa da {sumA} a {sumB} ({diff}, {rel}).
 insight.basis.analysis	Si interpreta: la RPBD ({cohort}) dal {from} al {to}; base retributiva: {basis}; tolleranza di stabilità ±{eps}.
@@ -99,7 +98,8 @@ insight.part.explanation	Spiegazione possibile
 insight.part.limitation	Limite metodologico
 insight.part.observation	Osservazione
 insight.part.relation	Relazione aritmetica
-insight.quantileModeNote	I grafici mostrano RPBD_Q. L’interpretazione si riferisce comunque alla RPBD originale; RPBD_Q funge da indicatore di controllo.
+insight.quantileModeNote	I grafici mostrano RPBD_Q, mentre questa interpretazione si riferisce alla RPBD originale. Qui RPBD_Q funge solo da indicatore di controllo.
+insight.quantileModeNoteTitle	Base diversa
 insight.showDetail	Approfondimento: tutte le affermazioni con i loro fondamenti ({n} in più)
 insight.side.baseline	effettivo {year}
 insight.side.scenario	scenario
@@ -239,3 +239,10 @@ settings.clearAll	Elimina tutto
 settings.clearConfirm	Sì, elimina tutto
 settings.clearText	Elimina dati, bozze, scenari, risultati e impostazioni in memoria. I file già scaricati non possono essere richiamati.
 settings.clearTitle	Elimina tutto
+
+insight.C-QDIFF	La RPBD e RPBD_Q si sono sviluppate in modo diverso: la RPBD è variata di {delta}, RPBD_Q è passato da {qA} a {qB} ({qDelta}).
+insight.C-QMED	Aritmeticamente, l’effetto mediana ({medianEffect}) è grande almeno quanto l’effetto campo di variazione ({rangeEffect}; campo di variazione {rangeA} → {rangeB}). Lo sviluppo diverso di RPBD_Q non può quindi essere letto come indizio di valori agli estremi della distribuzione.
+insight.C-QEDGE	È possibile che variazioni agli estremi della distribuzione (minimo o massimo) caratterizzino l’andamento: aritmeticamente, l’effetto campo di variazione ({rangeEffect}) è maggiore dell’effetto mediana ({medianEffect}), e RPBD_Q, che esclude gli estremi, si è sviluppato in modo più debole o diverso. Se ne siano responsabili singoli valori atipici non si può stabilire in base a questi indicatori.
+insight.C-QLIM	Il confronto tra la RPBD e RPBD_Q si basa su una soglia euristica (RPBD_Q stabile, classificato diversamente o variato meno della metà) e non dimostra un effetto degli estremi o di valori anomali. Le cause non si possono determinare in base a questi indicatori.
+insight.A-STAB	«Stabile» significa soltanto che la RPBD è variata al massimo di ±{eps}, non che campo di variazione e mediana siano rimasti uguali o variati nella stessa proporzione: campo di variazione {rangeA} → {rangeB} ({rangeRel}), mediana {medianA} → {medianB} ({medianRel}).
+insight.A-STAB.abs	«Stabile» significa soltanto che la RPBD è variata al massimo di ±{eps}, non che campo di variazione e mediana siano rimasti uguali: campo di variazione {rangeA} → {rangeB}, mediana {medianA} → {medianB} ({medianRel}).

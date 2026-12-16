@@ -1,5 +1,5 @@
 /**
- * Regelausführung RPBD-INSIGHT-RULES-1: deterministisch, lokal, ohne Zufall und ohne Uhr.
+ * Regelausführung RPBD-INSIGHT-RULES-2: deterministisch, lokal, ohne Zufall und ohne Uhr.
  *  1. Gate: Fehlt eine Kern-Kennzahl (RPBD in A oder B), wird die Gruppe NICHT interpretiert; ausgegeben wird nur der
  *     Grund (Codes). Bei einem einzelnen Jahr werden nur Datenqualitätsregeln angewandt.
  *  2. Jede Regel feuert nur, wenn alle deklarierten Fakten vorhanden und nicht unterdrückt sind.

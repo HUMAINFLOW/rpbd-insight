@@ -15,19 +15,13 @@ import type { HelpTopicId } from '../help/topics';
 import { formatValue } from '../localizedInput';
 import { epsilonPpText } from './basis';
 import { Help } from './Help';
-import { Icon, Swatch } from './ui';
+import { insightKey } from '../insightKey';
+import { Icon, Notice, Swatch } from './ui';
 
 export interface InsightSides {
   /** Beschriftung von Zustand A und B (z. B. „2022“ / „2026“ oder „Ist 2026“ / „Szenario“). */
   readonly a: string;
   readonly b: string;
-}
-
-/** Katalogschlüssel einer Aussage (C-DIR hat eine Analyse- und eine Szenariofassung). */
-export function insightKey(s: Statement): string {
-  if (s.rule === 'C-DIR' || s.rule === 'C-EXCL') return `insight.${s.rule}.${'from' in s.params ? 'analysis' : 'scenario'}`;
-  if (s.rule === 'L-LEVEL' && !('n' in s.params)) return 'insight.L-LEVEL.noN';
-  return `insight.${s.rule}`;
 }
 
 export function InsightPanel(p: { interp: Interpretation; kind: 'analysis' | 'scenario'; basis: JSX.Element; sides: (group: string) => InsightSides; slotOf(group: string): number; note?: string | undefined }): JSX.Element {
@@ -96,7 +90,13 @@ export function InsightPanel(p: { interp: Interpretation; kind: 'analysis' | 'sc
       </div>
       <p class="panel-sub">{tr.t('insight.lead')}</p>
       {p.basis}
-      {p.note && <p class="hint">{p.note}</p>}
+      {p.note && (
+        <div class="ins-basis-note" data-testid="insight-basis-note" role="note">
+          <Notice kind="info" title={tr.t('insight.quantileModeNoteTitle')}>
+            <p>{p.note}</p>
+          </Notice>
+        </div>
+      )}
       <div class="ins-groups">
         {p.interp.groups.map((g) => {
           const summary = g.statements.filter((s) => s.level === 'summary');

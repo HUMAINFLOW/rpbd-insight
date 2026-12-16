@@ -1711,6 +1711,12 @@ table.data {
    Interpretation ist eine eigene Fläche (Ebene statt Papier), der Guide bleibt das weiße Kästchen mit Petrol-Kante.
    Die vier Teile tragen ihren Namen als Text; mögliche Erklärungen sind zusätzlich gestrichelt markiert (Hypothese),
    analog zur Schraffur hypothetischer Szenariowerte – nie nur über Farbe. */
+.ins-basis-note {
+  margin: 12px 0 4px;
+}
+.ins-basis-note .notice p {
+  margin: 0;
+}
 .panel.insight {
   border-top: 0;
   background: var(--plane);

@@ -86,7 +86,7 @@ describe('Lokalisierung (Spez. §5.2, vollständige Übersetzungsdateien)', () =
     for (const t of HELP_TOPICS) for (const k of helpKeys(t)) used.add(k);
     for (const sec of HELP_SECTIONS) used.add(`method.guide.section.${sec}`);
     // Interpretation (AP03.1): ein Text je Regel (C-DIR/C-EXCL je Analyse/Szenario), Teile, Belege, Kohortennamen
-    const VARIANTS: Record<string, readonly string[]> = { 'C-DIR': ['analysis', 'scenario'], 'C-EXCL': ['analysis', 'scenario'], 'L-LEVEL': ['', 'noN'] };
+    const VARIANTS: Record<string, readonly string[]> = { 'C-DIR': ['analysis', 'scenario'], 'C-EXCL': ['analysis', 'scenario'], 'L-LEVEL': ['', 'noN'], 'A-STAB': ['', 'abs'] };
     for (const id of [...RULES.map((r) => r.id), ...GENERAL.map((g) => g.id), 'NA', 'L-LEVEL', 'L-SMALLN', 'L-EXCL'])
       for (const v of VARIANTS[id] ?? ['']) used.add(v ? `insight.${id}.${v}` : `insight.${id}`);
     for (const part of ['observation', 'relation', 'explanation', 'limitation']) used.add(`insight.part.${part}`);

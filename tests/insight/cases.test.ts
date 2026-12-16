@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { interpret } from '../../src/insight/interpret';
 import { loadInsightCases } from '../../tools/insight-cases';
 
-describe('Interpretationsregeln RPBD-INSIGHT-RULES-1 – synthetische Fälle', () => {
+describe('Interpretationsregeln RPBD-INSIGHT-RULES-2 – synthetische Fälle', () => {
   for (const c of loadInsightCases()) {
     it(`${c.id}: ${c.title}`, () => {
       const i = interpret({ view: 'analyst', comparisons: [c.comparison] });
