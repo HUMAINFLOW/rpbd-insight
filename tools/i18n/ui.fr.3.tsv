@@ -1,0 +1,216 @@
+# Français – partie 3 (settings.language … table.year)
+settings.language	Langue
+settings.languageHint	Les données et les noms de groupes saisis ne sont pas traduits.
+settings.languageLegend	Langue de l’interface
+settings.lead	Les paramètres d’analyse s’appliquent à toutes les vues et sont enregistrés avec le fichier de projet. Le navigateur ne mémorise que votre choix de langue.
+settings.privacyText	Cet aperçu affiche uniquement la vue analyste confidentielle. La vue de communication protégée, avec une taille minimale de groupe k = 10 et des règles de suppression, n’est pas encore incluse ; ne diffusez pas le contenu de cette vue.
+settings.privacyTitle	Confidentialité et diffusion
+settings.title	Paramètres
+settings.tolerance	ε en points de pourcentage
+settings.toleranceHint	Valeur par défaut 1 pt ; 0 correspond au mode de l’article. Les valeurs de 0 à 100 avec au plus quatre décimales sont autorisées.
+settings.toleranceInvalid	Veuillez saisir un nombre entre 0 et 100.
+settings.toleranceTitle	Tolérance de stabilité
+settings.totalPolicy	Rémunération totale avec primes inconnues
+settings.totalPolicy.block	Bloquer
+settings.totalPolicy.excludeRows	Exclure les lignes concernées
+settings.totalPolicyHint	Le blocage est le réglage sûr par défaut. Les lignes exclues sont indiquées dans les résultats.
+severity.error	Erreur
+severity.error.plural	Erreurs
+severity.info	Remarque
+severity.info.plural	Remarques
+severity.warning	Avertissement
+severity.warning.plural	Avertissements
+sim.allowanceKnown	Montant connu ; 0 signifie explicitement aucune prime.
+sim.allowanceUnknown	Vide signifie inconnu, pas 0. La rémunération totale de cette embauche ne peut alors pas être calculée.
+sim.baselineYear	Situation de référence (année réelle)
+sim.basisLine	Base : année réelle {year} comme situation de référence inchangée, {basis}{policy}. Toutes les valeurs du scénario sont hypothétiques.
+sim.cancel	Annuler
+sim.changedText	Les résultats ne sont pas affichés afin que le scénario ne se réfère pas tacitement à d’autres données. Recalez-le explicitement sur les données réelles actuelles ou supprimez-le.
+sim.changedTitle	La situation de référence a changé
+sim.col.actions	Actions
+sim.col.baseline	Année de référence
+sim.col.baselineYear	Réel {year}
+sim.col.change	Variation
+sim.col.group	Groupe
+sim.col.groups	Groupes
+sim.col.hires	Embauches
+sim.col.metric	Indicateur
+sim.col.name	Nom
+sim.col.scenario	Scénario (hypothétique)
+sim.col.status	Statut
+sim.coreAria	{group} : RPBD réelle {base}, scénario (hypothétique) {scen}
+sim.coreBaseline	Réel {year}
+sim.coreHires	embauches : {n}
+sim.coreN	n réel {b}, scénario {s}
+sim.coreScenario	Scénario
+sim.defaultName	Scénario {n}
+sim.delete	Supprimer
+sim.deleteConfirm	Oui, supprimer
+sim.direction.higher	plus élevée que la valeur réelle
+sim.direction.lower	plus faible que la valeur réelle
+sim.direction.unchanged	inchangée
+sim.discard	Abandonner le brouillon
+sim.discardConfirm	Oui, abandonner le brouillon
+sim.draftChanged	Les données réelles de l’année de référence ont changé depuis la modification de ce brouillon. Le brouillon est verrouillé jusqu’à ce que vous le recaliez explicitement sur les données réelles actuelles.
+sim.edit	Modifier
+sim.editTitle	Modifier le scénario
+sim.excluded	exclues : {n}
+sim.explicitNote	Les scénarios ne sont enregistrés ou abandonnés que sur votre action explicite. Les données réelles, l’historique et les données sources restent inchangés dans tous les cas.
+sim.formLabel	Hypothèses du scénario
+sim.fteDisclaimer	Somme d’équivalents temps plein annuels comparables – un montant modèle, ni des coûts de paie réels ni un budget.
+sim.groups	Groupes de comparaison du scénario
+sim.hireAdd	Ajouter une embauche
+sim.hireAllowance	Primes par an
+sim.hireAllowanceError	Veuillez saisir 0 ou un montant positif, ou laisser le champ vide pour « inconnu ».
+sim.hireBase	Salaire de base par an
+sim.hireBaseError	Veuillez saisir un salaire de base supérieur à 0 dans le format numérique de l’interface.
+sim.hireGroup	Groupe
+sim.hireLabel	Embauche {id} (hypothétique)
+sim.hireRemove	Supprimer l’embauche {id}
+sim.hiresSub	Observations synthétiques du scénario, pas des personnes réelles. Elles sont ajoutées après l’ajustement salarial et ne sont pas elles-mêmes ajustées. Montants en équivalents temps plein annuels comparables.
+sim.hiresTitle	Embauches hypothétiques
+sim.lead	Scénarios hypothétiques sur une année réelle inchangée : comment la dispersion observée évoluerait-elle si les salaires de base étaient ajustés ou des postes nouvellement pourvus ? La simulation éclaire les décisions ; elle ne les prend pas et ne recommande aucun salaire.
+sim.method.1	Situation de référence : toutes les observations des groupes sélectionnés pour l’année réelle {year}, inchangées.
+sim.method.2	Ajustement par personne sur le salaire de base ; les résultats en pourcentage sont arrondis par personne au centime entier (à partir d’un demi-centime, vers le haut). Les primes restent inchangées ; les primes inconnues restent inconnues.
+sim.method.3	Les embauches hypothétiques sont ajoutées ensuite ; elles ne sont pas ajustées.
+sim.method.4	Les indicateurs réels et du scénario utilisent le même calcul et la même base de rémunération ({basis}) que l’analyse.
+sim.method.limits	Méthode {version}. La simulation décrit comment la dispersion observée évoluerait selon les hypothèses. Une RPBD plus faible ne prouve pas une plus grande équité salariale ; la recevabilité contractuelle et juridique n’est pas vérifiée.
+sim.methodTitle	Calcul
+sim.metric.median	Médiane
+sim.metric.n	Personnes (n)
+sim.metric.quantile	RPBD_Q (expérimental)
+sim.metric.range	Étendue
+sim.metric.sum	Montant modèle normalisé en ETP
+sim.mode	Ajustement
+sim.mode.perGroup	Différent selon le groupe
+sim.mode.uniform	Identique pour tous les groupes
+sim.name	Nom du scénario
+sim.new	Nouveau scénario
+sim.newTitle	Nouveau scénario
+sim.notComputable	Variation non calculable : {reason}
+sim.pendingChanged	Les résultats apparaissent une fois le brouillon recalé sur les données réelles actuelles.
+sim.pendingGroups	Sélectionnez au moins un groupe de comparaison. La comparaison apparaît immédiatement.
+sim.pendingInvalid	Les résultats apparaissent dès que toutes les saisies sont valides.
+sim.policy.block	, des primes inconnues bloquent la rémunération totale
+sim.policy.excludeRows	, lignes avec primes inconnues exclues
+sim.rebase	Recaler sur les données réelles actuelles
+sim.resultTitle	Réel {year} et scénario « {name} »
+sim.resultTitlePending	Réel et scénario
+sim.rule.absolute	Montant par personne
+sim.rule.absoluteLabel	Augmentation par personne en euros par an
+sim.rule.allSelected	Règle pour les {n} groupes sélectionnés
+sim.rule.forGroup	Règle pour {group}
+sim.rule.none	Aucune
+sim.rule.percent	Pourcentage
+sim.rule.percentLabel	Augmentation en pourcentage (0,01 à 100)
+sim.rule.unitPerYear	€ par an
+sim.ruleShort.absolute	+{v} par personne
+sim.ruleShort.none	aucun ajustement
+sim.ruleShort.percent	+{v} % du salaire de base
+sim.rulesSub	Au plus un ajustement par groupe ; uniquement des augmentations du salaire de base. Les primes restent inchangées.
+sim.rulesTitle	Ajustement salarial général
+sim.save	Enregistrer le scénario
+sim.saveFailed	Le scénario n’a pas pu être enregistré
+sim.savedEmpty	Aucun scénario enregistré pour l’instant. Les scénarios restent en mémoire et sont enregistrés avec le fichier de projet.
+sim.savedTitle	Scénarios enregistrés
+sim.scaleNote	Largeur de couche = RPBD ; la largeur totale correspond à {max}. Hachuré : scénario (hypothétique).
+sim.selectAll	Tout sélectionner
+sim.selectNone	Effacer la sélection
+sim.show	Afficher
+sim.state.baselineChanged	Situation de référence modifiée
+sim.state.current	Situation de référence à jour
+sim.status.deleted	Scénario « {name} » supprimé.
+sim.status.discarded	Brouillon de scénario abandonné. Les données réelles sont inchangées.
+sim.status.draftStarted	Nouveau brouillon de scénario créé.
+sim.status.rebased	Brouillon recalé sur les données réelles actuelles. Veuillez vérifier et enregistrer.
+sim.status.saved	Scénario « {name} » enregistré.
+sim.tableNote	Valeurs calculées exactement, affichage arrondi au plus proche (demi-unité vers le haut) ; variation de la RPBD en points de pourcentage. RPBD_Q est expérimental et disponible uniquement à partir de n ≥ 10.
+sim.tableTitle	Comparaison réel et scénario
+sim.title	Simulation
+sim.totalMissing	Non disponible : groupes sans montant complet : {n}, par exemple en raison de primes inconnues en rémunération totale.
+sim.totalText	Tous les groupes du scénario : {from} → {to}, variation {diff} ({rel}).
+sim.totalTitle	Total du montant modèle normalisé en ETP
+sim.unavailableTitle	Simulation non disponible
+sim.unnamed	sans titre
+sim.viewTitle	Scénario « {name} »
+source.aggregate	Données agrégées
+source.demo	Données de démonstration (synthétiques)
+source.file	Fichier de projet
+source.import	Import
+source.manual	Saisie manuelle
+source.modified	modifié
+source.none	aucune
+start.aggregate.action	Saisir des agrégats
+start.aggregate.text	Uniquement l’effectif, le minimum, la médiane et le maximum par groupe et par année, sans données individuelles. Les cohortes et l’indicateur par quantiles ne sont alors pas disponibles.
+start.aggregate.title	Saisir des données agrégées
+start.claim	Comprendre les structures de rémunération. Détecter les évolutions. Éclairer les décisions.
+start.demo.action	Charger les données de démonstration
+start.demo.text	Quatre groupes de comparaison de 2022 à 2026 avec entrées et sorties, une valeur aberrante, une lacune dans les données et une rupture structurelle. Valeurs synthétiques uniquement.
+start.demo.title	Explorer avec des données de démonstration
+start.entriesHeading	Comment souhaitez-vous commencer ?
+start.formulaCaption	par groupe de comparaison et année civile
+start.import.action	Importer un fichier
+start.import.text	Excel (.xlsx) ou CSV avec une ligne par personne et par année : groupe, identifiant du salarié, année, salaire de base, primes.
+start.import.title	Importer des données
+start.lead	RPBD INSIGHT mesure l’écart entre les rémunérations au sein d’un groupe de comparaison – par rapport à la médiane – et comment cette dispersion évolue d’une année à l’autre. L’indicateur décrit une structure ; il ne juge pas l’équité.
+start.manual.action	Commencer la saisie
+start.manual.text	Saisissez les observations une à une. Chaque saisie est vérifiée avant d’être appliquée.
+start.manual.title	Saisie manuelle
+start.openProject	Ouvrir un fichier de projet enregistré
+start.p.confidential.d	Cet aperçu montre la vue analyste interne avec des données individuelles. La vue protégée destinée aux rapports et à la diffusion n’est pas encore incluse.
+start.p.confidential.t	Confidentiel
+start.p.limits.d	La RPBD ne dit rien de l’équité, de la discrimination ou de la conformité juridique. Elle indique où regarder de plus près.
+start.p.limits.t	De portée limitée
+start.p.local.d	Les données ne quittent jamais cette fenêtre du navigateur. Pas de connexion à un serveur, pas de télémétrie, pas de connexion à une IA.
+start.p.local.t	Local
+start.p.science.d	Formule d’origine selon Logara (2026), calculée exactement. Les extensions telles que la cohorte fixe et l’indicateur par quantiles sont signalées comme telles.
+start.p.science.t	Traçable
+start.principles	Principes
+status.aggregateAdded	Ligne agrégée ajoutée.
+status.cleared	Toutes les données en mémoire ont été supprimées.
+status.confirmBlocked	Non appliqué : violations des règles relatives aux données : {n}.
+status.confirmed	Modifications appliquées : {n}.
+status.demoLoaded	Données de démonstration chargées. Toutes les valeurs sont synthétiques.
+status.discarded	Brouillon abandonné.
+status.importCancelled	Import annulé. L’espace de travail est inchangé.
+status.imported	Observations appliquées : {n}.
+status.openFailed	Fichier de projet non ouvert.
+status.opened	Fichier de projet ouvert.
+status.saved	Fichier de projet enregistré.
+status.settingsSaved	Paramètre appliqué.
+summary.break	Rupture structurelle à partir de {years} : les comparaisons au-delà de la rupture n’ont qu’une portée limitée.
+summary.caveat	Le résumé décrit la dispersion observée. Il ne contient aucun jugement d’équité ni aucune affirmation sur des personnes.
+summary.composition	Composition cette année-là : entrées {joined}, sorties {left}.
+summary.delta	Par rapport à {from} : {value}, classé comme {cls} (tolérance ±{eps} pt).
+summary.deltaQuantile	Par rapport à {from} : {value} (expérimental, non classé).
+summary.interval	De {from} à {to} : {value} au total, {perYear} par an en moyenne.
+summary.level	{group} : la RPBD pour {year} est de {value} (n = {n}).
+summary.levelAggregate	{group} (valeurs agrégées) : la RPBD pour {year} est de {value} (n = {n}).
+summary.levelFixed	{group}, cohorte fixe ({members} personnes) : la RPBD pour {year} est de {value} (n = {n}).
+summary.levelQuantile	{group} : l’indicateur expérimental RPBD_Q pour {year} est de {value} (n = {n}) ; RPBD d’origine pour comparaison : {rpbd}.
+summary.noDelta	Pas de comparaison avec {from} : {reason}
+summary.none	{group} : aucune année de {from}–{to} n’est calculable.
+summary.quantile	Indicateur de contrôle expérimental RPBD_Q : {value}.
+table.allowance	Primes annuelles
+table.base	Salaire de base annuel
+table.classification	Classement
+table.composition	Entrées/sorties
+table.coverage	Part fixe
+table.deltaQuantile	Δ RPBD_Q
+table.group	Groupe
+table.id	Identifiant du salarié
+table.intervalDelta	Δ total
+table.max	Maximum
+table.median	Médiane
+table.members	Personnes (fixe)
+table.min	Minimum
+table.nDynamic	n dynamique
+table.nFixed	n fixe
+table.notes	Remarques
+table.perYear	Δ par an
+table.quantileExperimental	RPBD_Q (expérimental)
+table.range	Étendue
+table.rpbdDynamic	RPBD dynamique
+table.rpbdFixed	RPBD fixe
+table.rpbdReference	RPBD d’origine (comparaison)
+table.year	Année

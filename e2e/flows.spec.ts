@@ -251,7 +251,7 @@ test('Sprache: vollständige englische Oberfläche ohne fehlende Schlüssel; Dem
   }
   await page.getByRole('link', { name: 'Settings' }).click();
   await noMissingKeys(page);
-  await page.getByRole('button', { name: 'DE', exact: true }).click();
+  await page.getByTestId('lang-select').selectOption('de');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await nav(page, 'Übersicht');
   await expect(page.getByRole('article', { name: 'Laboranalytik' })).toBeVisible();

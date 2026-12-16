@@ -52,7 +52,7 @@ test.describe('Netzwerk und Speicher', () => {
     await page.getByTestId('start-demo').click();
     await nav(page, 'Analyse');
     await page.getByRole('link', { name: 'Einstellungen' }).click();
-    await page.getByRole('button', { name: 'EN', exact: true }).click();
+    await page.getByTestId('lang-select').selectOption('en');
     const s = await page.evaluate(async () => ({
       local: Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])),
       session: sessionStorage.length,

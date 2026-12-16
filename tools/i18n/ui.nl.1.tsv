@@ -1,0 +1,241 @@
+# Nederlands – deel 1 (adjust … import.cancel). Woordenlijst: src/i18n/glossary.ts
+adjust.FIXED_NEEDS_TWO_YEARS	Het vaste cohort vereist ten minste twee jaren; de weergave toont nu het dynamisch cohort.
+adjust.FIXED_NOT_IN_AGGREGATE	In de geaggregeerde modus bestaat geen vast cohort; de weergave toont de geaggregeerde waarden.
+adjust.PERIOD_ADJUSTED	De periode is aangepast aan de beschikbare jaren.
+adjust.QUANTILE_NOT_FOR_FIXED	De experimentele indicator is niet beschikbaar voor het vaste cohort; de getoonde maatstaf is nu de oorspronkelijke RPBD.
+adjust.QUANTILE_NOT_IN_AGGREGATE	In de geaggregeerde modus bestaat geen kwantielindicator; de getoonde maatstaf is nu de oorspronkelijke RPBD.
+aggregate.add	Rij toevoegen
+aggregate.addTitle	Een geaggregeerde rij toevoegen
+aggregate.empty	Nog geen rijen.
+aggregate.limitation	Zonder individuele gegevens kunnen cohorten, samenstelling en de kwantielindicator niet worden berekend.
+aggregate.otherBasis	andere beloningsbasis dan in de analyse
+aggregate.rowsTitle	Geaggregeerde rijen ({n})
+aggregate.status	Controle
+analysis.bandAria	Banddiagram: genormaliseerd bereik per groep en jaar, {from} tot {to}.
+analysis.bandFixedUnavailable	De genormaliseerde band is gebaseerd op minimum en maximum en is alleen beschikbaar voor het dynamisch cohort.
+analysis.bandSub	Elke staaf loopt van minimum/mediaan tot maximum/mediaan; de lijn bij 100% is de mediaan. De hoogte van de staaf is gelijk aan de RPBD.
+analysis.bandTitle	Genormaliseerde band
+analysis.bandToggle	Genormaliseerde band tonen (bevat genormaliseerde extreme waarden, alleen intern)
+analysis.basis	Beloningsbasis
+analysis.breakAt	Structuurbreuk {year}: {groups}
+analysis.cohort	Cohort
+analysis.cohortMembers	Vast cohort: {n} personen, verandering over de periode {cumulative}.
+analysis.cohortNone	Geen vast cohort over de hele periode.
+analysis.cohortSub	Het dynamisch cohort omvat iedereen die in een jaar is waargenomen; het vaste cohort alleen personen die in elk jaar van de periode zijn waargenomen. Verschillen maken samenstellingseffecten zichtbaar.
+analysis.cohortTableLabel	Dynamisch en vast cohort: {group}
+analysis.cohortTitle	Dynamisch en vast cohort, {from}–{to}
+analysis.compositionShort	+{joined} / −{left}
+analysis.deltaAria	Staafdiagram: verandering ten opzichte van het vorige jaar in procentpunten, {from} tot {to}.
+analysis.deltaNeedsTwo	Selecteer ten minste twee jaren voor vergelijkingen met het vorige jaar.
+analysis.deltaSub	In procentpunten. Het grijze vlak is de stabiliteitstolerantie ±{eps} pp; staven daarbinnen gelden als stabiel. Ruiten markeren vergelijkingen die niet kunnen worden berekend.
+analysis.deltaSubQ	In procentpunten. De experimentele indicator wordt niet ingedeeld.
+analysis.deltaTitle	Verandering ten opzichte van het vorige jaar ({indicator})
+analysis.filters	Filters
+analysis.fixedNeedsTwoYears	Het vaste cohort vereist ten minste twee jaren.
+analysis.fixedNote	Vast cohort: alleen personen met een geldige waarde in elk jaar van {from} tot {to}. In- en uitstroom hebben geen invloed.
+analysis.from	van
+analysis.groups	Groepen
+analysis.headline	{indicator} {from}–{to}: {basis}, {cohort}
+analysis.indicator	Maatstaf
+analysis.intervalNoAggregate	In de geaggregeerde modus wordt geen interval-Δ berekend.
+analysis.intervalNoQuantile	Voor de experimentele indicator wordt geen interval-Δ berekend. Selecteer de oorspronkelijke RPBD.
+analysis.intervalSub	Verschil in RPBD tussen de gekozen eindjaren. “Per jaar” is het verschil gedeeld door het aantal jaren, geen groeipercentage.
+analysis.intervalTitle	Interval-Δ {from}→{to}
+analysis.medianLine	Mediaan = 100%
+analysis.missingInside	Ontbrekende jaren daartussen: {years}.
+analysis.noGroups	Selecteer ten minste één groep.
+analysis.notComputable	niet berekenbaar
+analysis.overflow	Diagrammen tonen maximaal {max} groepen. Alleen in de tabellen: {groups}.
+analysis.period	Periode
+analysis.quantileNote	De kwantielindicator RPBD_Q = (P90 − P10) / mediaan is experimenteel en beschikbaar vanaf 10 waarnemingen. Hij dient als controle op uitschieters en vervangt de RPBD niet.
+analysis.seriesAria	Lijndiagram: {indicator} per groep van {from} tot {to}. Alle waarden staan ook in de resultatentabel.
+analysis.seriesSub	Ontbrekende jaren blijven een gat. Holle punten op de basislijn markeren niet-berekenbare jaren, verticale lijnen structuurbreuken.
+analysis.seriesTitle	{indicator} per jaar, {from}–{to}
+analysis.summaryTitle	Samenvatting in woorden
+analysis.tableFoot	De indeling gebruikt exacte waarden; getoonde waarden zijn afgerond naar het dichtstbijzijnde getal, de helft naar boven. Δ in procentpunten.
+analysis.tableSub	Vertrouwelijk: bevat absolute waarden in euro en is niet bedoeld om te delen.
+analysis.tableTitle	Resultatentabel
+analysis.title	Analyse
+analysis.to	tot
+analysis.toleranceBand	Tolerantie ±{eps} pp
+app.analystView	Analistenweergave, vertrouwelijk
+app.computeError	De analyse kon niet worden berekend. Controleer de gegevens onder “Gegevens”.
+app.confidentialNote	Bevat individuele gegevens en absolute waarden. Alles wordt lokaal in dit browservenster berekend; er wordt niets verzonden.
+app.documentTitle	RPBD INSIGHT – spreiding van loonschalen
+app.homeLabel	naar de startpagina
+app.lab	HUMAINFLOW Research Lab
+app.localOnly	Geen netwerkverbinding: alle berekeningen worden lokaal uitgevoerd.
+app.methodVersion	Methode {version}
+app.skip	Naar de inhoud
+app.version	Versie {version} (voorvertoning)
+basis.aggregate	Geaggregeerde waarden
+basis.basis	Beloningsbasis
+basis.change	Analysebasis wijzigen
+basis.cohort	Cohort
+basis.indicator	Maatstaf
+basis.label	Analysebasis
+basis.source	Gegevensbron
+basis.tolerance	Stabiliteitstolerantie
+basis.toleranceValue	±{pp} pp
+basisLine.aggregate	Basis: geaggregeerde waarden, {indicator}, {basis}, {from}–{to}.
+basisLine.band	Basis: dynamisch cohort, minimum en maximum (oorspronkelijke RPBD), {from}–{to} – onafhankelijk van de gekozen maatstaf.
+basisLine.comparison	Basis: dynamisch en vast cohort {from}–{to} bewust naast elkaar, telkens de oorspronkelijke RPBD – onafhankelijk van het gekozen cohort en de gekozen maatstaf.
+basisLine.dynamic	Basis: dynamisch cohort, {indicator}, {basis}, {from}–{to}.
+basisLine.fixed	Basis: vast cohort {from}–{to} (alleen personen met een waarde in elk jaar), {indicator}, {basis}.
+basisLine.indicator.original	oorspronkelijke RPBD
+basisLine.indicator.quantile	experimentele indicator RPBD_Q
+basisName.BASE	Basissalaris
+basisName.TOTAL	Totale beloning
+change.add	Nieuw: {group}, {id}, {year}
+change.groupAdded	Nieuwe groep: {group}
+change.groupUpdated	Groep gewijzigd: {group}
+change.remove	Verwijderd: {group}, {id}, {year}
+change.update	Gewijzigd: {group}, {id}, {year}
+class.CONVERGENCE	convergentie
+class.DIVERGENCE	divergentie
+class.STABLE	stabiel
+cohort.dynamic	Dynamisch cohort
+cohort.fixed	Vast cohort
+data.lead	Importeren, invoeren en controleren. Wijzigingen worden pas na bevestiging overgenomen.
+data.leadAggregate	Geaggregeerde kengetallen per groep, jaar en beloningsbasis.
+data.tab.aggregate	Geaggregeerde gegevens
+data.tab.edit	Invoeren en bewerken
+data.tab.groups	Vergelijkingsgroepen
+data.tab.import	Importeren
+data.tab.project	Projectbestand
+data.tabsLabel	Gegevensonderdelen
+data.title	Gegevens
+edit.actions	Acties
+edit.add	Aan concept toevoegen
+edit.addTitle	Een waarneming toevoegen
+edit.all	alle
+edit.allowancePlaceholder	leeg = onbekend
+edit.applyRow	In concept opslaan
+edit.cancelRow	Annuleren
+edit.changesTitle	Concept: {n} wijzigingen
+edit.confirm	{n} wijzigingen overnemen
+edit.confirmHint	Na overnemen: {n} waarnemingen.
+edit.discard	Concept verwerpen
+edit.edit	Bewerken
+edit.editLabel	Bewerken: {id}, {year}
+edit.empty	Nog geen waarnemingen. Voeg hierboven de eerste toe.
+edit.formHint	Bedragen in euro per jaar. Lege toeslagen betekenen “onbekend”; 0 betekent “geen toeslagen”.
+edit.intro	Alle wijzigingen worden eerst in een concept verzameld. Ze worden pas overgenomen als het resultaat aan alle gegevensregels voldoet; tot dan blijft de analyse ongewijzigd.
+edit.locate	{group}, {id}, {year}
+edit.next	Volgende
+edit.noMatch	Geen waarneming voldoet aan het filter.
+edit.page	Pagina {page} van {pages}
+edit.pager	Pagina’s
+edit.prev	Vorige
+edit.remove	Verwijderen
+edit.removeLabel	Verwijderen: {id}, {year}
+edit.revert	Ongedaan maken
+edit.revertLabel	Ongedaan maken: {change}
+edit.searchId	ID zoeken
+edit.state.added	nieuw
+edit.state.removed	verwijderd
+edit.state.updated	gewijzigd
+edit.stateCol	Status
+edit.tableLabel	Waarnemingen
+edit.tableTitle	Waarnemingen ({n})
+edit.unknown	onbekend
+edit.violations	Niet overgenomen. Corrigeer het volgende:
+flag.break	Structuurbreuk vanaf {year}: vergelijkingen over de breuk heen zijn beperkt zinvol.
+flag.composition	{year}: instroom {joined}, uitstroom {left}. Een samenstellingseffect is mogelijk.
+flag.gap	Geen gegevens voor {year}: vergelijkingen met het vorige jaar vervallen.
+flag.notComputable	{year} niet berekenbaar: {reason}
+flag.small	Minder dan 10 waarnemingen in {years}: alleen voor interne analyse.
+groups.apply	In concept opslaan
+groups.basis	Indelingsgrondslag
+groups.basisMissing	niet gedocumenteerd
+groups.breaks	Structuurbreuken (jaren)
+groups.breaksHint	Jaar vanaf wanneer een nieuwe groepsdefinitie geldt, bijv. 2025. Scheid meerdere jaren met komma’s.
+groups.breaksInvalid	Voer jaren van vier cijfers tussen 2000 en 2100 in, elk slechts één keer.
+groups.completeness	Waarnemingen per jaar: {group}
+groups.description	Beschrijving
+groups.edit	Bewerken
+groups.empty	Nog geen groepen.
+groups.intro	Vergelijkingsgroepen veronderstellen gelijk of gelijkwaardig werk. Documenteer de indelingsgrondslag en markeer gewijzigde groepsdefinities als structuurbreuk.
+groups.label	Naam
+help.aggregate.example	n = {n}, minimum {min}, mediaan {median}, maximum {max}: bereik {range}, RPBD = {range} / {median} = {rpbd}.
+help.aggregate.short	Zonder individuele gegevens kan de RPBD worden berekend uit n, minimum, mediaan en maximum per groep en jaar. De invoer wordt op consistentie gecontroleerd. Cohorten, samenstelling, RPBD_Q en simulatie zijn niet mogelijk, omdat individuele waarden ontbreken.
+help.aggregate.title	Geaggregeerde waarden
+help.band.example	Beloningen van {a} tot {d}, mediaan {median}: de staaf loopt van {lo} tot {hi}. De hoogte {height} is de RPBD ({rpbd}).
+help.band.short	Elke staaf loopt van minimum/mediaan tot maximum/mediaan; de lijn bij 100% is de mediaan. De hoogte van de staaf is precies de RPBD. Zo is te zien of de spreiding vooral aan de onderkant of aan de bovenkant verandert. De band bevat genormaliseerde extreme waarden en is alleen bedoeld voor de vertrouwelijke analistenweergave; hij is alleen beschikbaar voor het dynamisch cohort.
+help.band.title	Genormaliseerde band
+help.basis.example	Basissalaris {base1} met {allow1} toeslagen en basissalaris {base2} zonder toeslagen: BASE-RPBD = {rangeBase} / {medianBase} = {rpbdBase}. TOTAL: beide {total}, TOTAL-RPBD = {rpbdTotal}.
+help.basis.short	BASE is alleen het basissalaris. TOTAL is het basissalaris plus volledig gedocumenteerde toeslagen. Beide worden nooit gemengd. Onbekende toeslagen zijn niet 0: afhankelijk van de instelling blokkeren ze TOTAL of worden de betreffende rijen zichtbaar uitgesloten.
+help.basis.title	Basissalaris en totale beloning
+help.breaks.short	Een structuurbreuk markeert het jaar vanaf wanneer een vergelijkingsgroep anders is gedefinieerd, bijvoorbeeld na een nieuwe functiewaardering of een reorganisatie. De waarden worden verder berekend, maar vergelijkingen over de breuk heen worden gemarkeerd: een verandering kan dan voortkomen uit de nieuwe afbakening in plaats van uit de beloningsontwikkeling.
+help.breaks.title	Structuurbreuk
+help.button	Hulp: {topic}
+help.chartDelta.short	Elke staaf is de verandering van de maatstaf ten opzichte van het vorige jaar in procentpunten. Het grijze vlak is de stabiliteitstolerantie ±ε: staven daarbinnen gelden als stabiel, daarboven als divergentie, daaronder als convergentie. Ruiten markeren vergelijkingen die niet kunnen worden berekend, bijvoorbeeld omdat een jaar ontbreekt. De experimentele indicator RPBD_Q wordt niet ingedeeld.
+help.chartDelta.title	Verandering ten opzichte van het vorige jaar
+help.chartLayers.short	Elke vergelijkingsgroep verschijnt als een reeks lagen, één per jaar. De breedte van een laag is de RPBD van dat jaar; alle groepen delen dezelfde schaal. De meest recente berekenbare laag is volledig gekleurd. Ontbrekende of niet-berekenbare jaren zijn als zodanig aangeduid en structuurbreuken zijn gemarkeerd.
+help.chartLayers.title	Lagenweergave in het overzicht
+help.chartSeries.short	Eén lijn per groep toont de maatstaf jaar na jaar. Ontbrekende jaren blijven een gat, zodat geen verloop wordt gesuggereerd. Holle punten op de basislijn markeren niet-berekenbare jaren, verticale lijnen structuurbreuken. Elke waarde staat ook in de resultatentabel; bij aanwijzen of toetsenbordfocus verschijnen de waarde en n.
+help.chartSeries.title	Verloop per jaar
+help.classification.example	Bij ε = {eps}: {d1} → {c1}; {d2} → {c2} (de grens telt als stabiel); {d3} → {c3}; {d4} → {c4}.
+help.classification.short	De verandering ΔRPBD ten opzichte van het vorige jaar wordt in procentpunten gemeten en vergeleken met de stabiliteitstolerantie ε: binnen ±ε (grens inbegrepen) geldt ze als stabiel, daarboven als divergentie, daaronder als convergentie. Alleen aangrenzende jaren worden vergeleken; ontbreekt een jaar, dan vervalt de vergelijking. De indeling beschrijft een richting, geen oordeel.
+help.classification.title	Convergentie, divergentie, stabiel
+help.close	Sluiten
+help.cohorts.example	Jaar 1: A {a1}, B {b1}, C {c1}. Jaar 2: A {a2}, B {b2} (beide +{raise}); C is vertrokken, D komt erbij met {d2}. Dynamisch cohort: RPBD {dyn1} → {dyn2} ({dynDelta}). Vast cohort ({members} personen, A en B): {fix1} → {fix2} ({fixDelta}). De sterke convergentie ontstaat uitsluitend door de uitstroom en de instroom.
+help.cohorts.short	Het dynamisch cohort omvat iedereen die in een bepaald jaar in de groep is waargenomen. Het vaste cohort omvat alleen personen met een geldige waarde in elk jaar van de gekozen periode. In- en uitstroom veranderen het dynamisch cohort zonder dat een salaris hoeft te veranderen; het vaste cohort toont de ontwikkeling van dezelfde personen. Verschillen tussen beide wijzen op een samenstellingseffect.
+help.cohorts.title	Dynamisch en vast cohort
+help.filters.short	Groepen, periode, cohort en maatstaf bepalen samen alle diagrammen, tabellen en de interpretatie. Elke wijziging wordt direct gecontroleerd: een optie die voor de selectie niet beschikbaar is, blijft niet actief en een melding noemt de aanpassing. De basis van elke weergave staat in de regel met het informatiesymbool. De selectie wijzigt geen gegevens.
+help.filters.title	Selectie in de analyse
+help.fteModel.example	Twee personen met {a} en {b} (voltijdequivalent): modelbedrag {sum}. Met een verhoging van {pct}: {sum2}, verandering {diff} ({rel}). Werkt een van beiden in deeltijd, dan zijn de werkelijke kosten lager.
+help.fteModel.short	Som van de vergelijkbare jaarlijkse voltijdequivalenten (FTE) van de opgenomen personen. Het toont de orde van grootte van een aanname, maar is geen berekening van loonkosten: deeltijd, dienstverband gedurende een deel van het jaar, werkgeverslasten en tijdstippen worden niet meegenomen.
+help.fteModel.title	FTE-genormaliseerd modelbedrag
+help.groups.example	Groep “Ontwikkeling niveau 3”, indelingsgrondslag: “Functiewaardering 2024, niveau 3, functieprofiel softwareontwikkeling”. Vanaf 2026 worden niveau 3 en 4 samengevoegd: structuurbreuk 2026.
+help.groups.short	Een vergelijkingsgroep brengt functies met gelijk of gelijkwaardig werk samen, bijvoorbeeld op basis van functiewaardering of salarisschaal. De RPBD is alleen binnen zo’n groep zinvol. Documenteer de indelingsgrondslag, houd de afbakening over de jaren gelijk en markeer wijzigingen als structuurbreuk. Zeer kleine groepen geven instabiele waarden.
+help.groups.title	Vergelijkingsgroepen vormen en indelen
+help.idMode.example	E-104 komt in 2025 voor in “Ontwikkeling” en in “Verkoop”. Uniek over alle groepen: tegenstrijdigheid, het bestand wordt gemeld. Per groep: twee verschillende personen. E-104 in 2024 in “Ontwikkeling” en in 2025 in “Verkoop”: uniek over alle groepen, een groepswissel van dezelfde persoon.
+help.idMode.short	De ID verbindt de waarnemingen van een persoon over de jaren – een voorwaarde voor het vaste cohort en voor in- en uitstroom. Gebruik pseudoniemen in plaats van namen. “Uniek over alle groepen”: dezelfde ID is in alle groepen dezelfde persoon; in één jaar mag hij in slechts één groep voorkomen. “Per groep”: ID’s gelden alleen binnen hun groep.
+help.idMode.title	Medewerker-ID’s
+help.importFormat.example	Group,Employee ID,Year,Base pay,Allowances\nEngineering,E-104,2025,58400.00,2400.00\nEngineering,E-117,2025,61250.00,
+help.importFormat.short	Ondersteund: .xlsx (lang formaat of sjabloon in blokformaat) en .csv. Eén rij is één waarneming: persoon, groep, jaar. Verplichte kolommen: groep, medewerker-ID, jaar, basissalaris; optioneel toeslagen en groeps-ID. Bedragen zijn jaarwaarden in euro. Lege toeslagen betekenen “onbekend”, niet 0. Formules en macro’s worden nooit uitgevoerd; kolommen met namen worden niet geïmporteerd. Kolomkoppen worden in het Duits of Engels herkend.
+help.importFormat.title	Bestandsformaat voor import
+help.importLocale.example	Duits formaat: 1.234,56 = duizend tweehonderdvierendertig euro en 56 cent. Engels formaat: 1,234.56. “1.234” is in het Engelse formaat dubbelzinnig (€ 1,234 of € 1234) en wordt gemeld.
+help.importLocale.short	Het getalformaat van een CSV-bestand wordt bij het importeren uitdrukkelijk bevestigd en is onafhankelijk van de taal van de interface: een Duits bestand kan in elke taal worden geïmporteerd. Waarden die in beide formaten iets anders kunnen betekenen, worden als fout gemeld in plaats van geraden. XLSX-getallen worden onafhankelijk van het formaat opgeslagen.
+help.importLocale.title	Getalformaat van het bestand
+help.insight.example	Voorbeeld uit “Relatieve en absolute spreiding”: RPBD {r1} → {r2} ({delta}), bij ε = {eps} ingedeeld als {cls} (waarneming). Het bereik bleef {range}, de mediaan steeg van {m1} naar {m2} (rekenkundig verband). Kleine groep, n = {n}, minder dan {minN} (beperking). Er wordt geen verklaring gesteld, omdat geen regel die ondersteunt.
+help.insight.short	De gids legt begrippen en methode uit. De interpretatie duidt de daadwerkelijk getoonde resultaten, in vier delen: waarneming, rekenkundig verband, mogelijke verklaring, methodologische beperking. Ze volgt vaste, geversioneerde regels, draait alleen lokaal en noemt bij elke uitspraak de onderliggende maatstaven. Onvoldoende of ongeldige resultaten worden niet geïnterpreteerd.
+help.insight.title	Interpretatie en gids
+help.limits.short	De RPBD beschrijft relatieve spreiding binnen een groep. Ze meet geen rechtvaardigheid, discriminatie of gelijke beloning en is geen bewijs van naleving van wetgeving. Oorzaken zijn er niet uit af te leiden: kleine groepen, in- en uitstroom, extreme waarden en gewijzigde groepsdefinities kunnen veranderingen verklaren. Het instrument beoordeelt geen personen en stelt geen salarissen voor.
+help.limits.title	Methodologische grenzen
+help.median.example	Vijf personen met {a}, {b}, {c}, {d} en {e}: mediaan {median}, gemiddelde {mean}. De hoge waarde {e} verhoogt het gemiddelde, niet de mediaan. Zonder die waarde blijven vier waarden over en is de mediaan het gemiddelde van de twee middelste: {median4}.
+help.median.short	De mediaan is de middelste waarde van de gesorteerde beloningen; bij een even aantal het gemiddelde van de twee middelste waarden. Hij reageert nauwelijks op afzonderlijke zeer hoge of lage waarden. Hij kan op een halve cent vallen en wordt dan precies zo getoond. In kleine groepen kan één persoon de mediaan aanzienlijk verschuiven.
+help.median.title	Mediaan
+help.numberInput.example	Ingevoerd in het Duits: 1.500,50. Na overschakelen naar English: 1500.50, naar Nederlands: 1500,50 – telkens € 1.500,50. Een invoer als “1,5,0” blijft in elke taal ongeldig.
+help.numberInput.short	Invoervelden verwachten het getalformaat van de huidige taal. Bij een taalwissel worden geldige waarden zonder verlies in het nieuwe formaat herschreven; de waarde zelf blijft gelijk. Ongeldige invoer blijft ongeldig en wordt gemarkeerd; ze kan uitdrukkelijk worden overgenomen of opnieuw worden ingevoerd. Alleen gecontroleerde waarden worden gebruikt voor berekening en opslag.
+help.numberInput.title	Getallen invoeren en van taal wisselen
+help.privacy.short	Alle gegevens blijven in het geheugen van dit browservenster; er is geen netwerktoegang en interpretaties worden lokaal gegenereerd. Deze voorvertoning bevat alleen de vertrouwelijke analistenweergave met individuele gegevens en absolute waarden. Een latere communicatieweergave toont en interpreteert alleen resultaten die door de privacyregels zijn vrijgegeven; onderdrukte waarden worden ook in teksten niet onthuld.
+help.privacy.title	Privacy en weergaven
+help.rpbd.example	Vier personen met {a}, {b}, {c} en {d}. Mediaan: gemiddelde van de twee middelste waarden = {median}. Bereik: {d} − {a} = {range}. RPBD = {range} / {median} = {rpbd}.
+help.rpbd.short	De RPBD is het bereik van de beloningen in een vergelijkingsgroep in één jaar, gedeeld door de mediaan: (maximum − minimum) / mediaan. Ze beschrijft hoe ver de beloningen ten opzichte van het midden uiteenliggen. Ze wordt berekend vanaf twee geldige waarden en alleen binnen dezelfde groep over de jaren vergeleken.
+help.rpbd.title	RPBD – Relative Pay Band Development (relatieve ontwikkeling van loonschalen)
+help.rpbdQ.example	{n} personen tussen {min} en {max}; de op één na hoogste beloning is {second}. Mediaan {median}. RPBD = ({max} − {min}) / {median} = {rpbd}. P10 = {p10}, P90 = {p90}, RPBD_Q = ({p90} − {p10}) / {median} = {q}. De ene hoge waarde bepaalt de RPBD, maar nauwelijks RPBD_Q.
+help.rpbdQ.short	RPBD_Q vervangt minimum en maximum door het 10e en 90e percentiel: (P90 − P10) / mediaan, kwantielen van type 7, vanaf n = 10. Afzonderlijke extreme waarden hebben daardoor weinig effect. RPBD_Q is een experimentele controlemaatstaf: ze vervangt de gepubliceerde RPBD niet en wordt niet ingedeeld als convergentie of divergentie.
+help.rpbdQ.title	RPBD_Q – kwantielcontrole (experimenteel)
+help.showExample	Rekenvoorbeeld tonen
+help.simBaseline.short	Het gekozen werkelijke jaar dient ongewijzigd als vergelijkingsbasis. Veranderen de werkelijke gegevens van dat jaar later, dan wordt het scenario gemarkeerd als “uitgangssituatie gewijzigd” en pas na uitdrukkelijk opnieuw baseren weer geëvalueerd.
+help.simBaseline.title	Uitgangssituatie (baseline)
+help.simHires.short	Synthetische waarnemingen met vrij ingevoerd basissalaris en toeslagen – geen echte personen en geen kandidaten. Ze worden na de salarisaanpassing toegevoegd. Lege toeslagen betekenen “onbekend”, niet 0.
+help.simHires.title	Hypothetische nieuwe medewerker
+help.simRounding.example	{p1} op {x1}: {raw1} → {y1}. {p2} op {x2}: {raw2} → {y2} (vanaf een halve cent wordt naar boven afgerond).
+help.simRounding.short	Eerst wordt per persoon het basissalaris aangepast en op hele centen afgerond, daarna worden nieuwe medewerkers toegevoegd, daarna worden de maatstaven exact berekend. Er wordt alleen afgerond bij de bedragen per persoon en in de weergave.
+help.simRounding.title	Rekenvolgorde en afronding
+help.simRules.example	{a} en {b}: RPBD {range0} / {median0} = {r0}. Plus {pct}: {a1} en {b1}, RPBD {range1} / {median1} = {r1}. Plus {amount} per persoon: {a2} en {b2}, RPBD {range0} / {median2} = {r2}.
+help.simRules.short	Per groep hoogstens één algemene verhoging van het basissalaris: procentueel met hetzelfde percentage voor iedereen of als hetzelfde bedrag per persoon. Op basis van het basissalaris laat hetzelfde percentage de RPBD op de afronding per persoon na ongewijzigd; hetzelfde bedrag verlaagt haar, omdat het bereik gelijk blijft en de mediaan stijgt.
+help.simRules.title	Aanpassingsregels
+help.spread.example	Jaar 1: {a1} en {b1}, bereik {range}, mediaan {median1}, RPBD {rpbd1}. In jaar 2 krijgen beiden {plus} meer: {a2} en {b2}. Het bereik blijft {range}, de mediaan stijgt naar {median2}, de RPBD daalt naar {rpbd2} ({delta}). Relatief smaller, absoluut gelijk.
+help.spread.short	Het bereik in euro is de absolute spreiding; de RPBD is de relatieve spreiding. Ze kunnen tegengesteld bewegen: stijgt de mediaan, dan daalt de RPBD ook bij een gelijk bereik in euro. Een dalende RPBD betekent dus niet dat de verschillen in euro kleiner zijn geworden.
+help.spread.title	Relatieve en absolute spreiding
+help.tolerance.example	{a1} en {b1} → {a2} en {b2}: RPBD {r1} → {r2}, verandering {delta}. Bij ε = {eps} geldt dit als {cls1}, bij ε = 0 (zoals in het artikel) als {cls0}.
+help.tolerance.short	ε bepaalt vanaf welke verandering in procentpunten een ontwikkeling als convergentie of divergentie geldt. Standaard is 1 pp; ε = 0 komt overeen met de indeling in het artikel. De tolerantie voorkomt dat kleine schommelingen als trend worden gelezen. Ze verandert geen maatstaf, alleen de indeling ervan.
+help.tolerance.title	Stabiliteitstolerantie ε
+idMode.global	Uniek over alle groepen
+idMode.perGroup	Uniek per groep
+import.blocked	Fouten: {n}. De gegevens kunnen pas na correctie van het bestand worden overgenomen.
+import.cancel	Annuleren

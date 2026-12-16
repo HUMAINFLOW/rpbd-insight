@@ -490,7 +490,7 @@ T = {
 "help.filters.title": ("Auswahl in der Analyse", "Selection in the analysis"),
 "help.filters.short": ("Gruppen, Zeitraum, Kohorte und Kennzahl bestimmen alle Diagramme, Tabellen und die Interpretation gemeinsam. Jede Änderung wird sofort geprüft: Eine Option, die für die Auswahl nicht verfügbar ist, bleibt nicht aktiv, und ein Hinweis nennt die Anpassung. Die Grundlage jeder Ansicht steht in der Zeile mit dem Info-Symbol. Die Auswahl verändert keine Daten.", "Groups, period, cohort and measure together determine all charts, tables and the interpretation. Every change is checked immediately: an option that is not available for the selection does not stay active, and a note names the adjustment. The basis of each view is stated in the line with the info symbol. The selection does not change any data."),
 "help.importFormat.title": ("Dateiformat für den Import", "File format for import"),
-"help.importFormat.short": ("Unterstützt werden .xlsx (Langformat oder Vorlage im Blockformat) und .csv. Eine Zeile ist eine Beobachtung: Person, Gruppe, Jahr. Pflichtspalten: Gruppe, Mitarbeiter-ID, Jahr, Grundgehalt; optional Zulagen und Gruppen-ID. Beträge sind Jahreswerte in Euro. Leere Zulagen bedeuten „unbekannt“, nicht 0. Formeln und Makros werden nicht ausgeführt; Spalten mit Namen werden nicht übernommen.", "Supported: .xlsx (long format or block-format template) and .csv. One row is one observation: person, group, year. Required columns: group, employee ID, year, base pay; optional allowances and group ID. Amounts are annual values in euros. Empty allowances mean “unknown”, not 0. Formulas and macros are never executed; columns with names are not imported."),
+"help.importFormat.short": ("Unterstützt werden .xlsx (Langformat oder Vorlage im Blockformat) und .csv. Eine Zeile ist eine Beobachtung: Person, Gruppe, Jahr. Pflichtspalten: Gruppe, Mitarbeiter-ID, Jahr, Grundgehalt; optional Zulagen und Gruppen-ID. Beträge sind Jahreswerte in Euro. Leere Zulagen bedeuten „unbekannt“, nicht 0. Formeln und Makros werden nicht ausgeführt; Spalten mit Namen werden nicht übernommen. Spaltenüberschriften werden auf Deutsch oder Englisch erkannt.", "Supported: .xlsx (long format or block-format template) and .csv. One row is one observation: person, group, year. Required columns: group, employee ID, year, base pay; optional allowances and group ID. Amounts are annual values in euros. Empty allowances mean “unknown”, not 0. Formulas and macros are never executed; columns with names are not imported. Column headers are recognised in German or English."),
 "help.importFormat.example": ("Gruppe;Mitarbeiter-ID;Jahr;Grundgehalt;Zulagen\nEntwicklung;E-104;2025;58.400,00;2.400,00\nEntwicklung;E-117;2025;61.250,00;", "Group,Employee ID,Year,Base pay,Allowances\nEngineering,E-104,2025,58400.00,2400.00\nEngineering,E-117,2025,61250.00,"),
 "help.importLocale.title": ("Zahlenformat der Datei", "Number format of the file"),
 "help.importLocale.short": ("Das Zahlenformat einer CSV-Datei wird beim Import ausdrücklich bestätigt und ist unabhängig von der Sprache der Oberfläche: Eine deutsche Datei kann in jeder Sprache importiert werden. Werte, die in beiden Formaten Verschiedenes bedeuten könnten, werden als Fehler gemeldet statt geraten. XLSX-Zahlen sind formatunabhängig gespeichert.", "The number format of a CSV file is confirmed explicitly on import and is independent of the interface language: a German file can be imported in any language. Values that could mean different things in the two formats are reported as errors instead of being guessed. XLSX numbers are stored independently of format."),
@@ -722,3 +722,52 @@ for i, lang in enumerate(('de', 'en')):
         json.dump({k: v[i] for k, v in sorted(T.items())}, f, ensure_ascii=False, indent=1)
         f.write('\n')
 print(len(T))
+
+# ---------------------------------------------------------------------------------------------------------------
+# AP03.1: weitere Sprachen (HR, ES, NL, FR, IT). Quelle: tools/i18n/ui.<lang>*.tsv und tools/i18n/codes.<lang>.tsv,
+# je Zeile „Schlüssel<TAB>Text“, Zeilenumbruch im Text als \n. Der Generator prüft gegen Englisch: gleiche Schlüssel,
+# gleiche Platzhalter, kein leerer Text. Französisch: geschützte Leerzeichen vor : ; ? ! und innerhalb « » (Typografie).
+import glob, re
+SRC = os.path.join(os.path.dirname(__file__), 'i18n')
+PH = re.compile(r'\{(\w+)\}')
+def read_tsv(paths):
+    out = {}
+    for path in sorted(paths):
+        for no, line in enumerate(open(path, encoding='utf-8').read().split('\n'), 1):
+            if not line.strip() or line.startswith('#'):
+                continue
+            if '\t' not in line:
+                raise SystemExit(f'{path}:{no}: kein Tabulator')
+            k, v = line.split('\t', 1)
+            if k in out:
+                raise SystemExit(f'{path}:{no}: doppelter Schlüssel {k}')
+            out[k] = v.replace('\\n', '\n').strip()
+    return out
+def french(v):
+    v = re.sub(r' ([:;?!»])', '\u00a0\\1', v)
+    v = re.sub(r'« ', '«\u00a0', v)
+    return v
+def check(lang, kind, got, ref):
+    missing = sorted(set(ref) - set(got)); extra = sorted(set(got) - set(ref))
+    if missing or extra:
+        raise SystemExit(f'{kind}.{lang}: fehlend {missing[:12]} ({len(missing)}), überzählig {extra[:12]} ({len(extra)})')
+    for k, v in got.items():
+        if not v:
+            raise SystemExit(f'{kind}.{lang}: leer {k}')
+        if sorted(set(PH.findall(v))) != sorted(set(PH.findall(ref[k]))):
+            raise SystemExit(f'{kind}.{lang}: Platzhalter {k}: {sorted(set(PH.findall(v)))} statt {sorted(set(PH.findall(ref[k])))}')
+UI_EN = {k: v[1] for k, v in T.items()}
+CODES_EN = json.load(open(os.path.join(base, 'codes.en.json'), encoding='utf-8'))
+for lang in ('hr', 'es', 'nl', 'fr', 'it'):
+    ui = read_tsv(glob.glob(os.path.join(SRC, f'ui.{lang}*.tsv')))
+    codes = read_tsv(glob.glob(os.path.join(SRC, f'codes.{lang}.tsv')))
+    if not ui and not codes:
+        print(f'{lang}: noch keine Quelle'); continue
+    if lang == 'fr':
+        ui = {k: french(v) for k, v in ui.items()}; codes = {k: french(v) for k, v in codes.items()}
+    check(lang, 'ui', ui, UI_EN); check(lang, 'codes', codes, CODES_EN)
+    with open(os.path.join(base, f'ui.{lang}.json'), 'w', encoding='utf-8') as f:
+        json.dump({k: ui[k] for k in sorted(ui)}, f, ensure_ascii=False, indent=1); f.write('\n')
+    with open(os.path.join(base, f'codes.{lang}.json'), 'w', encoding='utf-8') as f:
+        json.dump({k: codes[k] for k in CODES_EN}, f, ensure_ascii=False, indent=1); f.write('\n')
+    print(lang, len(ui), len(codes))

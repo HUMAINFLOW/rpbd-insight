@@ -4,6 +4,7 @@
  * Der bestehende Arbeitsbereich bleibt bis zur Übernahme unverändert.
  */
 import type { JSX } from 'preact';
+import { languageInfo } from '../../i18n/languages';
 import { useState } from 'preact/hooks';
 import { commitConfirmed } from '../../app/importFlow';
 import { setImported } from '../../app/workspace';
@@ -26,7 +27,8 @@ interface Loaded {
 export function DataImport(): JSX.Element {
   const { tr, lang, ws, update, go, announce } = useApp();
   const [file, setFile] = useState<Loaded | null>(null);
-  const [locale, setLocale] = useState<NumberLocale>(lang);
+  // Importlocale unabhängig von der Oberflächensprache; nur der Vorschlag folgt dem Dezimalzeichen der Sprache (AP03.1)
+  const [locale, setLocale] = useState<NumberLocale>(languageInfo(lang).number.decimal === '.' ? 'en' : 'de');
   const [idMode, setIdMode] = useState<IdMode>(ws.project?.idMode ?? 'global');
   const [sheet, setSheet] = useState<string | undefined>(undefined);
   const [preview, setPreview] = useState<ImportPreview | null>(null);

@@ -8,10 +8,11 @@
  */
 import { PROJECT_SCHEMA, type GroupMeta, type Observation, type Project } from '../domain/types';
 import { validateProject } from '../domain/validate';
+import type { LangCode } from '../i18n/languages';
 
 export const DEMO_SEED = 20261215;
 export const DEMO_YEARS: readonly number[] = [2022, 2023, 2024, 2025, 2026];
-export type DemoLang = 'de' | 'en';
+export type DemoLang = LangCode;
 
 /** Mulberry32: kleiner, deterministischer Pseudozufallsgenerator (nur für Demodaten). */
 export function mulberry32(seed: number): () => number {
@@ -25,10 +26,7 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-interface Text {
-  readonly de: string;
-  readonly en: string;
-}
+type Text = Readonly<Record<LangCode, string>>;
 interface GroupSpec {
   readonly key: string;
   readonly label: Text;
@@ -55,9 +53,17 @@ interface GroupSpec {
 const GROUPS: readonly GroupSpec[] = [
   {
     key: 'DEMO-LAB',
-    label: { de: 'Laboranalytik', en: 'Laboratory analysis' },
-    description: { de: 'Synthetische Demogruppe: Fachkräfte im Labor mit gleichwertiger Tätigkeit.', en: 'Synthetic demo group: laboratory specialists doing equivalent work.' },
-    basis: { de: 'Stellenbewertung Stufe 7 (fiktiv)', en: 'Job evaluation grade 7 (fictitious)' },
+    label: { de: 'Laboranalytik', en: 'Laboratory analysis', hr: 'Laboratorijska analitika', es: 'Análisis de laboratorio', nl: 'Laboratoriumanalyse', fr: 'Analyse de laboratoire', it: 'Analisi di laboratorio' },
+    description: {
+      de: 'Synthetische Demogruppe: Fachkräfte im Labor mit gleichwertiger Tätigkeit.',
+      en: 'Synthetic demo group: laboratory specialists doing equivalent work.',
+      hr: 'Sintetička demo skupina: laboratorijski stručnjaci s jednakovrijednim poslom.',
+      es: 'Grupo de demostración sintético: especialistas de laboratorio con un trabajo de igual valor.',
+      nl: 'Synthetische demogroep: laboratoriumspecialisten met gelijkwaardig werk.',
+      fr: 'Groupe de démonstration synthétique : spécialistes de laboratoire effectuant un travail de valeur égale.',
+      it: 'Gruppo dimostrativo sintetico: specialisti di laboratorio con mansioni di pari valore.'
+    },
+    basis: { de: 'Stellenbewertung Stufe 7 (fiktiv)', en: 'Job evaluation grade 7 (fictitious)', hr: 'Vrednovanje radnog mjesta, razina 7 (izmišljeno)', es: 'Valoración del puesto, nivel 7 (ficticio)', nl: 'Functiewaardering niveau 7 (fictief)', fr: 'Évaluation des emplois, niveau 7 (fictif)', it: 'Valutazione della posizione, livello 7 (fittizio)' },
     n0: 24,
     base100: [460, 640],
     allowanceBp: [0, 600],
@@ -68,9 +74,17 @@ const GROUPS: readonly GroupSpec[] = [
   },
   {
     key: 'DEMO-LOG',
-    label: { de: 'Logistikplanung', en: 'Logistics planning' },
-    description: { de: 'Synthetische Demogruppe mit fehlendem Datenjahr 2024 und unbekannten Zulagen 2023.', en: 'Synthetic demo group with a missing data year 2024 and unknown allowances in 2023.' },
-    basis: { de: 'Stellenbewertung Stufe 6 (fiktiv)', en: 'Job evaluation grade 6 (fictitious)' },
+    label: { de: 'Logistikplanung', en: 'Logistics planning', hr: 'Planiranje logistike', es: 'Planificación logística', nl: 'Logistieke planning', fr: 'Planification logistique', it: 'Pianificazione logistica' },
+    description: {
+      de: 'Synthetische Demogruppe mit fehlendem Datenjahr 2024 und unbekannten Zulagen 2023.',
+      en: 'Synthetic demo group with a missing data year 2024 and unknown allowances in 2023.',
+      hr: 'Sintetička demo skupina bez podataka za 2024. i s nepoznatim dodacima u 2023.',
+      es: 'Grupo de demostración sintético sin datos de 2024 y con complementos desconocidos en 2023.',
+      nl: 'Synthetische demogroep zonder gegevens voor 2024 en met onbekende toeslagen in 2023.',
+      fr: 'Groupe de démonstration synthétique sans données pour 2024 et avec des primes inconnues en 2023.',
+      it: 'Gruppo dimostrativo sintetico senza dati per il 2024 e con indennità sconosciute nel 2023.'
+    },
+    basis: { de: 'Stellenbewertung Stufe 6 (fiktiv)', en: 'Job evaluation grade 6 (fictitious)', hr: 'Vrednovanje radnog mjesta, razina 6 (izmišljeno)', es: 'Valoración del puesto, nivel 6 (ficticio)', nl: 'Functiewaardering niveau 6 (fictief)', fr: 'Évaluation des emplois, niveau 6 (fictif)', it: 'Valutazione della posizione, livello 6 (fittizio)' },
     n0: 13,
     base100: [420, 560],
     allowanceBp: [200, 900],
@@ -83,9 +97,17 @@ const GROUPS: readonly GroupSpec[] = [
   },
   {
     key: 'DEMO-SVC',
-    label: { de: 'Kundenservice', en: 'Customer service' },
-    description: { de: 'Synthetische Demogruppe; ab 2025 um ein zusammengelegtes Team erweitert (Strukturbruch).', en: 'Synthetic demo group; merged with another team from 2025 (structural break).' },
-    basis: { de: 'Stellenbewertung Stufe 4 (fiktiv)', en: 'Job evaluation grade 4 (fictitious)' },
+    label: { de: 'Kundenservice', en: 'Customer service', hr: 'Korisnička služba', es: 'Atención al cliente', nl: 'Klantenservice', fr: 'Service client', it: 'Servizio clienti' },
+    description: {
+      de: 'Synthetische Demogruppe; ab 2025 um ein zusammengelegtes Team erweitert (Strukturbruch).',
+      en: 'Synthetic demo group; merged with another team from 2025 (structural break).',
+      hr: 'Sintetička demo skupina; od 2025. spojena s drugim timom (strukturni lom).',
+      es: 'Grupo de demostración sintético; fusionado con otro equipo desde 2025 (ruptura estructural).',
+      nl: 'Synthetische demogroep; vanaf 2025 samengevoegd met een ander team (structuurbreuk).',
+      fr: 'Groupe de démonstration synthétique ; fusionné avec une autre équipe à partir de 2025 (rupture structurelle).',
+      it: 'Gruppo dimostrativo sintetico; unito a un altro team dal 2025 (rottura strutturale).'
+    },
+    basis: { de: 'Stellenbewertung Stufe 4 (fiktiv)', en: 'Job evaluation grade 4 (fictitious)', hr: 'Vrednovanje radnog mjesta, razina 4 (izmišljeno)', es: 'Valoración del puesto, nivel 4 (ficticio)', nl: 'Functiewaardering niveau 4 (fictief)', fr: 'Évaluation des emplois, niveau 4 (fictif)', it: 'Valutazione della posizione, livello 4 (fittizio)' },
     n0: 14,
     base100: [340, 440],
     allowanceBp: [0, 400],
@@ -98,9 +120,17 @@ const GROUPS: readonly GroupSpec[] = [
   },
   {
     key: 'DEMO-SWE',
-    label: { de: 'Softwareentwicklung', en: 'Software engineering' },
-    description: { de: 'Synthetische Demogruppe mit einem Ausreißer im Jahr 2025.', en: 'Synthetic demo group with one outlier in 2025.' },
-    basis: { de: 'Stellenbewertung Stufe 9 (fiktiv)', en: 'Job evaluation grade 9 (fictitious)' },
+    label: { de: 'Softwareentwicklung', en: 'Software engineering', hr: 'Razvoj softvera', es: 'Ingeniería de software', nl: 'Softwareontwikkeling', fr: 'Développement logiciel', it: 'Sviluppo software' },
+    description: {
+      de: 'Synthetische Demogruppe mit einem Ausreißer im Jahr 2025.',
+      en: 'Synthetic demo group with one outlier in 2025.',
+      hr: 'Sintetička demo skupina s jednom ekstremnom vrijednošću u 2025.',
+      es: 'Grupo de demostración sintético con un valor atípico en 2025.',
+      nl: 'Synthetische demogroep met één uitschieter in 2025.',
+      fr: 'Groupe de démonstration synthétique avec une valeur aberrante en 2025.',
+      it: 'Gruppo dimostrativo sintetico con un valore anomalo nel 2025.'
+    },
+    basis: { de: 'Stellenbewertung Stufe 9 (fiktiv)', en: 'Job evaluation grade 9 (fictitious)', hr: 'Vrednovanje radnog mjesta, razina 9 (izmišljeno)', es: 'Valoración del puesto, nivel 9 (ficticio)', nl: 'Functiewaardering niveau 9 (fictief)', fr: 'Évaluation des emplois, niveau 9 (fictif)', it: 'Valutazione della posizione, livello 9 (fittizio)' },
     n0: 30,
     base100: [580, 920],
     allowanceBp: [0, 1200],

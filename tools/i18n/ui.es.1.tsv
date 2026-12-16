@@ -1,0 +1,241 @@
+# Español – parte 1 (adjust … import.cancel). Glosario: src/i18n/glossary.ts
+adjust.FIXED_NEEDS_TWO_YEARS	La cohorte fija necesita al menos dos años; la vista muestra ahora la cohorte dinámica.
+adjust.FIXED_NOT_IN_AGGREGATE	En el modo agregado no hay cohorte fija; la vista muestra los valores agregados.
+adjust.PERIOD_ADJUSTED	El periodo se ha ajustado a los años disponibles.
+adjust.QUANTILE_NOT_FOR_FIXED	El indicador experimental no está disponible para la cohorte fija; el indicador mostrado es ahora la RPBD original.
+adjust.QUANTILE_NOT_IN_AGGREGATE	En el modo agregado no hay indicador por cuantiles; el indicador mostrado es ahora la RPBD original.
+aggregate.add	Añadir fila
+aggregate.addTitle	Añadir una fila agregada
+aggregate.empty	Todavía no hay filas.
+aggregate.limitation	Sin datos individuales no se pueden calcular las cohortes, la composición ni el indicador por cuantiles.
+aggregate.otherBasis	base retributiva distinta de la del análisis
+aggregate.rowsTitle	Filas agregadas ({n})
+aggregate.status	Comprobación
+analysis.bandAria	Gráfico de bandas: rango normalizado por grupo y año, de {from} a {to}.
+analysis.bandFixedUnavailable	La banda normalizada se basa en el mínimo y el máximo y solo está disponible para la cohorte dinámica.
+analysis.bandSub	Cada barra va de mínimo/mediana a máximo/mediana; la línea en el 100 % es la mediana. La altura de la barra equivale a la RPBD.
+analysis.bandTitle	Banda normalizada
+analysis.bandToggle	Mostrar la banda normalizada (contiene valores extremos normalizados, solo uso interno)
+analysis.basis	Base retributiva
+analysis.breakAt	Ruptura estructural {year}: {groups}
+analysis.cohort	Cohorte
+analysis.cohortMembers	Cohorte fija: {n} personas, variación en el periodo {cumulative}.
+analysis.cohortNone	No hay cohorte fija para todo el periodo.
+analysis.cohortSub	La cohorte dinámica incluye a todas las personas observadas en un año; la cohorte fija, solo a las observadas en todos los años del periodo. Las diferencias revelan efectos de composición.
+analysis.cohortTableLabel	Cohorte dinámica y cohorte fija: {group}
+analysis.cohortTitle	Cohorte dinámica y cohorte fija, {from}–{to}
+analysis.compositionShort	+{joined} / −{left}
+analysis.deltaAria	Gráfico de barras: variación respecto al año anterior en puntos porcentuales, de {from} a {to}.
+analysis.deltaNeedsTwo	Seleccione al menos dos años para comparar años consecutivos.
+analysis.deltaSub	En puntos porcentuales. La zona gris es la tolerancia de estabilidad ±{eps} p. p.; las barras dentro de ella se consideran estables. Los rombos señalan comparaciones que no se pueden calcular.
+analysis.deltaSubQ	En puntos porcentuales. El indicador experimental no se clasifica.
+analysis.deltaTitle	Variación respecto al año anterior ({indicator})
+analysis.filters	Filtros
+analysis.fixedNeedsTwoYears	La cohorte fija necesita al menos dos años.
+analysis.fixedNote	Cohorte fija: solo personas con un valor válido en todos los años de {from} a {to}. Las altas y las bajas no influyen.
+analysis.from	desde
+analysis.groups	Grupos
+analysis.headline	{indicator} {from}–{to}: {basis}, {cohort}
+analysis.indicator	Indicador
+analysis.intervalNoAggregate	En el modo agregado no se calcula ninguna Δ de intervalo.
+analysis.intervalNoQuantile	No se calcula ninguna Δ de intervalo para el indicador experimental. Seleccione la RPBD original.
+analysis.intervalSub	Diferencia de la RPBD entre los años extremos seleccionados. «Por año» es la diferencia dividida por el número de años, no una tasa de crecimiento.
+analysis.intervalTitle	Δ de intervalo {from}→{to}
+analysis.medianLine	Mediana = 100 %
+analysis.missingInside	Años que faltan en el intervalo: {years}.
+analysis.noGroups	Seleccione al menos un grupo.
+analysis.notComputable	no calculable
+analysis.overflow	Los gráficos muestran como máximo {max} grupos. Solo en las tablas: {groups}.
+analysis.period	Periodo
+analysis.quantileNote	El indicador por cuantiles RPBD_Q = (P90 − P10) / mediana es experimental y está disponible a partir de 10 observaciones. Sirve de control frente a valores atípicos y no sustituye a la RPBD.
+analysis.seriesAria	Gráfico de líneas: {indicator} por grupo de {from} a {to}. Todos los valores figuran también en la tabla de resultados.
+analysis.seriesSub	Los años que faltan quedan como hueco. Los puntos huecos sobre la línea base señalan años no calculables; las líneas verticales, rupturas estructurales.
+analysis.seriesTitle	{indicator} por año, {from}–{to}
+analysis.summaryTitle	Resumen en palabras
+analysis.tableFoot	La clasificación utiliza valores exactos; los valores mostrados se redondean al más próximo, con el medio hacia arriba. Δ en puntos porcentuales.
+analysis.tableSub	Confidencial: contiene valores absolutos en euros y no está destinado a compartirse.
+analysis.tableTitle	Tabla de resultados
+analysis.title	Análisis
+analysis.to	hasta
+analysis.toleranceBand	Tolerancia ±{eps} p. p.
+app.analystView	Vista de analista, confidencial
+app.computeError	No se ha podido calcular el análisis. Compruebe los datos en «Datos».
+app.confidentialNote	Contiene datos individuales y valores absolutos. Todo se calcula localmente en esta ventana del navegador; no se transmite nada.
+app.documentTitle	RPBD INSIGHT – dispersión de las bandas retributivas
+app.homeLabel	ir al inicio
+app.lab	HUMAINFLOW Research Lab
+app.localOnly	Sin conexión de red: todos los cálculos se realizan localmente.
+app.methodVersion	Método {version}
+app.skip	Saltar al contenido
+app.version	Versión {version} (vista previa)
+basis.aggregate	Valores agregados
+basis.basis	Base retributiva
+basis.change	Cambiar la base del análisis
+basis.cohort	Cohorte
+basis.indicator	Indicador
+basis.label	Base del análisis
+basis.source	Fuente de datos
+basis.tolerance	Tolerancia de estabilidad
+basis.toleranceValue	±{pp} p. p.
+basisLine.aggregate	Base: valores agregados, {indicator}, {basis}, {from}–{to}.
+basisLine.band	Base: cohorte dinámica, mínimo y máximo (RPBD original), {from}–{to}, con independencia del indicador seleccionado.
+basisLine.comparison	Base: cohorte dinámica y cohorte fija {from}–{to} deliberadamente en paralelo, cada una con la RPBD original, con independencia de la cohorte y del indicador seleccionados.
+basisLine.dynamic	Base: cohorte dinámica, {indicator}, {basis}, {from}–{to}.
+basisLine.fixed	Base: cohorte fija {from}–{to} (solo personas con un valor en todos los años), {indicator}, {basis}.
+basisLine.indicator.original	RPBD original
+basisLine.indicator.quantile	indicador experimental RPBD_Q
+basisName.BASE	Salario base
+basisName.TOTAL	Retribución total
+change.add	Nuevo: {group}, {id}, {year}
+change.groupAdded	Nuevo grupo: {group}
+change.groupUpdated	Grupo modificado: {group}
+change.remove	Eliminado: {group}, {id}, {year}
+change.update	Modificado: {group}, {id}, {year}
+class.CONVERGENCE	convergencia
+class.DIVERGENCE	divergencia
+class.STABLE	estable
+cohort.dynamic	Cohorte dinámica
+cohort.fixed	Cohorte fija
+data.lead	Importar, introducir y comprobar. Los cambios solo se aplican tras confirmarlos.
+data.leadAggregate	Valores agregados por grupo, año y base retributiva.
+data.tab.aggregate	Datos agregados
+data.tab.edit	Introducir y editar
+data.tab.groups	Grupos de comparación
+data.tab.import	Importar
+data.tab.project	Archivo de proyecto
+data.tabsLabel	Secciones de datos
+data.title	Datos
+edit.actions	Acciones
+edit.add	Añadir al borrador
+edit.addTitle	Añadir una observación
+edit.all	todos
+edit.allowancePlaceholder	vacío = desconocido
+edit.applyRow	Guardar en el borrador
+edit.cancelRow	Cancelar
+edit.changesTitle	Borrador: {n} cambios
+edit.confirm	Aplicar {n} cambios
+edit.confirmHint	Tras aplicar: {n} observaciones.
+edit.discard	Descartar el borrador
+edit.edit	Editar
+edit.editLabel	Editar: {id}, {year}
+edit.empty	Todavía no hay observaciones. Añada la primera arriba.
+edit.formHint	Importes en euros por año. Complementos vacíos significan «desconocidos»; 0 significa «sin complementos».
+edit.intro	Todos los cambios se reúnen primero en un borrador. Solo se aplican cuando el resultado cumple todas las reglas de datos; hasta entonces, el análisis no cambia.
+edit.locate	{group}, {id}, {year}
+edit.next	Siguiente
+edit.noMatch	Ninguna observación coincide con el filtro.
+edit.page	Página {page} de {pages}
+edit.pager	Páginas
+edit.prev	Anterior
+edit.remove	Eliminar
+edit.removeLabel	Eliminar: {id}, {year}
+edit.revert	Deshacer
+edit.revertLabel	Deshacer: {change}
+edit.searchId	Buscar identificador
+edit.state.added	nuevo
+edit.state.removed	eliminado
+edit.state.updated	modificado
+edit.stateCol	Estado
+edit.tableLabel	Observaciones
+edit.tableTitle	Observaciones ({n})
+edit.unknown	desconocido
+edit.violations	No aplicado. Corrija lo siguiente:
+flag.break	Ruptura estructural a partir de {year}: las comparaciones a través de la ruptura tienen un significado limitado.
+flag.composition	{year}: altas {joined}, bajas {left}. Es posible un efecto de composición.
+flag.gap	Sin datos para {year}: se omiten las comparaciones con el año anterior.
+flag.notComputable	{year} no calculable: {reason}
+flag.small	Menos de 10 observaciones en {years}: solo para análisis interno.
+groups.apply	Guardar en el borrador
+groups.basis	Criterio de asignación
+groups.basisMissing	no documentado
+groups.breaks	Rupturas estructurales (años)
+groups.breaksHint	Año a partir del cual se aplica una nueva definición del grupo, p. ej., 2025. Separe varios años con comas.
+groups.breaksInvalid	Introduzca años de cuatro cifras entre 2000 y 2100, cada uno una sola vez.
+groups.completeness	Observaciones por año: {group}
+groups.description	Descripción
+groups.edit	Editar
+groups.empty	Todavía no hay grupos.
+groups.intro	Los grupos de comparación presuponen un trabajo igual o de igual valor. Documente el criterio de asignación y marque las definiciones de grupo modificadas como ruptura estructural.
+groups.label	Nombre
+help.aggregate.example	n = {n}, mínimo {min}, mediana {median}, máximo {max}: rango {range}, RPBD = {range} / {median} = {rpbd}.
+help.aggregate.short	Sin datos individuales, la RPBD puede calcularse a partir de n, el mínimo, la mediana y el máximo por grupo y año. Se comprueba la coherencia de los datos introducidos. Las cohortes, la composición, RPBD_Q y la simulación no son posibles, porque faltan los valores individuales.
+help.aggregate.title	Valores agregados
+help.band.example	Retribuciones de {a} a {d}, mediana {median}: la barra va de {lo} a {hi}. Su altura {height} es la RPBD ({rpbd}).
+help.band.short	Cada barra va de mínimo/mediana a máximo/mediana; la línea en el 100 % es la mediana. La altura de la barra es exactamente la RPBD. Así se ve si la dispersión cambia más por abajo o por arriba. La banda contiene valores extremos normalizados y está pensada solo para la vista de analista confidencial; solo está disponible para la cohorte dinámica.
+help.band.title	Banda normalizada
+help.basis.example	Salario base de {base1} con {allow1} de complementos y salario base de {base2} sin complementos: RPBD BASE = {rangeBase} / {medianBase} = {rpbdBase}. TOTAL: ambos {total}, RPBD TOTAL = {rpbdTotal}.
+help.basis.short	BASE es solo el salario base. TOTAL es el salario base más los complementos documentados por completo. Ambos nunca se mezclan. Los complementos desconocidos no valen 0: según el ajuste, bloquean TOTAL o las filas afectadas se excluyen de forma visible.
+help.basis.title	Salario base y retribución total
+help.breaks.short	Una ruptura estructural marca el año a partir del cual un grupo de comparación se define de otra manera, por ejemplo tras una nueva valoración de puestos o una reorganización. Los valores se siguen calculando, pero las comparaciones a través de la ruptura se señalan: un cambio puede deberse entonces a la nueva delimitación y no a la evolución retributiva.
+help.breaks.title	Ruptura estructural
+help.button	Ayuda: {topic}
+help.chartDelta.short	Cada barra es la variación del indicador respecto al año anterior en puntos porcentuales. La zona gris es la tolerancia de estabilidad ±ε: las barras dentro de ella se consideran estables; por encima, divergencia; por debajo, convergencia. Los rombos señalan comparaciones que no se pueden calcular, por ejemplo porque falta un año. El indicador experimental RPBD_Q no se clasifica.
+help.chartDelta.title	Variación respecto al año anterior
+help.chartLayers.short	Cada grupo de comparación aparece como una sucesión de capas, una por año. La anchura de una capa es la RPBD de ese año; todos los grupos comparten la misma escala. La capa calculable más reciente está coloreada por completo. Los años que faltan o no son calculables se indican como tales y las rupturas estructurales se señalan.
+help.chartLayers.title	Representación en capas en el resumen
+help.chartSeries.short	Una línea por grupo muestra el indicador año a año. Los años que faltan quedan como hueco para no sugerir una evolución. Los puntos huecos sobre la línea base señalan años no calculables; las líneas verticales, rupturas estructurales. Cada valor figura también en la tabla de resultados; al pasar el puntero o con el foco del teclado se muestran el valor y n.
+help.chartSeries.title	Evolución por año
+help.classification.example	Con ε = {eps}: {d1} → {c1}; {d2} → {c2} (el límite cuenta como estable); {d3} → {c3}; {d4} → {c4}.
+help.classification.short	La variación ΔRPBD respecto al año anterior se mide en puntos porcentuales y se compara con la tolerancia de estabilidad ε: dentro de ±ε (límite incluido) se considera estable; por encima, divergencia; por debajo, convergencia. Solo se comparan años consecutivos; si falta un año, no hay comparación. La clasificación describe una dirección, no una valoración.
+help.classification.title	Convergencia, divergencia, estable
+help.close	Cerrar
+help.cohorts.example	Año 1: A {a1}, B {b1}, C {c1}. Año 2: A {a2}, B {b2} (ambos +{raise}); C se ha ido y D entra con {d2}. Cohorte dinámica: RPBD {dyn1} → {dyn2} ({dynDelta}). Cohorte fija ({members} personas, A y B): {fix1} → {fix2} ({fixDelta}). La fuerte convergencia se debe únicamente a la baja y al alta.
+help.cohorts.short	La cohorte dinámica incluye a todas las personas observadas en el grupo en un año determinado. La cohorte fija incluye solo a las personas con un valor válido en todos los años del periodo seleccionado. Las altas y bajas modifican la cohorte dinámica sin que tenga que cambiar ningún salario; la cohorte fija muestra la evolución de las mismas personas. Las diferencias entre ambas apuntan a un efecto de composición.
+help.cohorts.title	Cohorte dinámica y cohorte fija
+help.filters.short	Los grupos, el periodo, la cohorte y el indicador determinan conjuntamente todos los gráficos, tablas y la interpretación. Cada cambio se comprueba de inmediato: una opción que no está disponible para la selección no permanece activa y una nota indica el ajuste. La base de cada vista figura en la línea con el símbolo de información. La selección no modifica ningún dato.
+help.filters.title	Selección en el análisis
+help.fteModel.example	Dos personas con {a} y {b} (equivalente a tiempo completo): importe modelo {sum}. Con un aumento del {pct}: {sum2}, variación {diff} ({rel}). Si una de ellas trabaja a tiempo parcial, los costes reales son menores.
+help.fteModel.short	Suma de los equivalentes a tiempo completo (ETC) anuales comparables de las personas incluidas. Muestra el orden de magnitud de un supuesto, pero no es un cálculo de costes de nómina: no se tienen en cuenta el tiempo parcial, el empleo durante parte del año, las cotizaciones empresariales ni el calendario.
+help.fteModel.title	Importe modelo normalizado a ETC
+help.groups.example	Grupo «Desarrollo nivel 3», criterio de asignación: «Valoración de puestos 2024, nivel 3, perfil de desarrollo de software». A partir de 2026 se fusionan los niveles 3 y 4: ruptura estructural 2026.
+help.groups.short	Un grupo de comparación reúne puestos con un trabajo igual o de igual valor, por ejemplo según la valoración de puestos o la categoría retributiva. La RPBD solo tiene sentido dentro de un grupo así. Documente el criterio de asignación, mantenga la misma delimitación a lo largo de los años y marque los cambios como ruptura estructural. Los grupos muy pequeños dan valores inestables.
+help.groups.title	Formar grupos de comparación y asignar puestos
+help.idMode.example	E-104 aparece en 2025 en «Desarrollo» y en «Ventas». Único en todos los grupos: contradicción, el archivo se notifica. Por grupo: dos personas distintas. E-104 en 2024 en «Desarrollo» y en 2025 en «Ventas»: único en todos los grupos, es un cambio de grupo de la misma persona.
+help.idMode.short	El identificador vincula las observaciones de una persona a lo largo de los años, lo que es requisito para la cohorte fija y para las altas y bajas. Utilice seudónimos en lugar de nombres. «Único en todos los grupos»: el mismo identificador es la misma persona en todos los grupos; en un año solo puede aparecer en un grupo. «Por grupo»: los identificadores solo valen dentro de su grupo.
+help.idMode.title	Identificadores de empleados
+help.importFormat.example	Group,Employee ID,Year,Base pay,Allowances\nEngineering,E-104,2025,58400.00,2400.00\nEngineering,E-117,2025,61250.00,
+help.importFormat.short	Formatos admitidos: .xlsx (formato largo o plantilla en bloques) y .csv. Una fila es una observación: persona, grupo, año. Columnas obligatorias: grupo, identificador del empleado, año, salario base; opcionales: complementos e identificador de grupo. Los importes son valores anuales en euros. Complementos vacíos significan «desconocidos», no 0. Las fórmulas y macros nunca se ejecutan; las columnas con nombres no se importan. Los encabezados de columna se reconocen en alemán o inglés.
+help.importFormat.title	Formato de archivo para importar
+help.importLocale.example	Formato alemán: 1.234,56 = mil doscientos treinta y cuatro euros y 56 céntimos. Formato inglés: 1,234.56. «1.234» es ambiguo en formato inglés (1,234 € o 1234 €) y se notifica.
+help.importLocale.short	El formato numérico de un archivo CSV se confirma de forma explícita al importar y es independiente del idioma de la interfaz: un archivo alemán puede importarse en cualquier idioma. Los valores que podrían significar cosas distintas en ambos formatos se notifican como errores en lugar de adivinarse. Los números de XLSX se guardan con independencia del formato.
+help.importLocale.title	Formato numérico del archivo
+help.insight.example	Ejemplo de «Dispersión relativa y absoluta»: RPBD {r1} → {r2} ({delta}), clasificada como {cls} con ε = {eps} (observación). El rango siguió siendo {range}; la mediana pasó de {m1} a {m2} (relación aritmética). Grupo pequeño, n = {n}, menos de {minN} (limitación). No se afirma ninguna explicación, porque ninguna regla la respalda.
+help.insight.short	La guía explica los términos y el método. La interpretación comenta los resultados que se muestran, en cuatro partes: observación, relación aritmética, explicación posible y limitación metodológica. Sigue reglas fijas y versionadas, se ejecuta solo localmente e indica para cada afirmación los indicadores en los que se basa. Los resultados insuficientes o no válidos no se interpretan.
+help.insight.title	Interpretación y guía
+help.limits.short	La RPBD describe la dispersión relativa dentro de un grupo. No mide la equidad, la discriminación ni la igualdad retributiva, y no prueba el cumplimiento legal. No permite deducir causas: los grupos pequeños, las altas y bajas, los valores extremos y las definiciones de grupo modificadas pueden explicar los cambios. La herramienta no evalúa a personas ni propone salarios.
+help.limits.title	Límites metodológicos
+help.median.example	Cinco personas con {a}, {b}, {c}, {d} y {e}: mediana {median}, media {mean}. El valor alto {e} eleva la media, no la mediana. Sin él quedan cuatro valores y la mediana es la media de los dos centrales: {median4}.
+help.median.short	La mediana es el valor central de las retribuciones ordenadas; con un número par, la media de los dos valores centrales. Apenas reacciona a valores aislados muy altos o muy bajos. Puede caer en medio céntimo y entonces se muestra exactamente así. En grupos pequeños, una sola persona puede desplazar la mediana de forma notable.
+help.median.title	Mediana
+help.numberInput.example	Introducido en alemán: 1.500,50. Tras cambiar a English: 1500.50; a Español: 1500,50; cada vez 1500,50 €. Una entrada como «1,5,0» sigue siendo no válida en todos los idiomas.
+help.numberInput.short	Los campos de entrada esperan el formato numérico del idioma actual. Al cambiar de idioma, los valores válidos se reescriben sin pérdida en el nuevo formato; el valor en sí no cambia. Las entradas no válidas siguen siendo no válidas y se marcan; pueden adoptarse de forma explícita o introducirse de nuevo. Solo se utilizan valores comprobados para calcular y guardar.
+help.numberInput.title	Introducir números y cambiar de idioma
+help.privacy.short	Todos los datos permanecen en la memoria de esta ventana del navegador; no hay acceso a la red y las interpretaciones se generan localmente. Esta vista previa contiene solo la vista de analista confidencial con datos individuales y valores absolutos. Una futura vista de comunicación solo mostrará e interpretará resultados liberados por las reglas de protección de datos; los valores suprimidos tampoco se revelarán en los textos.
+help.privacy.title	Protección de datos y vistas
+help.rpbd.example	Cuatro personas con {a}, {b}, {c} y {d}. Mediana: media de los dos valores centrales = {median}. Rango: {d} − {a} = {range}. RPBD = {range} / {median} = {rpbd}.
+help.rpbd.short	La RPBD es el rango de las retribuciones de un grupo de comparación en un año dividido por su mediana: (máximo − mínimo) / mediana. Describe cuánto se separan las retribuciones respecto al centro. Se calcula a partir de dos valores válidos y solo se compara dentro del mismo grupo a lo largo de los años.
+help.rpbd.title	RPBD – Relative Pay Band Development (evolución relativa de las bandas retributivas)
+help.rpbdQ.example	{n} personas entre {min} y {max}; la segunda retribución más alta es {second}. Mediana {median}. RPBD = ({max} − {min}) / {median} = {rpbd}. P10 = {p10}, P90 = {p90}, RPBD_Q = ({p90} − {p10}) / {median} = {q}. El único valor alto determina la RPBD, pero apenas RPBD_Q.
+help.rpbdQ.short	RPBD_Q sustituye el mínimo y el máximo por los percentiles 10 y 90: (P90 − P10) / mediana, cuantiles de tipo 7, a partir de n = 10. Así, los valores extremos aislados apenas influyen. RPBD_Q es un indicador de control experimental: no sustituye a la RPBD publicada y no se clasifica como convergencia o divergencia.
+help.rpbdQ.title	RPBD_Q – control por cuantiles (experimental)
+help.showExample	Mostrar ejemplo de cálculo
+help.simBaseline.short	El año real seleccionado sirve, sin cambios, como base de comparación. Si los datos reales de ese año cambian más adelante, el escenario se marca como «línea base modificada» y solo se vuelve a evaluar tras actualizar su base de forma explícita.
+help.simBaseline.title	Línea base
+help.simHires.short	Observaciones sintéticas con salario base y complementos introducidos libremente; no son personas reales ni candidaturas. Se añaden después del ajuste salarial. Complementos vacíos significan «desconocidos», no 0.
+help.simHires.title	Contratación hipotética
+help.simRounding.example	{p1} sobre {x1}: {raw1} → {y1}. {p2} sobre {x2}: {raw2} → {y2} (a partir de medio céntimo se redondea hacia arriba).
+help.simRounding.short	Primero se ajusta el salario base de cada persona y se redondea al céntimo entero; después se añaden las contrataciones y, por último, se calculan los indicadores de forma exacta. Solo se redondea en los importes por persona y en la presentación.
+help.simRounding.title	Orden de cálculo y redondeo
+help.simRules.example	{a} y {b}: RPBD {range0} / {median0} = {r0}. Más {pct}: {a1} y {b1}, RPBD {range1} / {median1} = {r1}. Más {amount} por persona: {a2} y {b2}, RPBD {range0} / {median2} = {r2}.
+help.simRules.short	Como máximo un aumento general del salario base por grupo: porcentual con el mismo tipo para todos o del mismo importe por persona. Sobre la base del salario base, un mismo tipo deja la RPBD sin cambios salvo el redondeo por persona; un mismo importe la reduce, porque el rango no cambia mientras la mediana sube.
+help.simRules.title	Reglas de ajuste
+help.spread.example	Año 1: {a1} y {b1}, rango {range}, mediana {median1}, RPBD {rpbd1}. En el año 2 ambos reciben {plus} más: {a2} y {b2}. El rango sigue siendo {range}, la mediana sube a {median2} y la RPBD baja a {rpbd2} ({delta}). Más estrecha en términos relativos, igual en términos absolutos.
+help.spread.short	El rango en euros es la dispersión absoluta; la RPBD es la dispersión relativa. Pueden evolucionar en sentidos opuestos: si la mediana sube, la RPBD baja aunque el rango en euros sea el mismo. Por tanto, una RPBD que baja no significa que las diferencias en euros se hayan reducido.
+help.spread.title	Dispersión relativa y absoluta
+help.tolerance.example	{a1} y {b1} → {a2} y {b2}: RPBD {r1} → {r2}, variación {delta}. Con ε = {eps} se considera {cls1}; con ε = 0 (como en el artículo), {cls0}.
+help.tolerance.short	ε determina a partir de qué variación en puntos porcentuales una evolución se considera convergencia o divergencia. El valor predeterminado es 1 p. p.; ε = 0 corresponde a la clasificación del artículo. La tolerancia evita que pequeñas fluctuaciones se lean como tendencia. No modifica ningún indicador, solo su clasificación.
+help.tolerance.title	Tolerancia de estabilidad ε
+idMode.global	Único en todos los grupos
+idMode.perGroup	Único por grupo
+import.blocked	Errores: {n}. Los datos solo pueden aplicarse después de corregir el archivo.
+import.cancel	Cancelar

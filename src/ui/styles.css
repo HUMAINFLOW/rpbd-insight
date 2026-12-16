@@ -260,23 +260,17 @@ h1:focus {
   gap: 12px;
 }
 .langswitch {
-  display: flex;
+  display: inline-flex;
+}
+.langswitch select {
+  min-height: 34px;
+  padding: 4px 28px 4px 10px;
   border: 1px solid var(--rule);
   border-radius: 6px;
-  overflow: hidden;
-}
-.langswitch button {
-  border: 0;
   background: var(--paper);
-  color: var(--ink-2);
-  font: 600 13px var(--sans);
-  letter-spacing: 0.04em;
-  padding: 6px 10px;
+  color: var(--ink);
+  font: 600 14px var(--sans);
   cursor: pointer;
-}
-.langswitch button[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
 }
 .confidential {
   background: var(--petrol-deep);
@@ -1819,6 +1813,9 @@ table.data {
 }
 .ins-toggle {
   margin-left: -10px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
 }
 .ins-general {
   border-top: 1px solid var(--rule);

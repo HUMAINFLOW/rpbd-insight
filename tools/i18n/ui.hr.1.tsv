@@ -1,0 +1,241 @@
+# Hrvatski – 1. dio (adjust … import.cancel). Pojmovnik: src/i18n/glossary.ts
+adjust.FIXED_NEEDS_TWO_YEARS	Fiksna kohorta zahtijeva najmanje dvije godine; prikaz sada pokazuje dinamičku kohortu.
+adjust.FIXED_NOT_IN_AGGREGATE	U agregiranom načinu nema fiksne kohorte; prikaz pokazuje agregirane vrijednosti.
+adjust.PERIOD_ADJUSTED	Razdoblje je prilagođeno dostupnim godinama.
+adjust.QUANTILE_NOT_FOR_FIXED	Eksperimentalni pokazatelj nije dostupan za fiksnu kohortu; prikazani pokazatelj sada je izvorni RPBD.
+adjust.QUANTILE_NOT_IN_AGGREGATE	U agregiranom načinu nema pokazatelja temeljenog na kvantilima; prikazani pokazatelj sada je izvorni RPBD.
+aggregate.add	Dodaj redak
+aggregate.addTitle	Dodaj agregirani redak
+aggregate.empty	Još nema redaka.
+aggregate.limitation	Bez pojedinačnih podataka ne mogu se izračunati kohorte, sastav ni pokazatelj temeljen na kvantilima.
+aggregate.otherBasis	osnovica plaće drukčija od one u analizi
+aggregate.rowsTitle	Agregirani retci ({n})
+aggregate.status	Provjera
+analysis.bandAria	Grafikon pojasa: normirani raspon po skupini i godini, od {from}. do {to}.
+analysis.bandFixedUnavailable	Normirani pojas temelji se na minimumu i maksimumu i dostupan je samo za dinamičku kohortu.
+analysis.bandSub	Svaki stupac seže od minimuma/medijana do maksimuma/medijana; crta na 100 % je medijan. Visina stupca jednaka je RPBD-u.
+analysis.bandTitle	Normirani pojas
+analysis.bandToggle	Prikaži normirani pojas (sadrži normirane ekstremne vrijednosti, samo za internu uporabu)
+analysis.basis	Osnovica plaće
+analysis.breakAt	Strukturni lom {year}: {groups}
+analysis.cohort	Kohorta
+analysis.cohortMembers	Fiksna kohorta: broj osoba {n}, promjena tijekom razdoblja {cumulative}.
+analysis.cohortNone	Nema fiksne kohorte za cijelo razdoblje.
+analysis.cohortSub	Dinamička kohorta obuhvaća sve osobe opažene u nekoj godini; fiksna kohorta samo one opažene u svakoj godini razdoblja. Razlike otkrivaju učinke sastava.
+analysis.cohortTableLabel	Dinamička i fiksna kohorta: {group}
+analysis.cohortTitle	Dinamička i fiksna kohorta, {from}.–{to}.
+analysis.compositionShort	+{joined} / −{left}
+analysis.deltaAria	Stupčasti grafikon: promjena u odnosu na prethodnu godinu u postotnim bodovima, od {from}. do {to}.
+analysis.deltaNeedsTwo	Za usporedbe s prethodnom godinom odaberite najmanje dvije godine.
+analysis.deltaSub	U postotnim bodovima. Sivo područje je tolerancija stabilnosti ±{eps} p. b.; stupci unutar njega smatraju se stabilnima. Rombovi označavaju usporedbe koje se ne mogu izračunati.
+analysis.deltaSubQ	U postotnim bodovima. Eksperimentalni pokazatelj ne razvrstava se.
+analysis.deltaTitle	Promjena u odnosu na prethodnu godinu ({indicator})
+analysis.filters	Filtri
+analysis.fixedNeedsTwoYears	Fiksna kohorta zahtijeva najmanje dvije godine.
+analysis.fixedNote	Fiksna kohorta: samo osobe s valjanom vrijednošću u svakoj godini od {from}. do {to}. Dolasci i odlasci nemaju učinka.
+analysis.from	od
+analysis.groups	Skupine
+analysis.headline	{indicator} {from}.–{to}.: {basis}, {cohort}
+analysis.indicator	Pokazatelj
+analysis.intervalNoAggregate	U agregiranom načinu ne izračunava se Δ intervala.
+analysis.intervalNoQuantile	Za eksperimentalni pokazatelj ne izračunava se Δ intervala. Odaberite izvorni RPBD.
+analysis.intervalSub	Razlika RPBD-a između odabranih krajnjih godina. „Godišnje” je razlika podijeljena brojem godina, a ne stopa rasta.
+analysis.intervalTitle	Δ intervala {from}.→{to}.
+analysis.medianLine	Medijan = 100 %
+analysis.missingInside	Godine koje nedostaju između: {years}.
+analysis.noGroups	Odaberite najmanje jednu skupinu.
+analysis.notComputable	nije izračunljivo
+analysis.overflow	Grafikoni prikazuju najviše {max} skupina. Samo u tablicama: {groups}.
+analysis.period	Razdoblje
+analysis.quantileNote	Pokazatelj temeljen na kvantilima RPBD_Q = (P90 − P10) / medijan eksperimentalan je i dostupan od 10 opažanja. Služi kao kontrola u odnosu na ekstremne vrijednosti i ne zamjenjuje RPBD.
+analysis.seriesAria	Linijski grafikon: {indicator} po skupini od {from}. do {to}. Sve vrijednosti nalaze se i u tablici rezultata.
+analysis.seriesSub	Godine koje nedostaju ostaju praznina. Šuplje točke na osnovnoj crti označavaju godine koje se ne mogu izračunati, okomite crte strukturne lomove.
+analysis.seriesTitle	{indicator} po godini, {from}.–{to}.
+analysis.summaryTitle	Sažetak riječima
+analysis.tableFoot	Razvrstavanje se temelji na točnim vrijednostima; prikazane vrijednosti zaokružene su na najbližu, polovica prema gore. Δ u postotnim bodovima.
+analysis.tableSub	Povjerljivo: sadrži apsolutne vrijednosti u eurima i nije namijenjeno dijeljenju.
+analysis.tableTitle	Tablica rezultata
+analysis.title	Analiza
+analysis.to	do
+analysis.toleranceBand	Tolerancija ±{eps} p. b.
+app.analystView	Analitički prikaz, povjerljivo
+app.computeError	Analiza se nije mogla izračunati. Provjerite podatke pod „Podaci”.
+app.confidentialNote	Sadrži pojedinačne podatke i apsolutne vrijednosti. Sve se izračunava lokalno u ovom prozoru preglednika; ništa se ne prenosi.
+app.documentTitle	RPBD INSIGHT – raspršenost platnih razreda
+app.homeLabel	na početnu stranicu
+app.lab	HUMAINFLOW Research Lab
+app.localOnly	Nema mrežne veze: svi se izračuni izvode lokalno.
+app.methodVersion	Metoda {version}
+app.skip	Prijeđi na sadržaj
+app.version	Verzija {version} (pretpregled)
+basis.aggregate	Agregirane vrijednosti
+basis.basis	Osnovica plaće
+basis.change	Promijeni osnovu analize
+basis.cohort	Kohorta
+basis.indicator	Pokazatelj
+basis.label	Osnova analize
+basis.source	Izvor podataka
+basis.tolerance	Tolerancija stabilnosti
+basis.toleranceValue	±{pp} p. b.
+basisLine.aggregate	Osnova: agregirane vrijednosti, {indicator}, {basis}, {from}.–{to}.
+basisLine.band	Osnova: dinamička kohorta, minimum i maksimum (izvorni RPBD), {from}.–{to}. – neovisno o odabranom pokazatelju.
+basisLine.comparison	Osnova: dinamička i fiksna kohorta {from}.–{to}. namjerno usporedno, svaka s izvornim RPBD-om – neovisno o odabranoj kohorti i pokazatelju.
+basisLine.dynamic	Osnova: dinamička kohorta, {indicator}, {basis}, {from}.–{to}.
+basisLine.fixed	Osnova: fiksna kohorta {from}.–{to}. (samo osobe s vrijednošću u svakoj godini), {indicator}, {basis}.
+basisLine.indicator.original	izvorni RPBD
+basisLine.indicator.quantile	eksperimentalni pokazatelj RPBD_Q
+basisName.BASE	Osnovna plaća
+basisName.TOTAL	Ukupna plaća
+change.add	Novo: {group}, {id}, {year}
+change.groupAdded	Nova skupina: {group}
+change.groupUpdated	Skupina promijenjena: {group}
+change.remove	Uklonjeno: {group}, {id}, {year}
+change.update	Promijenjeno: {group}, {id}, {year}
+class.CONVERGENCE	konvergencija
+class.DIVERGENCE	divergencija
+class.STABLE	stabilno
+cohort.dynamic	Dinamička kohorta
+cohort.fixed	Fiksna kohorta
+data.lead	Uvoz, unos i provjera. Promjene se preuzimaju tek nakon potvrde.
+data.leadAggregate	Agregirani pokazatelji po skupini, godini i osnovici plaće.
+data.tab.aggregate	Agregirani podaci
+data.tab.edit	Unos i uređivanje
+data.tab.groups	Usporedne skupine
+data.tab.import	Uvoz
+data.tab.project	Projektna datoteka
+data.tabsLabel	Odjeljci podataka
+data.title	Podaci
+edit.actions	Radnje
+edit.add	Dodaj u nacrt
+edit.addTitle	Dodaj opažanje
+edit.all	sve
+edit.allowancePlaceholder	prazno = nepoznato
+edit.applyRow	Spremi u nacrt
+edit.cancelRow	Odustani
+edit.changesTitle	Nacrt: promjene {n}
+edit.confirm	Preuzmi promjene ({n})
+edit.confirmHint	Nakon preuzimanja: opažanja {n}.
+edit.discard	Odbaci nacrt
+edit.edit	Uredi
+edit.editLabel	Uredi: {id}, {year}
+edit.empty	Još nema opažanja. Dodajte prvo gore.
+edit.formHint	Iznosi u eurima godišnje. Prazni dodaci znače „nepoznato”; 0 znači „bez dodataka”.
+edit.intro	Sve se promjene najprije skupljaju u nacrtu. Preuzimaju se tek kada rezultat zadovoljava sva pravila za podatke; do tada analiza ostaje nepromijenjena.
+edit.locate	{group}, {id}, {year}
+edit.next	Sljedeća
+edit.noMatch	Nijedno opažanje ne odgovara filtru.
+edit.page	Stranica {page} od {pages}
+edit.pager	Stranice
+edit.prev	Prethodna
+edit.remove	Ukloni
+edit.removeLabel	Ukloni: {id}, {year}
+edit.revert	Poništi
+edit.revertLabel	Poništi: {change}
+edit.searchId	Traži ID
+edit.state.added	novo
+edit.state.removed	uklonjeno
+edit.state.updated	promijenjeno
+edit.stateCol	Stanje
+edit.tableLabel	Opažanja
+edit.tableTitle	Opažanja ({n})
+edit.unknown	nepoznato
+edit.violations	Nije preuzeto. Ispravite sljedeće:
+flag.break	Strukturni lom od {year}.: usporedbe preko loma imaju ograničen značaj.
+flag.composition	{year}.: dolasci {joined}, odlasci {left}. Moguć je učinak sastava.
+flag.gap	Nema podataka za {year}.: usporedbe s prethodnom godinom izostaju.
+flag.notComputable	{year}. nije izračunljivo: {reason}
+flag.small	Manje od 10 opažanja u {years}: samo za internu analizu.
+groups.apply	Spremi u nacrt
+groups.basis	Osnova razvrstavanja
+groups.basisMissing	nije dokumentirano
+groups.breaks	Strukturni lomovi (godine)
+groups.breaksHint	Godina od koje vrijedi nova definicija skupine, npr. 2025. Više godina odvojite zarezima.
+groups.breaksInvalid	Unesite četveroznamenkaste godine između 2000. i 2100., svaku samo jednom.
+groups.completeness	Opažanja po godini: {group}
+groups.description	Opis
+groups.edit	Uredi
+groups.empty	Još nema skupina.
+groups.intro	Usporedne skupine pretpostavljaju jednak rad ili rad jednake vrijednosti. Dokumentirajte osnovu razvrstavanja i promijenjene definicije skupina označite kao strukturni lom.
+groups.label	Naziv
+help.aggregate.example	n = {n}, minimum {min}, medijan {median}, maksimum {max}: raspon {range}, RPBD = {range} / {median} = {rpbd}.
+help.aggregate.short	Bez pojedinačnih podataka RPBD se može izračunati iz n, minimuma, medijana i maksimuma po skupini i godini. Unosi se provjeravaju na dosljednost. Kohorte, sastav, RPBD_Q i simulacija nisu mogući jer nedostaju pojedinačne vrijednosti.
+help.aggregate.title	Agregirane vrijednosti
+help.band.example	Plaće od {a} do {d}, medijan {median}: stupac seže od {lo} do {hi}. Njegova visina {height} je RPBD ({rpbd}).
+help.band.short	Svaki stupac seže od minimuma/medijana do maksimuma/medijana; crta na 100 % je medijan. Visina stupca točno je RPBD. Tako se vidi mijenja li se raspršenost više pri dnu ili pri vrhu. Pojas sadrži normirane ekstremne vrijednosti i namijenjen je samo povjerljivom analitičkom prikazu; dostupan je samo za dinamičku kohortu.
+help.band.title	Normirani pojas
+help.basis.example	Osnovna plaća {base1} s {allow1} dodataka i osnovna plaća {base2} bez dodataka: BASE-RPBD = {rangeBase} / {medianBase} = {rpbdBase}. TOTAL: obje {total}, TOTAL-RPBD = {rpbdTotal}.
+help.basis.short	BASE je samo osnovna plaća. TOTAL je osnovna plaća uz potpuno dokumentirane dodatke. Te se dvije osnovice nikad ne miješaju. Nepoznati dodaci nisu 0: ovisno o postavci blokiraju TOTAL ili se pogođeni retci vidljivo isključuju.
+help.basis.title	Osnovna plaća i ukupna plaća
+help.breaks.short	Strukturni lom označava godinu od koje je usporedna skupina drukčije definirana, primjerice nakon novog vrednovanja radnih mjesta ili reorganizacije. Vrijednosti se i dalje izračunavaju, ali se usporedbe preko loma označavaju: promjena tada može proizlaziti iz novog razgraničenja, a ne iz kretanja plaća.
+help.breaks.title	Strukturni lom
+help.button	Pomoć: {topic}
+help.chartDelta.short	Svaki stupac je promjena pokazatelja u odnosu na prethodnu godinu u postotnim bodovima. Sivo područje je tolerancija stabilnosti ±ε: stupci unutar njega smatraju se stabilnima, iznad njega divergencijom, ispod njega konvergencijom. Rombovi označavaju usporedbe koje se ne mogu izračunati, primjerice jer nedostaje godina. Eksperimentalni pokazatelj RPBD_Q ne razvrstava se.
+help.chartDelta.title	Promjena u odnosu na prethodnu godinu
+help.chartLayers.short	Svaka usporedna skupina prikazana je kao niz slojeva, jedan po godini. Širina sloja je RPBD te godine; sve skupine dijele isto mjerilo. Najnoviji izračunljivi sloj potpuno je obojen. Godine koje nedostaju ili se ne mogu izračunati označene su kao takve, a strukturni lomovi su istaknuti.
+help.chartLayers.title	Slojeviti prikaz u pregledu
+help.chartSeries.short	Jedna crta po skupini prikazuje pokazatelj iz godine u godinu. Godine koje nedostaju ostaju praznina kako se ne bi sugerirao tijek. Šuplje točke na osnovnoj crti označavaju godine koje se ne mogu izračunati, okomite crte strukturne lomove. Svaka vrijednost nalazi se i u tablici rezultata; pri prelasku pokazivačem ili fokusu tipkovnice prikazuju se vrijednost i n.
+help.chartSeries.title	Tijek po godinama
+help.classification.example	Uz ε = {eps}: {d1} → {c1}; {d2} → {c2} (granica se smatra stabilnom); {d3} → {c3}; {d4} → {c4}.
+help.classification.short	Promjena ΔRPBD u odnosu na prethodnu godinu mjeri se u postotnim bodovima i uspoređuje s tolerancijom stabilnosti ε: unutar ±ε (uključujući granicu) smatra se stabilnom, iznad toga divergencijom, ispod toga konvergencijom. Uspoređuju se samo susjedne godine; ako godina nedostaje, usporedba izostaje. Razvrstavanje opisuje smjer, a ne ocjenu.
+help.classification.title	Konvergencija, divergencija, stabilno
+help.close	Zatvori
+help.cohorts.example	1. godina: A {a1}, B {b1}, C {c1}. 2. godina: A {a2}, B {b2} (oboje +{raise}); C je otišla, D dolazi s {d2}. Dinamička kohorta: RPBD {dyn1} → {dyn2} ({dynDelta}). Fiksna kohorta (broj osoba {members}, A i B): {fix1} → {fix2} ({fixDelta}). Snažna konvergencija proizlazi isključivo iz odlaska i dolaska.
+help.cohorts.short	Dinamička kohorta obuhvaća sve osobe opažene u skupini u određenoj godini. Fiksna kohorta obuhvaća samo osobe s valjanom vrijednošću u svakoj godini odabranog razdoblja. Dolasci i odlasci mijenjaju dinamičku kohortu, a da se nijedna plaća ne mora promijeniti; fiksna kohorta prikazuje kretanje istih osoba. Razlike između njih upućuju na učinak sastava.
+help.cohorts.title	Dinamička i fiksna kohorta
+help.filters.short	Skupine, razdoblje, kohorta i pokazatelj zajedno određuju sve grafikone, tablice i tumačenje. Svaka se promjena odmah provjerava: opcija koja za odabir nije dostupna ne ostaje aktivna, a napomena navodi prilagodbu. Osnova svakog prikaza navedena je u retku sa simbolom informacije. Odabir ne mijenja nikakve podatke.
+help.filters.title	Odabir u analizi
+help.fteModel.example	Dvije osobe s {a} i {b} (ekvivalent punog radnog vremena): modelni iznos {sum}. Uz povećanje od {pct}: {sum2}, promjena {diff} ({rel}). Ako jedna od njih radi u nepunom radnom vremenu, stvarni su troškovi niži.
+help.fteModel.short	Zbroj usporedivih godišnjih ekvivalenata punog radnog vremena (FTE) uključenih osoba. Pokazuje red veličine pretpostavke, ali nije izračun troškova plaća: nepuno radno vrijeme, zaposlenje tijekom dijela godine, doprinosi poslodavca i vremenski raspored ne uzimaju se u obzir.
+help.fteModel.title	Modelni iznos normiran na FTE
+help.groups.example	Skupina „Razvoj, razina 3”, osnova razvrstavanja: „Vrednovanje radnih mjesta 2024., razina 3, profil radnog mjesta razvoj softvera”. Od 2026. razine 3 i 4 se spajaju: strukturni lom 2026.
+help.groups.short	Usporedna skupina okuplja radna mjesta s jednakim radom ili radom jednake vrijednosti, primjerice prema vrednovanju radnih mjesta ili platnom razredu. RPBD ima smisla samo unutar takve skupine. Dokumentirajte osnovu razvrstavanja, zadržite isto razgraničenje kroz godine i promjene označite kao strukturni lom. Vrlo male skupine daju nestabilne vrijednosti.
+help.groups.title	Oblikovanje usporednih skupina i razvrstavanje
+help.idMode.example	E-104 pojavljuje se 2025. u „Razvoju” i u „Prodaji”. Jedinstven za sve skupine: proturječje, datoteka se prijavljuje. Po skupini: dvije različite osobe. E-104 2024. u „Razvoju”, a 2025. u „Prodaji”: jedinstven za sve skupine, promjena skupine iste osobe.
+help.idMode.short	ID povezuje opažanja jedne osobe kroz godine – to je preduvjet za fiksnu kohortu te za dolaske i odlaske. Umjesto imena upotrebljavajte pseudonime. „Jedinstven za sve skupine”: isti ID u svim je skupinama ista osoba; u jednoj godini smije se pojaviti samo u jednoj skupini. „Po skupini”: ID-ovi vrijede samo unutar svoje skupine.
+help.idMode.title	ID-ovi zaposlenika
+help.importFormat.example	Group,Employee ID,Year,Base pay,Allowances\nEngineering,E-104,2025,58400.00,2400.00\nEngineering,E-117,2025,61250.00,
+help.importFormat.short	Podržano: .xlsx (dugi format ili predložak u blokovima) i .csv. Jedan redak je jedno opažanje: osoba, skupina, godina. Obvezni stupci: skupina, ID zaposlenika, godina, osnovna plaća; neobvezno dodaci i ID skupine. Iznosi su godišnje vrijednosti u eurima. Prazni dodaci znače „nepoznato”, a ne 0. Formule i makronaredbe nikad se ne izvršavaju; stupci s imenima ne uvoze se. Naslovi stupaca prepoznaju se na njemačkom ili engleskom.
+help.importFormat.title	Format datoteke za uvoz
+help.importLocale.example	Njemački format: 1.234,56 = tisuću dvjesto trideset četiri eura i 56 centi. Engleski format: 1,234.56. „1.234” je u engleskom formatu dvosmisleno (1,234 € ili 1234 €) i prijavljuje se.
+help.importLocale.short	Format brojeva CSV datoteke izričito se potvrđuje pri uvozu i ne ovisi o jeziku sučelja: njemačka datoteka može se uvesti na bilo kojem jeziku. Vrijednosti koje bi u dvama formatima mogle značiti različito prijavljuju se kao pogreške umjesto da se nagađaju. Brojevi u XLSX-u pohranjuju se neovisno o formatu.
+help.importLocale.title	Format brojeva u datoteci
+help.insight.example	Primjer iz „Relativna i apsolutna raspršenost”: RPBD {r1} → {r2} ({delta}), uz ε = {eps} razvrstano kao {cls} (opažanje). Raspon je ostao {range}, medijan je porastao s {m1} na {m2} (računski odnos). Mala skupina, n = {n}, manje od {minN} (ograničenje). Ne tvrdi se nikakvo objašnjenje jer ga nijedno pravilo ne podupire.
+help.insight.short	Vodič objašnjava pojmove i metodu. Tumačenje opisuje stvarno prikazane rezultate u četiri dijela: opažanje, računski odnos, moguće objašnjenje, metodološko ograničenje. Slijedi fiksna pravila s oznakom verzije, izvodi se samo lokalno i za svaku tvrdnju navodi pokazatelje na kojima se temelji. Nedostatni ili nevaljani rezultati ne tumače se.
+help.insight.title	Tumačenje i vodič
+help.limits.short	RPBD opisuje relativnu raspršenost unutar skupine. Ne mjeri pravednost, diskriminaciju ni jednakost plaća i nije dokaz pravne usklađenosti. Iz njega se ne mogu iščitati uzroci: male skupine, dolasci i odlasci, ekstremne vrijednosti i promijenjene definicije skupina mogu objasniti promjene. Alat ne ocjenjuje osobe i ne predlaže plaće.
+help.limits.title	Metodološke granice
+help.median.example	Pet osoba s {a}, {b}, {c}, {d} i {e}: medijan {median}, prosjek {mean}. Visoka vrijednost {e} podiže prosjek, a ne medijan. Bez nje ostaju četiri vrijednosti, a medijan je prosjek dviju srednjih: {median4}.
+help.median.short	Medijan je srednja vrijednost poredanih plaća; kod parnog broja prosjek dviju srednjih vrijednosti. Jedva reagira na pojedinačne vrlo visoke ili niske vrijednosti. Može pasti na pola centa i tada se prikazuje upravo tako. U malim skupinama jedna osoba može znatno pomaknuti medijan.
+help.median.title	Medijan
+help.numberInput.example	Uneseno na njemačkom: 1.500,50. Nakon prelaska na English: 1500.50, na Hrvatski: 1500,50 – svaki put 1.500,50 €. Unos poput „1,5,0” ostaje nevaljan na svim jezicima.
+help.numberInput.short	Polja za unos očekuju format brojeva trenutačnog jezika. Pri promjeni jezika valjane se vrijednosti bez gubitka prepisuju u novi format; sama vrijednost ostaje ista. Nevaljani unosi ostaju nevaljani i označeni su; mogu se izričito preuzeti ili ponovno unijeti. Za izračun i spremanje upotrebljavaju se samo provjerene vrijednosti.
+help.numberInput.title	Unos brojeva i promjena jezika
+help.privacy.short	Svi podaci ostaju u memoriji ovog prozora preglednika; nema mrežnog pristupa, a tumačenja se generiraju lokalno. Ovaj pretpregled sadrži samo povjerljivi analitički prikaz s pojedinačnim podacima i apsolutnim vrijednostima. Budući komunikacijski prikaz prikazivat će i tumačiti samo rezultate koje oslobode pravila zaštite podataka; potisnute vrijednosti neće se otkrivati ni u tekstovima.
+help.privacy.title	Zaštita podataka i prikazi
+help.rpbd.example	Četiri osobe s {a}, {b}, {c} i {d}. Medijan: prosjek dviju srednjih vrijednosti = {median}. Raspon: {d} − {a} = {range}. RPBD = {range} / {median} = {rpbd}.
+help.rpbd.short	RPBD je raspon plaća u usporednoj skupini u jednoj godini podijeljen njihovim medijanom: (maksimum − minimum) / medijan. Opisuje koliko se plaće razilaze u odnosu na sredinu. Izračunava se od dviju valjanih vrijednosti i uspoređuje samo unutar iste skupine kroz godine.
+help.rpbd.title	RPBD – Relative Pay Band Development (relativno kretanje platnih razreda)
+help.rpbdQ.example	Broj osoba {n}, između {min} i {max}; druga najviša plaća je {second}. Medijan {median}. RPBD = ({max} − {min}) / {median} = {rpbd}. P10 = {p10}, P90 = {p90}, RPBD_Q = ({p90} − {p10}) / {median} = {q}. Jedna visoka vrijednost određuje RPBD, ali jedva RPBD_Q.
+help.rpbdQ.short	RPBD_Q zamjenjuje minimum i maksimum 10. i 90. percentilom: (P90 − P10) / medijan, kvantili tipa 7, od n = 10. Pojedinačne ekstremne vrijednosti stoga imaju malo učinka. RPBD_Q je eksperimentalni kontrolni pokazatelj: ne zamjenjuje objavljeni RPBD i ne razvrstava se kao konvergencija ili divergencija.
+help.rpbdQ.title	RPBD_Q – kontrola kvantila (eksperimentalno)
+help.showExample	Prikaži računski primjer
+help.simBaseline.short	Odabrana stvarna godina služi, nepromijenjena, kao osnova usporedbe. Ako se stvarni podaci te godine kasnije promijene, scenarij se označava kao „polazna osnova promijenjena” i ponovno se vrednuje tek nakon izričitog ponovnog povezivanja.
+help.simBaseline.title	Polazna osnova (baseline)
+help.simHires.short	Sintetička opažanja sa slobodno unesenom osnovnom plaćom i dodacima – nisu stvarne osobe ni kandidati. Dodaju se nakon prilagodbe plaća. Prazni dodaci znače „nepoznato”, a ne 0.
+help.simHires.title	Hipotetski novozaposleni
+help.simRounding.example	{p1} na {x1}: {raw1} → {y1}. {p2} na {x2}: {raw2} → {y2} (od pola centa zaokružuje se prema gore).
+help.simRounding.short	Najprije se osnovna plaća svake osobe prilagođava i zaokružuje na cijeli cent, zatim se dodaju novozaposleni, a potom se pokazatelji točno izračunavaju. Zaokružuje se samo kod iznosa po osobi i pri prikazu.
+help.simRounding.title	Redoslijed izračuna i zaokruživanje
+help.simRules.example	{a} i {b}: RPBD {range0} / {median0} = {r0}. Uz {pct}: {a1} i {b1}, RPBD {range1} / {median1} = {r1}. Uz {amount} po osobi: {a2} i {b2}, RPBD {range0} / {median2} = {r2}.
+help.simRules.short	Po skupini najviše jedno opće povećanje osnovne plaće: postotno s jednakom stopom za sve ili kao jednak iznos po osobi. Na osnovici osnovne plaće jednaka stopa ostavlja RPBD nepromijenjenim, osim zaokruživanja po osobi; jednak ga iznos smanjuje jer raspon ostaje isti dok medijan raste.
+help.simRules.title	Pravila prilagodbe
+help.spread.example	1. godina: {a1} i {b1}, raspon {range}, medijan {median1}, RPBD {rpbd1}. U 2. godini obje osobe dobivaju {plus} više: {a2} i {b2}. Raspon ostaje {range}, medijan raste na {median2}, RPBD pada na {rpbd2} ({delta}). Relativno uže, apsolutno jednako.
+help.spread.short	Raspon u eurima je apsolutna raspršenost, a RPBD relativna raspršenost. One se mogu kretati u suprotnim smjerovima: ako medijan raste, RPBD pada čak i uz isti raspon u eurima. Padajući RPBD stoga ne znači da su se razlike u eurima smanjile.
+help.spread.title	Relativna i apsolutna raspršenost
+help.tolerance.example	{a1} i {b1} → {a2} i {b2}: RPBD {r1} → {r2}, promjena {delta}. Uz ε = {eps} to se smatra kao {cls1}, uz ε = 0 (kao u radu) kao {cls0}.
+help.tolerance.short	ε određuje od koje se promjene u postotnim bodovima kretanje smatra konvergencijom ili divergencijom. Zadana vrijednost je 1 p. b.; ε = 0 odgovara razvrstavanju u radu. Tolerancija sprječava da se mala kolebanja tumače kao trend. Ne mijenja nijedan pokazatelj, samo njegovo razvrstavanje.
+help.tolerance.title	Tolerancija stabilnosti ε
+idMode.global	Jedinstven za sve skupine
+idMode.perGroup	Jedinstven po skupini
+import.blocked	Pogreške: {n}. Podaci se mogu preuzeti tek nakon ispravka datoteke.
+import.cancel	Odustani

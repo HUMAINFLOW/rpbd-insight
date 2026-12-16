@@ -10,7 +10,7 @@ export interface Watch {
 }
 
 /** Öffnet die App, zählt jede Anfrage außerhalb von file:/data:/blob: und sammelt Konsolen-/Seitenfehler (inkl. CSP). */
-export async function open(page: Page, lang: 'de' | 'en' = 'de'): Promise<Watch> {
+export async function open(page: Page, lang: string = 'de'): Promise<Watch> {
   const w: Watch = { external: [], errors: [] };
   await page.route('**/*', (route) => {
     const u = route.request().url();

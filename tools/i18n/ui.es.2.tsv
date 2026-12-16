@@ -1,0 +1,241 @@
+# Español – parte 2 (import.choose … settings.clearTitle)
+import.choose	Elegir archivo
+import.commit	Aplicar datos
+import.commitMode	Datos existentes
+import.confirm	Confirmo el formato numérico «{locale}» y el modo de identificador «{mode}» para este archivo.
+import.conflicts	No aplicado
+import.formatHelp	Formatos admitidos: .xlsx (formato largo o plantilla en bloques) y .csv. Columnas obligatorias: grupo, identificador del empleado, año, salario base; opcionales: complementos e identificador de grupo. Las fórmulas y macros nunca se ejecutan.
+import.idHint	«Único en todos los grupos»: el mismo identificador designa a la misma persona en todos los grupos.
+import.idMode	Identificadores de empleados
+import.idSuggestion	Sugerencia: {mode}. El mismo identificador aparece en varios grupos en el mismo año.
+import.ignored	Columnas no importadas: {columns}
+import.limits	Como máximo {mb} MB y {rows} filas de datos.
+import.locale	Formato numérico
+import.localeHint	Confírmelo de forma explícita; los valores ambiguos se notifican como errores.
+import.localeSuggestion	Sugerencia según el contenido del archivo: {locale}.
+import.merge	Combinar
+import.mergeHint	Se añaden las observaciones nuevas; las contradicciones impiden la aplicación.
+import.noFile	Ningún archivo seleccionado
+import.observations	Observaciones válidas
+import.ok	Sin errores. Los datos pueden aplicarse.
+import.records	Registros
+import.replace	Sustituir
+import.replaceHint	Se sustituirán los datos actuales del espacio de trabajo.
+import.sheet	Hoja de cálculo
+import.step1	Elegir un archivo
+import.step2	Confirmar el formato
+import.step3	Resultado de la comprobación
+import.step4	Aplicar
+indicator.original	RPBD original
+indicator.quantile	Control por cuantiles (experimental)
+indicator.quantileShort	RPBD_Q
+input.adopt	Adoptar como {value}
+input.foreignFormat	Esta entrada se hizo en el formato numérico «{language}» y no es válida en él. Introdúzcala de nuevo en el formato actual.
+insight.A-AGG	Entrada agregada: la RPBD se basa en valores introducidos de mínimo, mediana y máximo. Con ellos no se pueden comprobar la composición, las cohortes ni RPBD_Q.
+insight.A-BREAK	Ruptura estructural señalada ({years}). Las comparaciones a través de una ruptura estructural tienen un valor limitado.
+insight.A-COHORT-DIFF	La otra vista de cohorte llega a otro resultado: {cohort} – {cls}; otra cohorte – {otherDelta} ({otherCls}). Las diferencias entre la cohorte dinámica y la fija apuntan a una influencia de las altas y bajas.
+insight.A-COHORT-SAME	La otra cohorte tiene la misma clasificación en el mismo periodo ({otherDelta}). Por tanto, la clasificación no depende de la elección de la cohorte.
+insight.A-COMP	La composición cambió entre {from} y {to} (altas: {joined}, bajas: {left}). Parte de la variación puede deberse a estos movimientos y no a cambios en la retribución de las mismas personas.
+insight.A-FIXCOV	La cohorte fija comprende solo {members} personas y, al menos en un año, menos de la mitad del grupo. Describe entonces sobre todo a las personas empleadas durante todo el periodo, no al grupo completo.
+insight.A-GAP	Faltan observaciones para {years} dentro del periodo. La evolución en esos años es desconocida.
+insight.A-MIXED	Entre {from} y {to} se alternan convergencia y divergencia. La variación total resume pasos anuales en sentidos opuestos.
+insight.A-PROP	«Estable» no significa que nada haya cambiado: el rango ({rangeRel}) y la mediana ({medianRel}) variaron aproximadamente en la misma proporción.
+insight.C-DECOMP	Descomposición de la variación: efecto rango {rangeEffect}, efecto mediana {medianEffect}. El efecto rango es la variación con la mediana anterior: el rango {rangeB} dividido por la mediana {medianA} daría {cf}. Juntos, ambos efectos suman exactamente la variación de la RPBD.
+insight.C-DIR.analysis	La RPBD fue {rpbdA} en {from} y {rpbdB} en {to}, una variación de {delta}. Con una tolerancia de ±{eps}, se clasifica como {cls}.
+insight.C-DIR.scenario	En el escenario, la RPBD sería {rpbdB} en lugar de {rpbdA} en el año real {year}: {delta}, {dir}.
+insight.C-EXCL.analysis	Observaciones excluidas: {exA} en {from} y {exB} en {to}, por ejemplo porque faltan componentes retributivos. Los indicadores se basan solo en las demás.
+insight.C-EXCL.scenario	Observaciones excluidas: {exA} en el año real y {exB} en el escenario, por ejemplo porque los complementos son desconocidos en la retribución total. Los indicadores se basan solo en las demás.
+insight.C-QCTRL	El indicador de control robusto RPBD_Q varió menos o en otra dirección ({qA} → {qB}, {qDelta}) que la RPBD ({delta}). Esto sugiere que la variación se debe sobre todo a valores aislados en los extremos. Por qué cambiaron esos valores no puede deducirse de ello.
+insight.C-QEXP	RPBD_Q es experimental: la distancia entre los percentiles 10 y 90 dividida por la mediana; solo se calcula a partir de n ≥ {minN}.
+insight.C-REL-DOWN	La dispersión relativa bajó aunque el rango no se redujo ({rangeA} → {rangeB}). Aritméticamente, esto solo es posible porque la mediana subió más ({medianA} → {medianB}). Las diferencias absolutas no se han estrechado.
+insight.C-REL-UP	La dispersión relativa subió aunque el rango no se amplió ({rangeA} → {rangeB}). Aritméticamente, esto solo es posible porque la mediana bajó ({medianA} → {medianB}).
+insight.C-SMALLN	Grupo pequeño (n mínimo = {n}, menos de {minN}): personas aisladas pueden desplazar notablemente el rango y la mediana. Las variaciones deben leerse con la debida cautela.
+insight.G-FAIR	Una RPBD más baja no significa más equidad retributiva, ni una más alta, menos. El indicador describe la dispersión, no sus causas ni su adecuación. No se realiza ninguna valoración jurídica ni contractual.
+insight.G-HYP	Las observaciones y las relaciones aritméticas se derivan de los datos. Las explicaciones posibles son hipótesis que deben comprobarse con conocimiento de la organización, no causas demostradas.
+insight.G-SCEN	Los escenarios son hipotéticos: muestran cómo se comportarían los indicadores ante cambios supuestos. No son una recomendación para salarios individuales.
+insight.L-EXCL	Observaciones excluidas: {ex}, por ejemplo porque faltan componentes retributivos. La RPBD se basa en las demás.
+insight.L-LEVEL	En {year}, la RPBD es {rpbd} con n = {n}.
+insight.L-LEVEL.noN	En {year}, la RPBD es {rpbd}.
+insight.L-SMALLN	Grupo pequeño (n = {n}, menos de {minN}): personas aisladas pueden desplazar notablemente el rango y la mediana.
+insight.NA	Sin interpretación: la RPBD no está disponible para esta comparación. {reasons}
+insight.S-ABS	Un mismo importe para todos desplaza todas las retribuciones en el mismo valor: el rango sigue siendo {range} y la mediana sube de {medianA} a {medianB}. Con el mismo rango y una mediana más alta, la RPBD baja aritméticamente, aunque las diferencias absolutas no cambien.
+insight.S-FTE	El importe modelo es la suma de equivalentes a tiempo completo anuales comparables; no son costes de personal reales ni un presupuesto.
+insight.S-HIRE-IN	Todas las contrataciones ({hires}) se sitúan dentro del rango anterior del año real. La mediana pasa de {medianA} a {medianB}; a ello contribuyen conjuntamente las contrataciones y una posible regla de ajuste.
+insight.S-HIRE-OUT	Contrataciones fuera del rango anterior del año real: {below} por debajo, {above} por encima. El rango pasa de {rangeA} a {rangeB}.
+insight.S-PCT	El aumento porcentual ({bp}) se aplica al salario base; sin contrataciones, la RPBD varía {delta} ({dir}). Si el mismo tipo se aplicara a toda la retribución considerada, la RPBD no cambiaría salvo por el redondeo por persona; las diferencias proceden de ese redondeo y, en la retribución total, de los complementos sin cambios.
+insight.S-SUM	El importe modelo normalizado a ETC pasa de {sumA} a {sumB} ({diff}, {rel}).
+insight.basis.analysis	Se interpreta: la RPBD ({cohort}) de {from} a {to}; base retributiva: {basis}; tolerancia de estabilidad ±{eps}.
+insight.basis.analysisSingle	Se interpreta: la RPBD ({cohort}) en {to}; base retributiva: {basis}. Las afirmaciones sobre la evolución requieren un periodo de al menos dos años.
+insight.basis.scenario	Se interpreta: la comparación hipotética año real {year} → escenario; base retributiva: {basis}. La simulación indica una dirección, no una clasificación como convergencia o divergencia.
+insight.cohortName.aggregate	valores agregados
+insight.cohortName.dynamic	cohorte dinámica
+insight.cohortName.fixed	cohorte fija
+insight.evidence	Basado en: {items}
+insight.fact.breaks	rupturas estructurales señaladas
+insight.fact.cohort	tipo de datos
+insight.fact.excluded	observaciones excluidas
+insight.fact.fixedLowCoverage	cobertura de la cohorte fija
+insight.fact.fixedMembers	miembros de la cohorte fija
+insight.fact.hires	número de contrataciones
+insight.fact.hiresAbove	contrataciones por encima del rango anterior
+insight.fact.hiresBelow	contrataciones por debajo del rango anterior
+insight.fact.joined	altas
+insight.fact.left	bajas
+insight.fact.median	mediana
+insight.fact.missingYears	años sin observaciones
+insight.fact.n	n
+insight.fact.otherCohortDelta	variación en la otra cohorte
+insight.fact.quantile	RPBD_Q
+insight.fact.range	rango
+insight.fact.rpbd	RPBD
+insight.fact.rule	regla de ajuste
+insight.fact.sumA	importe modelo real
+insight.fact.sumB	importe modelo del escenario
+insight.fact.yearSteps	clasificación de los pasos anuales
+insight.generalTitle	Notas metodológicas
+insight.hideDetail	Ocultar la vista detallada
+insight.lead	Lectura basada en reglas de los resultados anteriores: qué se observa, cómo se explica aritméticamente, qué explicaciones son posibles y dónde están los límites del método. Sin valoraciones ni recomendaciones.
+insight.part.explanation	Explicación posible
+insight.part.limitation	Limitación metodológica
+insight.part.observation	Observación
+insight.part.relation	Relación aritmética
+insight.quantileModeNote	Los gráficos muestran RPBD_Q. La interpretación se sigue refiriendo a la RPBD original; RPBD_Q sirve de indicador de control.
+insight.showDetail	Vista detallada: todas las afirmaciones con su fundamento ({n} más)
+insight.side.baseline	real {year}
+insight.side.scenario	escenario
+insight.title	Interpretación
+insight.version	Conjunto de reglas {version}. Los textos se generan de forma local y determinista a partir de los indicadores mostrados; los mismos datos producen siempre las mismas afirmaciones.
+issues.column	columna {column}
+issues.location	Ubicación
+issues.message	Mensaje
+issues.more	No se muestran {n} mensajes más.
+issues.row	fila {row}
+issues.severity	Gravedad
+issues.sheet	hoja {sheet}
+issues.tableLabel	Mensajes
+issues.truncated	En total: errores {errors}, advertencias {warnings}, notas {infos}; no mostrados: {notShown}.
+issues.validIn	El valor sería válido en el formato {locale}.
+locale.de	Alemán (1.234,56)
+locale.en	Inglés (1,234.56)
+method.aggregate.1	La RPBD puede calcularse a partir de n, el mínimo, la mediana y el máximo sin datos individuales. Se comprueba la coherencia de los datos introducidos; las cohortes, la composición y el indicador por cuantiles no están disponibles.
+method.aggregate.t	Modo agregado
+method.basis.1	Salario base o retribución total (salario base más complementos), en ambos casos por año. Complementos vacíos significan «desconocidos», no 0.
+method.basis.2	Con complementos desconocidos, la retribución total se bloquea por defecto; como alternativa, las observaciones afectadas se excluyen de forma visible.
+method.basis.t	Base retributiva
+method.class.1	Si |ΔRPBD| está dentro de la tolerancia de estabilidad ε (límite incluido), la evolución se considera estable; por encima, divergencia; por debajo, convergencia. El valor predeterminado es ε = 1 p. p.; ε = 0 corresponde al artículo.
+method.class.2	Todos los valores se calculan como fracciones exactas y los importes en céntimos enteros. Solo se redondea para la presentación.
+method.class.t	Clasificación
+method.cohort.1	La cohorte dinámica incluye a todas las personas observadas en un grupo en un año determinado. Las altas y bajas pueden modificar la RPBD sin que cambie ningún salario.
+method.cohort.2	La cohorte fija (COHORT-1) incluye solo a personas con un valor válido en todos los años del periodo seleccionado. La comparación de ambas vistas revela efectos de composición.
+method.cohort.t	Cohorte dinámica y cohorte fija
+method.delta.1	ΔRPBD = RPBD(t) − RPBD(t−1), en puntos porcentuales. Solo se comparan años naturales consecutivos; si falta un año, no hay comparación.
+method.delta.2	Una Δ de intervalo entre dos años elegidos solo se calcula cuando se selecciona explícitamente. «Por año» es la diferencia dividida por el número de años, no una tasa de crecimiento.
+method.delta.t	Variación
+method.example.1	Dos personas con {a} y {b}: mediana {median}, rango {range}, RPBD = {dec} = {pct}.
+method.example.t	Ejemplo
+method.formula.1	Para cada grupo de comparación y año natural, el rango de las retribuciones válidas se divide por su mediana. Se calcula a partir de dos valores válidos y solo con una mediana positiva; un valor no calculable nunca se muestra como 0.
+method.formula.t	Fórmula
+method.formulaAria	RPBD es igual a máximo menos mínimo, dividido por la mediana
+method.glossary.1	Términos clave en los siete idiomas de la interfaz ({version}). Los textos de la aplicación utilizan exactamente estos términos.
+method.glossary.t	Glosario
+method.guide.1	Todas las explicaciones en un solo lugar. Los mismos textos aparecen en la aplicación mediante los signos de interrogación junto a los términos; los ejemplos de cálculo se calculan con las mismas funciones que el análisis.
+method.guide.section.charts	Gráficos y selección
+method.guide.section.concepts	Términos e indicadores
+method.guide.section.data	Datos
+method.guide.section.interpretation	Interpretación, límites y protección de datos
+method.guide.section.simulation	Simulación
+method.guide.t	RPBD Guide
+method.lead	El indicador, sus extensiones y sus límites.
+method.limits.1	La RPBD describe una dispersión relativa. No es una medida de equidad, discriminación ni igualdad retributiva, y no prueba el cumplimiento legal.
+method.limits.2	Si cambia la mediana, la RPBD cambia aunque el rango en euros sea el mismo.
+method.limits.3	Los grupos pequeños, las altas y bajas, los valores extremos y las definiciones de grupo modificadas pueden explicar los cambios. Estas notas siguen visibles aunque un resultado parezca estable.
+method.limits.4	La herramienta no evalúa a personas ni propone salarios.
+method.limits.t	Límites de la interpretación
+method.privacy.1	Todos los datos permanecen en la memoria de esta ventana del navegador. No hay acceso a la red; solo se guarda lo que usted guarde explícitamente como archivo de proyecto. El navegador solo recuerda su elección de idioma.
+method.privacy.2	Esta vista previa contiene solo la vista de analista confidencial. La vista de comunicación protegida, con un tamaño mínimo de grupo k = 10 y reglas de supresión, aún no está incluida.
+method.privacy.t	Protección de datos
+method.quantile.1	RPBD_Q = (P90 − P10) / mediana, cuantiles de tipo 7, a partir de 10 observaciones. Reacciona menos a valores extremos aislados.
+method.quantile.2	RPBD_Q es un complemento experimental. No sustituye a la RPBD publicada y no se clasifica.
+method.quantile.t	Indicador de control experimental
+method.source.1	Logara, T. (2026): Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics. IJPREMS 6(1), 126–138. DOI 10.58257/IJPREMS50931.
+method.source.2	Las desviaciones respecto a la presentación publicada y su justificación se describen en la documentación del método (METHOD.md).
+method.source.t	Fuente
+method.title	Método
+method.toc	Contenido
+method.versions.aggregate	Modo agregado
+method.versions.app	Aplicación
+method.versions.cohort	Cohorte fija
+method.versions.core	Método básico
+method.versions.glossary	Glosario
+method.versions.insight	Reglas de interpretación
+method.versions.preview	vista previa
+method.versions.privacy	Reglas de protección de datos
+method.versions.quantile	Indicador por cuantiles
+method.versions.schema	Esquema del proyecto
+method.versions.t	Versiones
+nav.analysis	Análisis
+nav.data	Datos
+nav.label	Navegación principal
+nav.method	Método
+nav.overview	Resumen
+nav.settings	Ajustes
+nav.simulation	Simulación
+nav.start	Inicio
+overview.break	Ruptura estructural
+overview.cellMissing	{year}: sin datos
+overview.cellNotComputable	{year}: no calculable. {reason}
+overview.cellOk	{year}: RPBD {value}, n = {n}
+overview.groupsLabel	Grupos de comparación
+overview.latest	RPBD {year}, n = {n}
+overview.lead	Cada grupo de comparación como una pila de capas: un año por capa y su anchura equivale a la RPBD. La capa calculable más reciente está coloreada por completo.
+overview.noData	sin datos
+overview.noDelta	Sin comparación {from}→{to}: {reason}
+overview.noValue	Ningún año calculable
+overview.notComputableShort	n. c.
+overview.scaleNote	Anchura de capa = RPBD. La anchura total equivale al {max} %.
+overview.title	Resumen
+overview.vs	frente a {year}
+project.ack	Entiendo que el archivo contiene datos individuales confidenciales.
+project.closeText	Descarta todos los datos, borradores y resultados en memoria. Los archivos ya guardados o descargados no se ven afectados.
+project.closeTitle	Cerrar el proyecto
+project.draftNotSaved	No se guardarán {n} cambios que no se han aplicado.
+project.entry	entrada {n}
+project.fileName	Nombre del archivo
+project.open	Elegir archivo de proyecto
+project.openFailed	El archivo no se ha abierto
+project.openText	Abre un archivo .json guardado con RPBD INSIGHT. Se comprueba por completo antes de sustituir el espacio de trabajo.
+project.openTitle	Abrir archivo de proyecto
+project.replaceConfirm	Sustituir y abrir
+project.replaceText	«{file}» es válido. Se descartarán los datos actuales del espacio de trabajo.
+project.replaceTitle	¿Sustituir el espacio de trabajo?
+project.save	Guardar archivo de proyecto
+project.saveHint	Guardado como {file} en la carpeta de descargas de su navegador.
+project.saveTitle	Guardar archivo de proyecto
+project.saveWarning	El archivo de proyecto contiene datos individuales (seudónimos y retribuciones) y es confidencial. Guárdelo solo en un lugar protegido y no lo comparta.
+quality.break	{group}: ruptura estructural a partir de {year}.
+quality.clean	No hay problemas de integridad ni de calculabilidad.
+quality.compositionChanges	Cambios de año con altas o bajas
+quality.gap	{group}: sin datos para {year}.
+quality.groups	Grupos
+quality.notComputable	{group} {year}: no calculable. {reason}
+quality.observations	Observaciones
+quality.persons	Personas (seudónimos)
+quality.small	Años de grupo con menos de 10 observaciones: {n}.
+quality.title	Calidad de los datos
+quality.toData	Ver grupos e integridad
+quality.unknownAllowances	Complementos desconocidos
+quality.unknownBlock	Observaciones sin complementos conocidos: {n}. La retribución total está bloqueada en los años afectados.
+quality.unknownExclude	Observaciones sin complementos conocidos: {n}. Se excluyen de la retribución total.
+quality.years	Años
+reading.1	Una RPBD del 30 % significa que la distancia entre la retribución más baja y la más alta equivale al 30 % de la mediana.
+reading.2	La ΔRPBD en puntos porcentuales solo compara años naturales consecutivos. Dentro de la tolerancia, la evolución se considera estable.
+reading.3	Si la mediana sube mientras el rango en euros no cambia, la RPBD baja aunque la diferencia en euros no haya cambiado.
+reading.4	El indicador describe la estructura de un grupo. No es un juicio sobre la equidad ni una evaluación de personas.
+reading.title	Cómo leer el indicador
+settings.apply	Aplicar
+settings.basisHint	Se aplica al resumen y al análisis.
+settings.basisTitle	Base retributiva
+settings.clearAll	Eliminar todo
+settings.clearConfirm	Sí, eliminar todo
+settings.clearText	Descarta datos, borradores, escenarios, resultados y ajustes en memoria. Los archivos ya descargados no pueden recuperarse.
+settings.clearTitle	Eliminar todo

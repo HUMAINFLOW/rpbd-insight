@@ -118,7 +118,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   },
   {
     id: 'hypotheticalHire',
-    terms: { en: 'hypothetical new hire', de: 'hypothetische Neueinstellung', hr: 'hipotetsko novo zapošljavanje', es: 'contratación hipotética', nl: 'hypothetische nieuwe medewerker', fr: 'embauche hypothétique', it: 'assunzione ipotetica' },
+    terms: { en: 'hypothetical new hire', de: 'hypothetische Neueinstellung', hr: 'hipotetski novozaposleni', es: 'contratación hipotética', nl: 'hypothetische nieuwe medewerker', fr: 'embauche hypothétique', it: 'assunzione ipotetica' },
     usedIn: ['help.simHires.title']
   },
   {

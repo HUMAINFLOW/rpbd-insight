@@ -1,0 +1,116 @@
+# Italiano – codici di motivo e di importazione
+INSUFFICIENT_N	Troppo poche osservazioni valide (almeno 2 richieste).
+MISSING_BASE	Retribuzione base mancante o non positiva.
+MISSING_COMPONENT	Indennità sconosciute: la retribuzione totale non è calcolabile.
+NON_POSITIVE_MEDIAN	Mediana non positiva: RPBD non definita.
+INVALID_VALUE	Valore non valido nei dati.
+YEAR_GAP	Anno precedente mancante: nessuna variazione rispetto all’anno precedente.
+PREVIOUS_NOT_COMPUTABLE	RPBD dell’anno precedente non calcolabile.
+INTERVAL_INVALID	Intervallo non valido (l’anno iniziale deve precedere l’anno finale).
+COHORT_NOT_COMPARABLE	Coorte fissa non confrontabile: manca un anno dell’intervallo.
+COHORT_LOW_COVERAGE	La coorte fissa copre meno della metà del gruppo.
+COMPOSITION_CHANGED	La composizione del gruppo è cambiata (ingressi/uscite osservati).
+GROUP_DEFINITION_CHANGED	Rottura strutturale: la definizione del gruppo è cambiata.
+QUANTILE_N_TOO_SMALL	L’indicatore sperimentale basato sui quantili richiede n ≥ 10.
+EXTREME_TREND_DIVERGENCE	Verificare: la RPBD e l’indicatore basato sui quantili si muovono in direzioni opposte.
+AGGREGATE_MODE_LIMITATION	Non disponibile in modalità aggregata (nessun dato individuale).
+AGGREGATE_INCONSISTENT	Valori aggregati incoerenti.
+PRIVACY_SUPPRESSED	Non rilasciato (protezione dei dati).
+PRIVACY_COMPLEMENTARY	Non rilasciato per proteggere valori soppressi.
+FILE_EMPTY	Il file è vuoto.
+FILE_TOO_LARGE	Il file supera la dimensione massima.
+FILE_FORMAT_UNKNOWN	Formato del file non riconosciuto (supportati: .xlsx, .csv).
+FILE_FORMAT_LEGACY_XLS	Vecchio formato Excel o file cifrato. Salvarlo come .xlsx senza password.
+ZIP_CORRUPT	Il file è danneggiato.
+ZIP_ENCRYPTED	Il contenuto cifrato non è supportato.
+ZIP_UNSUPPORTED_METHOD	Metodo di compressione non supportato.
+ZIP64_UNSUPPORTED	Gli archivi ZIP64 non sono supportati.
+ZIP_MULTIDISK_UNSUPPORTED	Gli archivi in più parti non sono supportati.
+ZIP_TOO_MANY_ENTRIES	Il file contiene troppe parti.
+ZIP_DUPLICATE_ENTRY	Il file contiene parti duplicate.
+ZIP_ENTRY_TOO_LARGE	I dati decompressi superano il limite.
+ZIP_TOTAL_TOO_LARGE	I dati decompressi superano il limite.
+ZIP_CRC_MISMATCH	Somma di controllo non corrispondente: file danneggiato.
+ZIP_SIZE_MISMATCH	Dimensione non corrispondente: file danneggiato o manipolato.
+ZIP_HEADER_MISMATCH	Intestazioni incoerenti: file danneggiato o manipolato.
+XML_MALFORMED	Struttura del foglio non valida (XML).
+XML_DTD_NOT_ALLOWED	Definizione del tipo di documento non consentita.
+XML_ENTITY_UNKNOWN	Entità non consentita.
+XML_ENCODING_UNSUPPORTED	Codifica non supportata (solo UTF-8).
+XML_TOO_DEEP	Struttura del foglio annidata troppo in profondità.
+XML_TOO_LARGE	Un valore di cella è troppo lungo.
+XLSX_PART_MISSING	Manca una parte obbligatoria del file Excel.
+XLSX_MACRO_WORKBOOK	Le cartelle di lavoro con macro non sono supportate. Salvare come .xlsx.
+XLSX_NO_SHEETS	Nessun foglio di lavoro trovato.
+XLSX_SHEET_NOT_FOUND	Il foglio di lavoro selezionato non esiste.
+XLSX_EXTERNAL_LINKS_IGNORED	I collegamenti esterni sono stati ignorati (non recuperati).
+XLSX_EXTERNAL_RELATIONSHIP_IGNORED	I riferimenti esterni sono stati ignorati (non recuperati).
+XLSX_CELL_REF_INVALID	Riferimento di cella non valido nel file.
+CELL_FORMULA	Cella con formula: inserire valori statici.
+CELL_ERROR	Valore di errore nella cella.
+CELL_BOOLEAN	Valore booleano invece di numero o testo.
+CELL_DATE	Cella data non consentita qui.
+CELL_UNSUPPORTED_TYPE	Tipo di cella non supportato.
+CELL_FLOAT_ARTIFACT_ROUNDED	Artefatto in virgola mobile del foglio di calcolo arrotondato ai centesimi.
+CSV_INVALID_UTF8	Il CSV non è codificato in UTF-8.
+CSV_UNTERMINATED_QUOTE	Virgolette non chiuse.
+CSV_RAGGED_ROW	La riga ha un numero di colonne diverso.
+CSV_DELIMITER_UNCLEAR	Separatore non chiaro; sceglierlo esplicitamente.
+CSV_MALFORMED_QUOTE	Testo dopo le virgolette di chiusura.
+HEADER_NOT_FOUND	Riga di intestazione non trovata (Group, Employee ID, Year, Base pay oppure Gruppe, Mitarbeiter-ID, Jahr, Grundgehalt).
+HEADER_DUPLICATE	Colonna duplicata.
+COLUMN_IGNORED	Colonna non necessaria: ignorata e non memorizzata.
+ROW_LIMIT_EXCEEDED	Limite di righe superato.
+GROUP_MISSING	Gruppo mancante.
+GROUP_INVALID	Denominazione del gruppo non valida.
+GROUP_ID_LABEL_CONFLICT	Stesso ID di gruppo con denominazioni diverse.
+GROUP_NEAR_DUPLICATE	I nomi dei gruppi differiscono solo per maiuscole e minuscole.
+ID_MISSING	ID dipendente mancante.
+ID_INVALID	ID dipendente non valido.
+ID_NUMERIC_CELL	ID memorizzato come numero; formattarlo come testo (zeri iniziali).
+ID_LOOKS_LIKE_NAME	L’ID sembra un nome; utilizzare pseudonimi.
+YEAR_INVALID	Anno non valido (atteso un numero a quattro cifre).
+YEAR_OUT_OF_RANGE	Anno al di fuori dell’intervallo supportato.
+AMOUNT_INVALID	Importo non valido.
+AMOUNT_AMBIGUOUS	Importo ambiguo: verificare il formato numerico.
+AMOUNT_TOO_MANY_DECIMALS	Più di due decimali.
+AMOUNT_OUT_OF_RANGE	Importo fuori intervallo.
+CURRENCY_NOT_SUPPORTED	Sono supportati solo importi in euro.
+BASE_MISSING	Retribuzione base mancante.
+BASE_NON_POSITIVE	La retribuzione base deve essere superiore a zero.
+ALLOWANCE_NEGATIVE	Le indennità non possono essere negative.
+ALLOWANCE_UNKNOWN	Indennità vuote = sconosciute (non 0).
+AMOUNT_IMPLAUSIBLE	Importo insolito (meno di 1000 € o più di 10 milioni di € all’anno).
+DUPLICATE_KEY	Voce duplicata (gruppo, ID, anno).
+ID_MULTI_GROUP_SAME_YEAR	Stesso ID in più gruppi nello stesso anno. Usare la modalità «univoco per gruppo»?
+ID_GROUP_CHANGE	Cambi di gruppo osservati (ID globali).
+LOCALE_CONFLICT	Formato numerico incoerente nel file.
+LEGACY_BLOCK_FORMAT	Vecchio formato a blocchi riconosciuto e importato.
+LEGACY_BLOCK_AMBIGUOUS	Vecchio formato a blocchi ambiguo: utilizzare il modello.
+LEGACY_SUM_COLUMN_IGNORED	Colonne dei totali ignorate; i valori vengono ricalcolati.
+MERGE_CONFLICT	Conflitto durante l’unione.
+XLSX_DUPLICATE_CELL	Indirizzo di cella o di riga duplicato: file rifiutato.
+CELL_LIMIT_EXCEEDED	Troppe celle o stringhe compilate.
+ISSUES_TRUNCATED	Non tutti i messaggi sono mostrati; il conteggio è completo.
+IMPORT_INCONSISTENT	Verifica interna: righe e osservazioni non corrispondono. Importazione bloccata.
+PROJECT_INVALID	Il progetto viola una regola di base (schema, valuta, modalità ID o dati del gruppo).
+PROJECT_FILE_INVALID	Il file di progetto è danneggiato o non è nel formato RPBD INSIGHT.
+PROJECT_FILE_VERSION_UNSUPPORTED	Questa versione del file di progetto non è supportata.
+PROJECT_FILE_TOO_LARGE	Il file di progetto supera la dimensione massima.
+AGGREGATE_ROW_INVALID	La riga aggregata è incompleta o non valida.
+AGGREGATE_DUPLICATE	Esiste già una riga aggregata per questo gruppo, anno e base.
+GROUP_LIMIT_EXCEEDED	Troppi gruppi di confronto per un progetto.
+IMPORT_NOT_CONFIRMED	Il formato numerico e la modalità ID non sono stati confermati esplicitamente.
+SCENARIO_INVALID	Lo scenario è incompleto o non valido.
+SCENARIO_LIMIT_EXCEEDED	È stato superato il numero consentito di scenari, gruppi o assunzioni.
+SCENARIO_NAME_INVALID	Inserire un nome di scenario senza caratteri di controllo e di al massimo 120 caratteri.
+SCENARIO_YEAR_INVALID	L’anno di riferimento deve essere un anno effettivo con osservazioni.
+SCENARIO_GROUPS_EMPTY	Selezionare almeno un gruppo di confronto per lo scenario.
+SCENARIO_GROUP_UNKNOWN	Il gruppo di confronto non esiste nel progetto.
+SCENARIO_GROUP_DUPLICATE	È consentito al massimo un adeguamento retributivo generale per gruppo di confronto.
+SCENARIO_RULE_INVALID	L’adeguamento deve essere un aumento: dallo 0,01% al 100%, oppure da 0,01 € a 1.000.000 € per persona.
+SCENARIO_HIRE_INVALID	Un’assunzione ipotetica richiede una retribuzione base superiore a 0; le indennità sono pari a 0 o più, oppure esplicitamente sconosciute.
+SCENARIO_HIRE_GROUP_NOT_SELECTED	Le assunzioni sono possibili solo nei gruppi selezionati dello scenario.
+SCENARIO_AMOUNT_OUT_OF_RANGE	Un importo dello scenario è al di fuori dell’intervallo consentito.
+SCENARIO_AGGREGATE_MODE	Adeguamenti individuali e assunzioni non possono essere simulati da dati aggregati.
+SCENARIO_BASELINE_CHANGED	I dati effettivi dell’anno di riferimento sono cambiati dal salvataggio dello scenario.

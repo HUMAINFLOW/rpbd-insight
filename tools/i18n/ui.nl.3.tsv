@@ -1,0 +1,216 @@
+# Nederlands – deel 3 (settings.language … table.year)
+settings.language	Taal
+settings.languageHint	Ingevoerde gegevens en groepsnamen worden niet vertaald.
+settings.languageLegend	Taal van de interface
+settings.lead	Analyse-instellingen gelden voor elke weergave en worden met het projectbestand opgeslagen. De browser onthoudt alleen uw taalkeuze.
+settings.privacyText	Deze voorvertoning toont alleen de vertrouwelijke analistenweergave. De beschermde communicatieweergave met een minimale groepsgrootte k = 10 en onderdrukkingsregels is nog niet opgenomen; deel geen inhoud uit deze weergave.
+settings.privacyTitle	Privacy en delen
+settings.title	Instellingen
+settings.tolerance	ε in procentpunten
+settings.toleranceHint	Standaard 1 pp; 0 komt overeen met de modus van het artikel. Waarden van 0 tot 100 met hoogstens vier decimalen zijn toegestaan.
+settings.toleranceInvalid	Voer een getal tussen 0 en 100 in.
+settings.toleranceTitle	Stabiliteitstolerantie
+settings.totalPolicy	Totale beloning bij onbekende toeslagen
+settings.totalPolicy.block	Blokkeren
+settings.totalPolicy.excludeRows	Betreffende rijen uitsluiten
+settings.totalPolicyHint	Blokkeren is de veilige standaard. Uitgesloten rijen worden in de resultaten vermeld.
+severity.error	Fout
+severity.error.plural	Fouten
+severity.info	Opmerking
+severity.info.plural	Opmerkingen
+severity.warning	Waarschuwing
+severity.warning.plural	Waarschuwingen
+sim.allowanceKnown	Bekend bedrag; 0 betekent uitdrukkelijk geen toeslagen.
+sim.allowanceUnknown	Leeg betekent onbekend, niet 0. De totale beloning van deze nieuwe medewerker kan dan niet worden berekend.
+sim.baselineYear	Uitgangssituatie (werkelijk jaar)
+sim.basisLine	Basis: werkelijk jaar {year} als ongewijzigde uitgangssituatie, {basis}{policy}. Alle scenariowaarden zijn hypothetisch.
+sim.cancel	Annuleren
+sim.changedText	Er worden geen resultaten getoond, zodat het scenario niet ongemerkt naar andere gegevens verwijst. Baseer het uitdrukkelijk opnieuw op de huidige werkelijke gegevens of verwijder het.
+sim.changedTitle	De uitgangssituatie is gewijzigd
+sim.col.actions	Acties
+sim.col.baseline	Basisjaar
+sim.col.baselineYear	Werkelijk {year}
+sim.col.change	Verandering
+sim.col.group	Groep
+sim.col.groups	Groepen
+sim.col.hires	Nieuwe medewerkers
+sim.col.metric	Maatstaf
+sim.col.name	Naam
+sim.col.scenario	Scenario (hypothetisch)
+sim.col.status	Status
+sim.coreAria	{group}: RPBD werkelijk {base}, scenario (hypothetisch) {scen}
+sim.coreBaseline	Werkelijk {year}
+sim.coreHires	nieuwe medewerkers: {n}
+sim.coreN	n werkelijk {b}, scenario {s}
+sim.coreScenario	Scenario
+sim.defaultName	Scenario {n}
+sim.delete	Verwijderen
+sim.deleteConfirm	Ja, verwijderen
+sim.direction.higher	hoger dan werkelijk
+sim.direction.lower	lager dan werkelijk
+sim.direction.unchanged	ongewijzigd
+sim.discard	Concept verwerpen
+sim.discardConfirm	Ja, concept verwerpen
+sim.draftChanged	De werkelijke gegevens van het basisjaar zijn gewijzigd sinds dit concept is bewerkt. Het concept is vergrendeld totdat u het uitdrukkelijk opnieuw op de huidige werkelijke gegevens baseert.
+sim.edit	Bewerken
+sim.editTitle	Scenario bewerken
+sim.excluded	uitgesloten: {n}
+sim.explicitNote	Scenario’s worden alleen op uw uitdrukkelijke actie opgeslagen of verworpen. Werkelijke gegevens, historie en brongegevens blijven in alle gevallen ongewijzigd.
+sim.formLabel	Aannames van het scenario
+sim.fteDisclaimer	Som van vergelijkbare jaarlijkse voltijdequivalenten – een modelbedrag, geen werkelijke loonkosten en geen budget.
+sim.groups	Vergelijkingsgroepen in het scenario
+sim.hireAdd	Nieuwe medewerker toevoegen
+sim.hireAllowance	Toeslagen per jaar
+sim.hireAllowanceError	Voer 0 of een positief bedrag in, of laat het veld leeg voor “onbekend”.
+sim.hireBase	Basissalaris per jaar
+sim.hireBaseError	Voer een basissalaris boven 0 in het getalformaat van de interface in.
+sim.hireGroup	Groep
+sim.hireLabel	Nieuwe medewerker {id} (hypothetisch)
+sim.hireRemove	Nieuwe medewerker {id} verwijderen
+sim.hiresSub	Synthetische scenariowaarnemingen, geen echte personen. Ze worden na de salarisaanpassing toegevoegd en zelf niet aangepast. Bedragen als vergelijkbare jaarlijkse voltijdequivalenten.
+sim.hiresTitle	Hypothetische nieuwe medewerkers
+sim.lead	Hypothetische scenario’s op een ongewijzigd werkelijk jaar: hoe zou de waargenomen spreiding veranderen als basissalarissen werden aangepast of functies nieuw werden ingevuld? De simulatie ondersteunt beslissingen; ze neemt ze niet en beveelt geen salarissen aan.
+sim.method.1	Uitgangssituatie: alle waarnemingen van de gekozen groepen in het werkelijke jaar {year}, ongewijzigd.
+sim.method.2	Aanpassing per persoon op het basissalaris; procentuele resultaten worden per persoon op hele centen afgerond (vanaf een halve cent naar boven). Toeslagen blijven ongewijzigd; onbekende toeslagen blijven onbekend.
+sim.method.3	Daarna worden hypothetische nieuwe medewerkers toegevoegd; zij worden niet aangepast.
+sim.method.4	Maatstaven voor werkelijk en scenario gebruiken dezelfde berekening en beloningsbasis ({basis}) als de analyse.
+sim.method.limits	Methode {version}. De simulatie beschrijft hoe de waargenomen spreiding onder de aannames zou veranderen. Een lagere RPBD is geen bewijs van meer beloningsgelijkheid; contractuele en juridische toelaatbaarheid worden niet getoetst.
+sim.methodTitle	Berekening
+sim.metric.median	Mediaan
+sim.metric.n	Personen (n)
+sim.metric.quantile	RPBD_Q (experimenteel)
+sim.metric.range	Bereik
+sim.metric.sum	FTE-genormaliseerd modelbedrag
+sim.mode	Aanpassing
+sim.mode.perGroup	Verschillend per groep
+sim.mode.uniform	Gelijk voor alle groepen
+sim.name	Naam van het scenario
+sim.new	Nieuw scenario
+sim.newTitle	Nieuw scenario
+sim.notComputable	Verandering niet berekenbaar: {reason}
+sim.pendingChanged	Resultaten verschijnen zodra het concept opnieuw op de huidige werkelijke gegevens is gebaseerd.
+sim.pendingGroups	Kies ten minste één vergelijkingsgroep. De vergelijking verschijnt direct.
+sim.pendingInvalid	Resultaten verschijnen zodra alle invoer geldig is.
+sim.policy.block	, onbekende toeslagen blokkeren de totale beloning
+sim.policy.excludeRows	, rijen met onbekende toeslagen uitgesloten
+sim.rebase	Opnieuw baseren op huidige werkelijke gegevens
+sim.resultTitle	Werkelijk {year} en scenario “{name}”
+sim.resultTitlePending	Werkelijk en scenario
+sim.rule.absolute	Bedrag per persoon
+sim.rule.absoluteLabel	Verhoging per persoon in euro per jaar
+sim.rule.allSelected	Regel voor alle {n} gekozen groepen
+sim.rule.forGroup	Regel voor {group}
+sim.rule.none	Geen
+sim.rule.percent	Procentueel
+sim.rule.percentLabel	Verhoging in procenten (0,01 tot 100)
+sim.rule.unitPerYear	€ per jaar
+sim.ruleShort.absolute	+{v} per persoon
+sim.ruleShort.none	geen aanpassing
+sim.ruleShort.percent	+{v}% basissalaris
+sim.rulesSub	Hoogstens één aanpassing per groep; alleen verhogingen van het basissalaris. Toeslagen blijven ongewijzigd.
+sim.rulesTitle	Algemene salarisaanpassing
+sim.save	Scenario opslaan
+sim.saveFailed	Het scenario kon niet worden opgeslagen
+sim.savedEmpty	Nog geen scenario’s opgeslagen. Scenario’s blijven in het geheugen en worden met het projectbestand opgeslagen.
+sim.savedTitle	Opgeslagen scenario’s
+sim.scaleNote	Laagbreedte = RPBD; de volle breedte komt overeen met {max}. Gearceerd: scenario (hypothetisch).
+sim.selectAll	Alles selecteren
+sim.selectNone	Selectie wissen
+sim.show	Tonen
+sim.state.baselineChanged	Uitgangssituatie gewijzigd
+sim.state.current	Uitgangssituatie actueel
+sim.status.deleted	Scenario “{name}” verwijderd.
+sim.status.discarded	Scenarioconcept verworpen. De werkelijke gegevens zijn ongewijzigd.
+sim.status.draftStarted	Nieuw scenarioconcept aangemaakt.
+sim.status.rebased	Concept opnieuw gebaseerd op de huidige werkelijke gegevens. Controleer en sla op.
+sim.status.saved	Scenario “{name}” opgeslagen.
+sim.tableNote	Waarden exact berekend, weergave afgerond naar het dichtstbijzijnde getal (de helft naar boven); verandering van de RPBD in procentpunten. RPBD_Q is experimenteel en alleen beschikbaar vanaf n ≥ 10.
+sim.tableTitle	Werkelijk en scenario vergeleken
+sim.title	Simulatie
+sim.totalMissing	Niet beschikbaar: groepen zonder volledig bedrag: {n}, bijvoorbeeld door onbekende toeslagen bij totale beloning.
+sim.totalText	Alle scenariogroepen: {from} → {to}, verandering {diff} ({rel}).
+sim.totalTitle	Totaal FTE-genormaliseerd modelbedrag
+sim.unavailableTitle	Simulatie niet beschikbaar
+sim.unnamed	naamloos
+sim.viewTitle	Scenario “{name}”
+source.aggregate	Geaggregeerde gegevens
+source.demo	Demogegevens (synthetisch)
+source.file	Projectbestand
+source.import	Import
+source.manual	Handmatige invoer
+source.modified	bewerkt
+source.none	geen
+start.aggregate.action	Aggregaten invoeren
+start.aggregate.text	Alleen aantal, minimum, mediaan en maximum per groep en jaar, zonder individuele gegevens. Cohorten en de kwantielindicator zijn dan niet beschikbaar.
+start.aggregate.title	Geaggregeerde gegevens invoeren
+start.claim	Beloningsstructuren begrijpen. Veranderingen herkennen. Beslissingen onderbouwen.
+start.demo.action	Demogegevens laden
+start.demo.text	Vier vergelijkingsgroepen van 2022 tot 2026 met in- en uitstroom, een uitschieter, een gegevensgat en een structuurbreuk. Alleen synthetische waarden.
+start.demo.title	Verkennen met demogegevens
+start.entriesHeading	Hoe wilt u beginnen?
+start.formulaCaption	per vergelijkingsgroep en kalenderjaar
+start.import.action	Bestand importeren
+start.import.text	Excel (.xlsx) of CSV met één rij per persoon en jaar: groep, medewerker-ID, jaar, basissalaris, toeslagen.
+start.import.title	Gegevens importeren
+start.lead	RPBD INSIGHT meet hoe ver beloningen binnen een vergelijkingsgroep uiteenliggen – ten opzichte van de mediaan – en hoe die spreiding van jaar tot jaar verandert. De maatstaf beschrijft een structuur; hij oordeelt niet over rechtvaardigheid.
+start.manual.action	Beginnen met invoeren
+start.manual.text	Voer waarnemingen één voor één in. Elke invoer wordt gecontroleerd voordat deze wordt overgenomen.
+start.manual.title	Handmatig invoeren
+start.openProject	Een opgeslagen projectbestand openen
+start.p.confidential.d	Deze voorvertoning toont de interne analistenweergave met individuele gegevens. De beschermde weergave voor rapportages en delen is nog niet opgenomen.
+start.p.confidential.t	Vertrouwelijk
+start.p.limits.d	De RPBD zegt niets over rechtvaardigheid, discriminatie of naleving van wetgeving. Ze laat zien waar nader kijken zinvol is.
+start.p.limits.t	Beperkt in betekenis
+start.p.local.d	Gegevens verlaten dit browservenster nooit. Er is geen serververbinding, geen telemetrie en geen AI-koppeling.
+start.p.local.t	Lokaal
+start.p.science.d	Oorspronkelijke formule naar Logara (2026), exact berekend. Uitbreidingen zoals het vaste cohort en de kwantielindicator zijn als zodanig aangeduid.
+start.p.science.t	Navolgbaar
+start.principles	Principes
+status.aggregateAdded	Geaggregeerde rij toegevoegd.
+status.cleared	Alle gegevens in het geheugen zijn verwijderd.
+status.confirmBlocked	Niet overgenomen: schendingen van de gegevensregels: {n}.
+status.confirmed	Wijzigingen overgenomen: {n}.
+status.demoLoaded	Demogegevens geladen. Alle waarden zijn synthetisch.
+status.discarded	Concept verworpen.
+status.importCancelled	Import geannuleerd. De werkruimte is ongewijzigd.
+status.imported	Waarnemingen overgenomen: {n}.
+status.openFailed	Projectbestand niet geopend.
+status.opened	Projectbestand geopend.
+status.saved	Projectbestand opgeslagen.
+status.settingsSaved	Instelling toegepast.
+summary.break	Structuurbreuk vanaf {years}: vergelijkingen over de breuk heen zijn beperkt zinvol.
+summary.caveat	De samenvatting beschrijft de waargenomen spreiding. Ze bevat geen oordeel over rechtvaardigheid en geen uitspraken over personen.
+summary.composition	Samenstelling in dat jaar: instroom {joined}, uitstroom {left}.
+summary.delta	Ten opzichte van {from}: {value}, ingedeeld als {cls} (tolerantie ±{eps} pp).
+summary.deltaQuantile	Ten opzichte van {from}: {value} (experimenteel, niet ingedeeld).
+summary.interval	Van {from} tot {to}: in totaal {value}, gemiddeld {perYear} per jaar.
+summary.level	{group}: de RPBD voor {year} is {value} (n = {n}).
+summary.levelAggregate	{group} (geaggregeerde waarden): de RPBD voor {year} is {value} (n = {n}).
+summary.levelFixed	{group}, vast cohort ({members} personen): de RPBD voor {year} is {value} (n = {n}).
+summary.levelQuantile	{group}: de experimentele indicator RPBD_Q voor {year} is {value} (n = {n}); oorspronkelijke RPBD ter vergelijking: {rpbd}.
+summary.noDelta	Geen vergelijking met {from}: {reason}
+summary.none	{group}: geen enkel jaar in {from}–{to} is berekenbaar.
+summary.quantile	Experimentele controle-indicator RPBD_Q: {value}.
+table.allowance	Toeslagen per jaar
+table.base	Basissalaris per jaar
+table.classification	Indeling
+table.composition	In/uit
+table.coverage	Vast aandeel
+table.deltaQuantile	Δ RPBD_Q
+table.group	Groep
+table.id	Medewerker-ID
+table.intervalDelta	Δ totaal
+table.max	Maximum
+table.median	Mediaan
+table.members	Personen (vast)
+table.min	Minimum
+table.nDynamic	n dynamisch
+table.nFixed	n vast
+table.notes	Opmerkingen
+table.perYear	Δ per jaar
+table.quantileExperimental	RPBD_Q (experimenteel)
+table.range	Bereik
+table.rpbdDynamic	RPBD dynamisch
+table.rpbdFixed	RPBD vast
+table.rpbdReference	Oorspronkelijke RPBD (vergelijking)
+table.year	Jaar

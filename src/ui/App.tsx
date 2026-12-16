@@ -153,13 +153,17 @@ export function App(): JSX.Element {
             </ul>
           </nav>
           <div class="masthead-tools">
-            <div class="langswitch" role="group" aria-label={tr.t('settings.language')}>
-              {AVAILABLE_LANGS.map((l) => (
-                <button key={l} lang={l} title={languageInfo(l).native} aria-pressed={lang === l} onClick={() => setLang(l)}>
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            {/* Sieben Sprachen: Auswahlliste mit Namen in der jeweiligen Sprache (AP03.1); Wechsel ändert keine Daten */}
+            <label class="langswitch">
+              <span class="sr-only">{tr.t('settings.language')}</span>
+              <select data-testid="lang-select" value={lang} onChange={(e) => setLang((e.currentTarget as HTMLSelectElement).value as Lang)}>
+                {AVAILABLE_LANGS.map((l) => (
+                  <option key={l} value={l} lang={l}>
+                    {languageInfo(l).native}
+                  </option>
+                ))}
+              </select>
+            </label>
             <a href="#settings" class={`toollink${route === 'settings' ? ' active' : ''}`} aria-current={route === 'settings' ? 'page' : undefined} onClick={(e) => (e.preventDefault(), go('settings'))}>
               {tr.t('nav.settings')}
             </a>

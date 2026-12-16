@@ -1,5 +1,7 @@
 /** AP03.1 – E2E-Nachweise: F-10 bis F-12 (Vorabkorrekturen), Guide, Interpretation, sieben Sprachen (Nachtrag N6). */
 import { expect, test, type Page } from '@playwright/test';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { clean, nav, open } from './helpers';
 
 const cell = (page: Page, group: string, metric: string, col: 'baseline' | 'scenario' | 'change') =>
@@ -187,6 +189,91 @@ test.describe('RPBD INSIGHT – Interpretation in Analyse und Simulation', () =>
     await expect(q).toContainText('P10 = 41.800 €, P90 = 59.400 €');
     await expect(page.getByTestId('glossary').locator('tbody tr')).toHaveCount(24);
     await expect(page.getByTestId('glossary').locator('thead th')).toHaveCount(7);
+    clean(w);
+  });
+});
+
+// ---------------------------------------------------------------- Sieben Sprachen
+
+const LANGS = ['en', 'de', 'hr', 'es', 'nl', 'fr', 'it'] as const;
+const num = (s: string | null): number => Number((s ?? '').replace(/[\s  %]/g, '').replace(/[.](?=\d{3}\b)/g, '').replace(',', '.'));
+
+test.describe('Sieben Sprachen – vollständig, ohne Datenverlust, barrierefrei', () => {
+  test.use({ bypassCSP: true }); // nur zum Einspielen von axe-core; die App selbst läuft mit CSP
+  const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+  const axe = async (page: Page): Promise<unknown[]> => {
+    await page.addScriptTag({ content: axeSource });
+    return page.evaluate(async () => {
+      const r = await (window as unknown as { axe: { run(c: unknown, o: unknown): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run(document, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+      });
+      return r.violations.map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));
+    });
+  };
+
+  for (const lang of LANGS) {
+    test(`${lang}: alle Bereiche ohne fehlende Texte, 390 px ohne Überlauf, Interpretation und Guide vorhanden, axe ohne Befund`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await open(page, lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.getByTestId('lang-select')).toHaveValue(lang);
+      await page.getByTestId('start-demo').click();
+      for (const r of ['overview', 'analysis', 'data', 'simulation', 'method', 'settings']) {
+        await page.locator(`a[href="#${r}"]`).first().click();
+        await page.waitForTimeout(100);
+        const text = await page.locator('body').innerText();
+        expect(text, `${lang} ${r}: fehlende Übersetzungsschlüssel`).not.toContain('⟦');
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, `${lang} ${r}: horizontaler Überlauf`).toBeLessThanOrEqual(1);
+        if (r === 'analysis') {
+          await expect(page.getByTestId('insight-analysis').locator('article')).toHaveCount(4);
+          expect(await axe(page), `${lang} analysis`).toEqual([]);
+        }
+        if (r === 'method') {
+          await expect(page.getByTestId('guide-index').locator('details')).toHaveCount(28);
+          await expect(page.getByTestId('glossary').locator('thead th').first()).toHaveAttribute('lang', lang);
+        }
+      }
+      await page.locator('a[href="#simulation"]').first().click();
+      await page.getByTestId('sim-new').click();
+      await page.locator('fieldset.groups-filter input[type="checkbox"]').first().check({ force: true });
+      await page.locator('#rv-uniform').fill('3');
+      await expect(page.getByTestId('insight-scenario')).toBeVisible();
+      expect(await page.locator('body').innerText()).not.toContain('⟦');
+      expect(await axe(page), `${lang} simulation`).toEqual([]);
+    });
+  }
+
+  test('F-11 über alle sieben Sprachen: Eingabe verlustfrei umformatiert, Ergebnis und gespeicherter Wert unverändert', async ({ page }) => {
+    const w = await open(page, 'de');
+    await page.getByTestId('start-demo').click();
+    await nav(page, 'Simulation');
+    await page.getByTestId('sim-new').click();
+    await page.locator('#sim-name').fill('Sprachtest');
+    await page.getByRole('checkbox', { name: 'Laboranalytik' }).check({ force: true });
+    await page.locator('#rv-uniform').fill('1,5');
+    const ref = num(await cell(page, 'DEMO-LAB', 'rpbd', 'scenario').textContent());
+    const sumRef = await cell(page, 'DEMO-LAB', 'sum', 'scenario').textContent();
+    expect(ref).toBeGreaterThan(0);
+    for (const lang of ['en', 'hr', 'es', 'nl', 'fr', 'it', 'de'] as const) {
+      await switchLang(page, lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('#rv-uniform')).toHaveValue(lang === 'en' ? '1.5' : '1,5');
+      await expect(page.locator('#sim-name')).toHaveValue('Sprachtest');
+      expect(num(await cell(page, 'DEMO-LAB', 'rpbd', 'scenario').textContent()), lang).toBe(ref);
+      // Betrag: gleiche Ziffern, nur sprachgerecht gruppiert
+      expect((await cell(page, 'DEMO-LAB', 'sum', 'scenario').textContent())!.replace(/\D/g, ''), lang).toBe(sumRef!.replace(/\D/g, ''));
+      await expect(page.getByTestId('foreign-format')).toHaveCount(0);
+    }
+    await switchLang(page, 'it');
+    await page.getByTestId('sim-save').click();
+    // Gespeicherte Regel: derselbe Wert, in jeder Sprache sprachgerecht dargestellt
+    await page.locator('[data-testid="scenario-list"] tr[data-scenario="S1"] button').first().click();
+    await switchLang(page, 'nl');
+    await expect(page.locator('[data-testid="sim-table"] tbody[data-group="DEMO-LAB"] .rule-summary')).toContainText('+1,5%');
+    await switchLang(page, 'en');
+    await expect(page.locator('[data-testid="sim-table"] tbody[data-group="DEMO-LAB"] .rule-summary')).toContainText('+1.5%');
+    expect(num(await cell(page, 'DEMO-LAB', 'rpbd', 'scenario').textContent())).toBe(ref);
     clean(w);
   });
 });

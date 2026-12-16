@@ -4,16 +4,31 @@
  */
 import codesDe from '../i18n/codes.de.json';
 import codesEn from '../i18n/codes.en.json';
+import codesEs from '../i18n/codes.es.json';
+import codesFr from '../i18n/codes.fr.json';
+import codesHr from '../i18n/codes.hr.json';
+import codesIt from '../i18n/codes.it.json';
+import codesNl from '../i18n/codes.nl.json';
 import uiDe from '../i18n/ui.de.json';
 import uiEn from '../i18n/ui.en.json';
+import uiEs from '../i18n/ui.es.json';
+import uiFr from '../i18n/ui.fr.json';
+import uiHr from '../i18n/ui.hr.json';
+import uiIt from '../i18n/ui.it.json';
+import uiNl from '../i18n/ui.nl.json';
 import type { Lang } from './format';
 
 export type Dict = Readonly<Record<string, string>>;
 export type Params = Readonly<Record<string, string | number>>;
 
 export const DICTS: Readonly<Record<Lang, { ui: Dict; codes: Dict }>> = {
+  en: { ui: uiEn, codes: codesEn },
   de: { ui: uiDe, codes: codesDe },
-  en: { ui: uiEn, codes: codesEn }
+  hr: { ui: uiHr, codes: codesHr },
+  es: { ui: uiEs, codes: codesEs },
+  nl: { ui: uiNl, codes: codesNl },
+  fr: { ui: uiFr, codes: codesFr },
+  it: { ui: uiIt, codes: codesIt }
 };
 
 export function translate(dict: Dict, key: string, params?: Params): string {

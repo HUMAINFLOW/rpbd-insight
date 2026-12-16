@@ -21,11 +21,11 @@ import { exampleText } from '../../src/ui/guideText';
 const MINUS = (s: string): string => s.replace(/-/g, '−');
 
 describe('Sprachregister', () => {
-  it('sieben Zielsprachen mit nativen Bezeichnungen; EN und DE verfügbar; Englisch ist Standard', () => {
+  it('sieben Sprachen mit nativen Bezeichnungen, alle verfügbar (AP03.1); Englisch ist Standard', () => {
     expect([...LANG_CODES]).toEqual(['en', 'de', 'hr', 'es', 'nl', 'fr', 'it']);
     expect(LANGUAGES.map((l) => `${l.code}:${l.native}`)).toEqual(['en:English', 'de:Deutsch', 'hr:Hrvatski', 'es:Español', 'nl:Nederlands', 'fr:Français', 'it:Italiano']);
-    expect([...AVAILABLE_LANGS]).toEqual(['en', 'de']);
-    expect(LANGUAGES.filter((l) => l.status === 'available').map((l) => l.code)).toEqual(['en', 'de']);
+    expect([...AVAILABLE_LANGS]).toEqual([...LANG_CODES]);
+    expect(LANGUAGES.filter((l) => l.status === 'available').map((l) => l.code)).toEqual([...LANG_CODES]);
     expect(DEFAULT_LANG).toBe('en');
     // Jede verfügbare Sprache hat vollständige Kataloge (Typprüfung + Laufzeit)
     for (const l of AVAILABLE_LANGS) {

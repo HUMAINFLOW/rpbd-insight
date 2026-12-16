@@ -268,7 +268,7 @@ test.describe('Startsprache und Diagrammstandard (Abnahme AP02.1 §4)', () => {
     await page.goto(APP_URL);
     await expect(page.locator('h1')).toContainText('Understand pay structures.');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await page.getByRole('button', { name: 'DE', exact: true }).click();
+    await page.getByTestId('lang-select').selectOption('de');
     await expect(page.locator('h1')).toContainText('Vergütungsstrukturen verstehen.');
     await page.reload();
     await expect(page.locator('h1')).toContainText('Vergütungsstrukturen verstehen.');

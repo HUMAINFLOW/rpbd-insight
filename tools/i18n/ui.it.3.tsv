@@ -1,0 +1,216 @@
+# Italiano – parte 3 (settings.language … table.year)
+settings.language	Lingua
+settings.languageHint	I dati e i nomi dei gruppi inseriti non vengono tradotti.
+settings.languageLegend	Lingua dell’interfaccia
+settings.lead	Le impostazioni dell’analisi valgono per tutte le viste e vengono salvate con il file di progetto. Il browser memorizza solo la lingua scelta.
+settings.privacyText	Questa anteprima mostra solo la vista analista riservata. La vista di comunicazione protetta, con dimensione minima del gruppo k = 10 e regole di soppressione, non è ancora inclusa; non condividere i contenuti di questa vista.
+settings.privacyTitle	Protezione dei dati e condivisione
+settings.title	Impostazioni
+settings.tolerance	ε in punti percentuali
+settings.toleranceHint	Valore predefinito 1 p.p.; 0 corrisponde alla modalità dell’articolo. Sono ammessi valori da 0 a 100 con al massimo quattro decimali.
+settings.toleranceInvalid	Inserire un numero compreso tra 0 e 100.
+settings.toleranceTitle	Tolleranza di stabilità
+settings.totalPolicy	Retribuzione totale con indennità sconosciute
+settings.totalPolicy.block	Blocca
+settings.totalPolicy.excludeRows	Escludi le righe interessate
+settings.totalPolicyHint	Il blocco è l’impostazione sicura predefinita. Le righe escluse sono indicate nei risultati.
+severity.error	Errore
+severity.error.plural	Errori
+severity.info	Nota
+severity.info.plural	Note
+severity.warning	Avviso
+severity.warning.plural	Avvisi
+sim.allowanceKnown	Importo noto; 0 significa esplicitamente nessuna indennità.
+sim.allowanceUnknown	Vuoto significa sconosciuto, non 0. In tal caso la retribuzione totale di questa assunzione non può essere calcolata.
+sim.baselineYear	Situazione di riferimento (anno effettivo)
+sim.basisLine	Base: anno effettivo {year} come situazione di riferimento invariata, {basis}{policy}. Tutti i valori dello scenario sono ipotetici.
+sim.cancel	Annulla
+sim.changedText	I risultati non vengono mostrati, affinché lo scenario non si riferisca tacitamente ad altri dati. Riallinearlo esplicitamente ai dati effettivi attuali oppure eliminarlo.
+sim.changedTitle	La situazione di riferimento è cambiata
+sim.col.actions	Azioni
+sim.col.baseline	Anno di riferimento
+sim.col.baselineYear	Effettivo {year}
+sim.col.change	Variazione
+sim.col.group	Gruppo
+sim.col.groups	Gruppi
+sim.col.hires	Assunzioni
+sim.col.metric	Indicatore
+sim.col.name	Nome
+sim.col.scenario	Scenario (ipotetico)
+sim.col.status	Stato
+sim.coreAria	{group}: RPBD effettiva {base}, scenario (ipotetico) {scen}
+sim.coreBaseline	Effettivo {year}
+sim.coreHires	assunzioni: {n}
+sim.coreN	n effettivo {b}, scenario {s}
+sim.coreScenario	Scenario
+sim.defaultName	Scenario {n}
+sim.delete	Elimina
+sim.deleteConfirm	Sì, elimina
+sim.direction.higher	più alta del valore effettivo
+sim.direction.lower	più bassa del valore effettivo
+sim.direction.unchanged	invariata
+sim.discard	Scarta la bozza
+sim.discardConfirm	Sì, scarta la bozza
+sim.draftChanged	I dati effettivi dell’anno di riferimento sono cambiati da quando questa bozza è stata modificata. La bozza resta bloccata finché non viene riallineata esplicitamente ai dati effettivi attuali.
+sim.edit	Modifica
+sim.editTitle	Modifica scenario
+sim.excluded	escluse: {n}
+sim.explicitNote	Gli scenari vengono salvati o scartati solo su azione esplicita. I dati effettivi, lo storico e i dati di origine restano invariati in ogni caso.
+sim.formLabel	Ipotesi dello scenario
+sim.fteDisclaimer	Somma di equivalenti a tempo pieno annui comparabili: un importo modello, non costi effettivi delle retribuzioni né un budget.
+sim.groups	Gruppi di confronto nello scenario
+sim.hireAdd	Aggiungi assunzione
+sim.hireAllowance	Indennità annue
+sim.hireAllowanceError	Inserire 0 o un importo positivo, oppure lasciare vuoto il campo per «sconosciuto».
+sim.hireBase	Retribuzione base annua
+sim.hireBaseError	Inserire una retribuzione base superiore a 0 nel formato numerico dell’interfaccia.
+sim.hireGroup	Gruppo
+sim.hireLabel	Assunzione {id} (ipotetica)
+sim.hireRemove	Rimuovi l’assunzione {id}
+sim.hiresSub	Osservazioni sintetiche dello scenario, non persone reali. Vengono aggiunte dopo l’adeguamento retributivo e non sono a loro volta adeguate. Importi come equivalenti a tempo pieno annui comparabili.
+sim.hiresTitle	Assunzioni ipotetiche
+sim.lead	Scenari ipotetici su un anno effettivo invariato: come cambierebbe la dispersione osservata se le retribuzioni base venissero adeguate o si coprissero nuove posizioni? La simulazione supporta le decisioni; non le prende e non raccomanda retribuzioni.
+sim.method.1	Situazione di riferimento: tutte le osservazioni dei gruppi selezionati nell’anno effettivo {year}, invariate.
+sim.method.2	Adeguamento per persona sulla retribuzione base; i risultati percentuali sono arrotondati per persona al centesimo intero (da mezzo centesimo in su per eccesso). Le indennità restano invariate; quelle sconosciute restano sconosciute.
+sim.method.3	Successivamente si aggiungono le assunzioni ipotetiche; queste non vengono adeguate.
+sim.method.4	Gli indicatori effettivi e dello scenario usano lo stesso calcolo e la stessa base retributiva ({basis}) dell’analisi.
+sim.method.limits	Metodo {version}. La simulazione descrive come cambierebbe la dispersione osservata in base alle ipotesi. Una RPBD più bassa non dimostra una maggiore equità retributiva; l’ammissibilità contrattuale e giuridica non viene verificata.
+sim.methodTitle	Calcolo
+sim.metric.median	Mediana
+sim.metric.n	Persone (n)
+sim.metric.quantile	RPBD_Q (sperimentale)
+sim.metric.range	Campo di variazione
+sim.metric.sum	Importo modello normalizzato FTE
+sim.mode	Adeguamento
+sim.mode.perGroup	Diverso per gruppo
+sim.mode.uniform	Uguale per tutti i gruppi
+sim.name	Nome dello scenario
+sim.new	Nuovo scenario
+sim.newTitle	Nuovo scenario
+sim.notComputable	La variazione non è calcolabile: {reason}
+sim.pendingChanged	I risultati compaiono quando la bozza è stata riallineata ai dati effettivi attuali.
+sim.pendingGroups	Selezionare almeno un gruppo di confronto. Il confronto compare subito.
+sim.pendingInvalid	I risultati compaiono quando tutti gli inserimenti sono validi.
+sim.policy.block	, le indennità sconosciute bloccano la retribuzione totale
+sim.policy.excludeRows	, righe con indennità sconosciute escluse
+sim.rebase	Riallinea ai dati effettivi attuali
+sim.resultTitle	Effettivo {year} e scenario «{name}»
+sim.resultTitlePending	Effettivo e scenario
+sim.rule.absolute	Importo per persona
+sim.rule.absoluteLabel	Aumento per persona in euro all’anno
+sim.rule.allSelected	Regola per tutti i {n} gruppi selezionati
+sim.rule.forGroup	Regola per {group}
+sim.rule.none	Nessuna
+sim.rule.percent	Percentuale
+sim.rule.percentLabel	Aumento in percentuale (da 0,01 a 100)
+sim.rule.unitPerYear	€ all’anno
+sim.ruleShort.absolute	+{v} a persona
+sim.ruleShort.none	nessun adeguamento
+sim.ruleShort.percent	+{v}% della retribuzione base
+sim.rulesSub	Al massimo un adeguamento per gruppo; solo aumenti della retribuzione base. Le indennità restano invariate.
+sim.rulesTitle	Adeguamento retributivo generale
+sim.save	Salva scenario
+sim.saveFailed	Non è stato possibile salvare lo scenario
+sim.savedEmpty	Ancora nessuno scenario salvato. Gli scenari restano in memoria e vengono salvati con il file di progetto.
+sim.savedTitle	Scenari salvati
+sim.scaleNote	Larghezza dello strato = RPBD; la larghezza totale corrisponde a {max}. Tratteggiato: scenario (ipotetico).
+sim.selectAll	Seleziona tutto
+sim.selectNone	Annulla la selezione
+sim.show	Mostra
+sim.state.baselineChanged	Situazione di riferimento modificata
+sim.state.current	Situazione di riferimento aggiornata
+sim.status.deleted	Scenario «{name}» eliminato.
+sim.status.discarded	Bozza dello scenario scartata. I dati effettivi sono invariati.
+sim.status.draftStarted	Nuova bozza di scenario creata.
+sim.status.rebased	Bozza riallineata ai dati effettivi attuali. Verificare e salvare.
+sim.status.saved	Scenario «{name}» salvato.
+sim.tableNote	Valori calcolati in modo esatto, visualizzazione arrotondata al più vicino (la metà verso l’alto); variazione della RPBD in punti percentuali. RPBD_Q è sperimentale e disponibile solo a partire da n ≥ 10.
+sim.tableTitle	Confronto tra effettivo e scenario
+sim.title	Simulazione
+sim.totalMissing	Non disponibile: gruppi senza importo completo: {n}, ad esempio a causa di indennità sconosciute nella retribuzione totale.
+sim.totalText	Tutti i gruppi dello scenario: {from} → {to}, variazione {diff} ({rel}).
+sim.totalTitle	Totale dell’importo modello normalizzato FTE
+sim.unavailableTitle	Simulazione non disponibile
+sim.unnamed	senza titolo
+sim.viewTitle	Scenario «{name}»
+source.aggregate	Dati aggregati
+source.demo	Dati dimostrativi (sintetici)
+source.file	File di progetto
+source.import	Importazione
+source.manual	Inserimento manuale
+source.modified	modificato
+source.none	nessuna
+start.aggregate.action	Inserisci dati aggregati
+start.aggregate.text	Solo numero, minimo, mediana e massimo per gruppo e anno, senza dati individuali. In tal caso le coorti e l’indicatore basato sui quantili non sono disponibili.
+start.aggregate.title	Inserire dati aggregati
+start.claim	Comprendere le strutture retributive. Riconoscere i cambiamenti. Fondare le decisioni.
+start.demo.action	Carica i dati dimostrativi
+start.demo.text	Quattro gruppi di confronto dal 2022 al 2026 con ingressi e uscite, un valore anomalo, una lacuna nei dati e una rottura strutturale. Solo valori sintetici.
+start.demo.title	Esplorare con dati dimostrativi
+start.entriesHeading	Come si desidera iniziare?
+start.formulaCaption	per gruppo di confronto e anno solare
+start.import.action	Importa un file
+start.import.text	Excel (.xlsx) o CSV con una riga per persona e anno: gruppo, ID dipendente, anno, retribuzione base, indennità.
+start.import.title	Importare dati
+start.lead	RPBD INSIGHT misura quanto le retribuzioni si discostano all’interno di un gruppo di confronto, rispetto alla mediana, e come questa dispersione cambia di anno in anno. L’indicatore descrive una struttura; non giudica l’equità.
+start.manual.action	Inizia l’inserimento
+start.manual.text	Inserire le osservazioni una alla volta. Ogni inserimento viene verificato prima di essere applicato.
+start.manual.title	Inserimento manuale
+start.openProject	Apri un file di progetto salvato
+start.p.confidential.d	Questa anteprima mostra la vista analista interna con dati individuali. La vista protetta per report e condivisione non è ancora inclusa.
+start.p.confidential.t	Riservato
+start.p.limits.d	La RPBD non dice nulla su equità, discriminazione o conformità giuridica. Indica dove guardare più da vicino.
+start.p.limits.t	Di portata limitata
+start.p.local.d	I dati non lasciano mai questa finestra del browser. Nessuna connessione a server, nessuna telemetria, nessuna connessione a un’IA.
+start.p.local.t	Locale
+start.p.science.d	Formula originale secondo Logara (2026), calcolata in modo esatto. Le estensioni, come la coorte fissa e l’indicatore basato sui quantili, sono indicate come tali.
+start.p.science.t	Tracciabile
+start.principles	Principi
+status.aggregateAdded	Riga aggregata aggiunta.
+status.cleared	Tutti i dati in memoria sono stati eliminati.
+status.confirmBlocked	Non applicato: violazioni delle regole sui dati: {n}.
+status.confirmed	Modifiche applicate: {n}.
+status.demoLoaded	Dati dimostrativi caricati. Tutti i valori sono sintetici.
+status.discarded	Bozza scartata.
+status.importCancelled	Importazione annullata. L’area di lavoro è invariata.
+status.imported	Osservazioni applicate: {n}.
+status.openFailed	File di progetto non aperto.
+status.opened	File di progetto aperto.
+status.saved	File di progetto salvato.
+status.settingsSaved	Impostazione applicata.
+summary.break	Rottura strutturale dal {years}: i confronti attraverso la rottura hanno un significato limitato.
+summary.caveat	La sintesi descrive la dispersione osservata. Non contiene alcun giudizio sull’equità né affermazioni su persone.
+summary.composition	Composizione in quell’anno: ingressi {joined}, uscite {left}.
+summary.delta	Rispetto al {from}: {value}, classificata come {cls} (tolleranza ±{eps} p.p.).
+summary.deltaQuantile	Rispetto al {from}: {value} (sperimentale, non classificato).
+summary.interval	Dal {from} al {to}: {value} in totale, {perYear} all’anno in media.
+summary.level	{group}: la RPBD per il {year} è {value} (n = {n}).
+summary.levelAggregate	{group} (valori aggregati): la RPBD per il {year} è {value} (n = {n}).
+summary.levelFixed	{group}, coorte fissa ({members} persone): la RPBD per il {year} è {value} (n = {n}).
+summary.levelQuantile	{group}: l’indicatore sperimentale RPBD_Q per il {year} è {value} (n = {n}); RPBD originale per confronto: {rpbd}.
+summary.noDelta	Nessun confronto con il {from}: {reason}
+summary.none	{group}: nessun anno del periodo {from}–{to} è calcolabile.
+summary.quantile	Indicatore di controllo sperimentale RPBD_Q: {value}.
+table.allowance	Indennità annue
+table.base	Retribuzione base annua
+table.classification	Classificazione
+table.composition	Ingressi/uscite
+table.coverage	Quota fissa
+table.deltaQuantile	Δ RPBD_Q
+table.group	Gruppo
+table.id	ID dipendente
+table.intervalDelta	Δ totale
+table.max	Massimo
+table.median	Mediana
+table.members	Persone (fissa)
+table.min	Minimo
+table.nDynamic	n dinamica
+table.nFixed	n fissa
+table.notes	Note
+table.perYear	Δ per anno
+table.quantileExperimental	RPBD_Q (sperimentale)
+table.range	Campo di variazione
+table.rpbdDynamic	RPBD dinamica
+table.rpbdFixed	RPBD fissa
+table.rpbdReference	RPBD originale (confronto)
+table.year	Anno

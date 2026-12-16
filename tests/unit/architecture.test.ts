@@ -62,7 +62,7 @@ describe('Architekturregeln', () => {
       privacy: ['privacy', 'domain', 'math'],
       simulate: ['simulate', 'engine', 'domain', 'math'],
       insight: ['insight', 'math'],
-      app: ['app', 'domain', 'math', 'engine', 'import', 'simulate', 'insight'],
+      app: ['app', 'domain', 'math', 'engine', 'import', 'simulate', 'insight', 'i18n'],
       ui: ['ui', 'app', 'domain', 'math', 'import', 'privacy', 'i18n'],
       i18n: ['i18n'],
       'index.ts': ['domain', 'math', 'engine', 'import', 'privacy']
