@@ -16,7 +16,19 @@ test.describe('Netzwerk und Speicher', () => {
     expect(csp).toMatch(/script-src 'sha256-[A-Za-z0-9+/=]+';/);
     expect(csp).not.toMatch(/unsafe-eval|script-src[^;]*unsafe-inline|https?:/);
     const urls = [...new Set(html.match(/https?:\/\/[A-Za-z0-9./_-]+/g) ?? [])].sort();
-    expect(urls).toEqual(['http://www.w3.org/1998/Math/MathML', 'http://www.w3.org/1999/xhtml', 'http://www.w3.org/2000/svg']);
+    // AP04: der XLSX-Schreiber enthält die OOXML-Namensräume als Text (keine Ressourcen, kein Abruf).
+    expect(urls).toEqual([
+      'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+      'http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument',
+      'http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles',
+      'http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet',
+      'http://schemas.openxmlformats.org/package/2006/content-types',
+      'http://schemas.openxmlformats.org/package/2006/relationships',
+      'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+      'http://www.w3.org/1998/Math/MathML',
+      'http://www.w3.org/1999/xhtml',
+      'http://www.w3.org/2000/svg',
+    ]);
     expect(html).not.toMatch(/<link[^>]+href=|<script[^>]+src=|@import|fonts\.googleapis|cdn\./i);
   });
 

@@ -169,7 +169,7 @@ test.describe('Simulation – vollständiger Ablauf', () => {
     clean(w);
   });
 
-  test('Projektdatei: Szenario wird gespeichert und vollständig wieder geöffnet (Formatversion 2)', async ({ page }) => {
+  test('Projektdatei: Szenario wird gespeichert und vollständig wieder geöffnet (seit AP04 Formatversion 3)', async ({ page }) => {
     const w = await open(page);
     await page.getByTestId('start-demo').click();
     await buildScenario(page);
@@ -180,7 +180,7 @@ test.describe('Simulation – vollständiger Ablauf', () => {
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('save-project').click()]);
     const text = readFileSync((await download.path())!, 'utf8');
     const json = JSON.parse(text);
-    expect(json.formatVersion).toBe(2);
+    expect(json.formatVersion).toBe(3);
     expect(json.scenarios).toHaveLength(1);
     expect(json.scenarios[0].hypothetical).toBe(true);
     expect(json.project.observations).toHaveLength(408);
