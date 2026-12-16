@@ -32,6 +32,14 @@ export const PROJECT_LIMITS = Object.freeze({
   scenarioNameChars: 120
 });
 
+/**
+ * Grenzen des Freigabeprotokolls in der Projektdatei (AP04, Nachtrag N7, Entscheidung E-N7-1). Wird eine Grenze
+ * erreicht, lehnt der Privacy-Filter neue Freigaben ab, bis das Protokoll ausdrücklich zurückgesetzt wird.
+ * Protokollschlüssel verwenden neutrale Gruppencodes (G01 …) und sind höchstens LEDGER_KEY_CHARS Zeichen lang.
+ */
+export const LEDGER_LIMITS = Object.freeze({ releases: 100, values: 150_000, nodes: 150_000, protected: 150_000 });
+export const LEDGER_KEY_CHARS = 80;
+
 /** Parametergrenzen der Szenarioregeln (AP03): nur Erhöhungen (Entscheidung N5). */
 export const SCENARIO_RULE_LIMITS = Object.freeze({
   /** Prozentuale Erhöhung in Basispunkten (1 bp = 0,01 %): 1 bp bis 100 %. */
@@ -59,8 +67,18 @@ export function maxProjectFileBytes(): number {
   const perScenarioGroup = 3 * L.groupKeyChars + MAX_AMOUNT_DIGITS + 120;
   const perHire = 3 * L.groupKeyChars + 2 * MAX_AMOUNT_DIGITS + 160;
   const perScenario = 3 * L.scenarioNameChars + 64 + 400 + L.groups * perScenarioGroup + L.hiresPerScenario * perHire;
+  // Freigabeprotokoll und -konfiguration (AP04): Schlüssel ≤ LEDGER_KEY_CHARS Zeichen, \u001f als 6 Zeichen maskiert
+  const key = LEDGER_KEY_CHARS + 6;
+  const perValue = key + 60;
+  const perNode = key + 64 + 60;
+  const perProtected = key + 20;
+  const groupRefs = L.groups + L.aggregateGroups;
+  const perRelease = 400 + groupRefs * 10;
+  const ledgerFixed = groupRefs * (3 * L.groupKeyChars + 40) /* Codes */ + groupRefs * (3 * L.groupKeyChars + 80) /* Sichten */;
+  const configBytes = 600 + groupRefs * (3 * L.groupKeyChars + 20) * 3 + L.scenarios * 20;
+  const privacy = 1_024 + ledgerFixed + configBytes + LEDGER_LIMITS.releases * perRelease + LEDGER_LIMITS.values * perValue + LEDGER_LIMITS.nodes * perNode + LEDGER_LIMITS.protected * perProtected;
   const header = 4_096;
-  return header + L.observations * perObservation + L.groups * perGroup + L.aggregateRows * perAggregate + L.scenarios * perScenario;
+  return header + L.observations * perObservation + L.groups * perGroup + L.aggregateRows * perAggregate + L.scenarios * perScenario + privacy;
 }
 
 /** Größengrenze beim Öffnen: Schranke aufgerundet auf volle MiB. */

@@ -1,0 +1,510 @@
+/**
+ * Der einzige Privacy-Filter (P-09, Version PRIV-FILTER-1): erzeugt aus analystenseitigen Fakten, der Konfiguration und
+ * dem Freigabeprotokoll genau ein `PrivacySafeResult` – das einzige Datenobjekt aller geschützten Ausgaben.
+ *
+ * Ableitungsgraph je Gruppe und Kohortensicht (P-10, N2.5): Knoten sind die Wurzel R, die Jahre und die Szenarien;
+ * ein veröffentlichtes Niveau ist die Kante R–Jahr, ein veröffentlichtes Δ die Kante Jahr–Jahr (bzw. Jahr–Szenario).
+ * Ein Wert ist (auch näherungsweise, über gerundete Werte) ableitbar, sobald seine Endpunkte verbunden sind.
+ * Unterdrückte Werte werden als geschützte Kanten geführt; keine Veröffentlichung darf ihre Endpunkte verbinden –
+ * weder innerhalb einer Freigabe noch zusammen mit allen früheren Freigaben des Protokolls.
+ *
+ * Reihenfolge der Kandidaten (reproduziert P-10 „älteres Segment unterdrückt, jüngstes sichtbar“): zuerst benachbarte Δ,
+ * dann Intervall-Δ (kürzere zuerst), dann Niveaus vom jüngsten zum ältesten Jahr, dann Szenario-Δ und -Niveaus.
+ * Jeder Kandidat, der ein geschütztes Paar verbinden würde, wird ergänzend unterdrückt (COMPLEMENTARY).
+ */
+import { METHOD_VERSIONS } from '../domain/types';
+import { mul, rat, roundHalfAwayFromZero, sub, type Rational } from '../math/rational';
+import { sha256 } from '../math/sha256';
+import { assignCodes } from './ledger';
+import {
+  EPSILON_PP_MAX,
+  K_MAX,
+  K_MIN,
+  LEDGER_LIMITS,
+  RELEASE_MAX_YEARS,
+  PRIVACY_FILTER_VERSION,
+  PRIVACY_POLICY_ID,
+  type CohortView,
+  type DeltaStatus,
+  type Direction,
+  type GroupReport,
+  type Ledger,
+  type LedgerNode,
+  type LedgerValue,
+  type PGroup,
+  type PrivacyInput,
+  type PrivacySafeResult,
+  type PScenario,
+  type Released,
+  type ReleaseConfig,
+  type ReleaseOutcome,
+  type ReleaseWarning,
+  type SafeDelta,
+  type SafeGroup,
+  type SafeScenario,
+  type SafeScenarioGroup,
+  type WithheldItem,
+  type WithheldReason
+} from './types';
+
+// ------------------------------------------------------------------ Rundung und Einstufung (P-12)
+
+/** Exakter Bruch → ganze Prozent bzw. Prozentpunkte, kaufmännisch (halbe Werte von null weg). */
+export const roundPercent = (r: Rational): number => Number(roundHalfAwayFromZero(mul(r, rat(100n))));
+
+/** Einstufung ausschließlich aus dem veröffentlichten gerundeten Δ; 0 = unterhalb der Auflösung. */
+export function deltaStatus(deltaPp: number, epsilonPp: number): DeltaStatus {
+  if (deltaPp === 0) return 'BELOW_RESOLUTION';
+  if (deltaPp > epsilonPp) return 'DIVERGENCE';
+  if (deltaPp < -epsilonPp) return 'CONVERGENCE';
+  return 'STABLE';
+}
+export const scenarioDirection = (deltaPp: number): Direction => (deltaPp === 0 ? 'BELOW_RESOLUTION' : deltaPp > 0 ? 'HIGHER' : 'LOWER');
+
+// ------------------------------------------------------------------ Graph
+
+export const SEP = '\u001f';
+export const ROOT = 'R';
+export const yearNode = (y: number): string => `y:${y}`;
+export const scenarioNode = (id: string, specHash: string): string => `s:${id}:${specHash.slice(0, 12)}`;
+/** Graph je Gruppe (neutraler Code, kompakt im Protokoll) und Sicht; die feste Kohorte trägt ihren Zeitraum. */
+export function graphKey(code: string, view: CohortView, fixed: { readonly from: number; readonly to: number } | null): string {
+  return view === 'dynamic' || fixed === null ? `${code}${SEP}dyn` : `${code}${SEP}fix:${fixed.from}-${fixed.to}`;
+}
+export function edgeKey(graph: string, u: string, v: string): string {
+  const [a, b] = u < v ? [u, v] : [v, u];
+  return `${graph}|${a}~${b}`;
+}
+/** Zerlegt eine Kantenkennung in Graph und Endpunkte (für Protokoll und unabhängige Prüfungen). */
+export function parseEdge(key: string): { readonly graph: string; readonly u: string; readonly v: string } | null {
+  const bar = key.lastIndexOf('|');
+  if (bar < 0) return null;
+  const pair = key.slice(bar + 1).split('~');
+  if (pair.length !== 2 || pair[0] === '' || pair[1] === '') return null;
+  return { graph: key.slice(0, bar), u: pair[0]!, v: pair[1]! };
+}
+
+/** Union-Find mit Pfadkompression; Knoten entstehen beim ersten Zugriff. */
+export class UnionFind {
+  private readonly parent = new Map<string, string>();
+  find(x: string): string {
+    let r = x;
+    for (;;) {
+      const p = this.parent.get(r);
+      if (p === undefined || p === r) break;
+      r = p;
+    }
+    let c = x;
+    while (c !== r) {
+      const p = this.parent.get(c)!;
+      this.parent.set(c, r);
+      c = p;
+    }
+    return r;
+  }
+  union(a: string, b: string): void {
+    const ra = this.find(a);
+    const rb = this.find(b);
+    if (ra !== rb) this.parent.set(ra < rb ? rb : ra, ra < rb ? ra : rb);
+  }
+  connected(a: string, b: string): boolean {
+    return this.find(a) === this.find(b);
+  }
+}
+
+// ------------------------------------------------------------------ Konfiguration
+
+const range = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+export function configProblems(input: PrivacyInput, c: ReleaseConfig): string[] {
+  const p: string[] = [];
+  if (!Number.isInteger(c.k) || c.k < K_MIN || c.k > K_MAX) p.push('k');
+  if (!Number.isInteger(c.epsilonPp) || c.epsilonPp < 0 || c.epsilonPp > EPSILON_PP_MAX) p.push('epsilon');
+  const years = input.groups.flatMap((g) => g.years.map((y) => y.year));
+  const lo = Math.min(...years);
+  const hi = Math.max(...years);
+  if (!Number.isInteger(c.from) || !Number.isInteger(c.to) || c.from > c.to || c.from < lo || c.to > hi || c.to - c.from + 1 > RELEASE_MAX_YEARS) p.push('period');
+  for (const [g, v] of Object.entries(c.views)) {
+    if (v !== 'dynamic' && v !== 'fixed') p.push(`view:${g}`);
+    if (v === 'fixed' && (input.mode === 'aggregate' || c.from >= c.to)) p.push(`view:${g}`);
+  }
+  if (c.labelMode !== 'codes' && c.labelMode !== 'labels') p.push('labels');
+  return p;
+}
+
+// ------------------------------------------------------------------ Freigabe
+
+interface Candidate {
+  readonly kind: WithheldItem['kind'];
+  readonly u: string;
+  readonly v: string;
+  readonly value: number;
+  readonly from: number;
+  readonly to: number;
+  readonly scenario?: string;
+  readonly rank: number;
+}
+
+interface YearFact {
+  readonly exists: boolean;
+  readonly eligible: boolean;
+  readonly rpbd: Rational | null;
+  readonly fp: string | null;
+  readonly reason: WithheldReason | null;
+}
+
+interface GroupOutcome {
+  readonly safe: SafeGroup;
+  readonly report: GroupReport;
+  readonly scenarios: ReadonlyMap<string, SafeScenarioGroup>;
+  readonly values: readonly LedgerValue[];
+  readonly nodes: readonly LedgerNode[];
+  readonly protect: readonly string[];
+  readonly lock: { readonly view: CohortView; readonly from?: number; readonly to?: number } | null;
+  readonly warnings: readonly ReleaseWarning[];
+}
+
+interface Ctx {
+  readonly input: PrivacyInput;
+  readonly config: ReleaseConfig;
+  readonly ledger: Ledger;
+  readonly ledgerValues: ReadonlyMap<string, number>;
+  readonly ledgerNodes: ReadonlyMap<string, string>;
+  readonly codes: Readonly<Record<string, string>>;
+  readonly scenarios: readonly PScenario[];
+}
+
+function processGroup(g: PGroup, x: Ctx): GroupOutcome {
+  const { config, ledger, input } = x;
+  const code = x.codes[g.key]!;
+  const label = config.labelMode === 'labels' && config.labelsConfirmed ? g.label : code;
+  const view: CohortView = input.mode === 'aggregate' ? 'dynamic' : (config.views[g.key] ?? 'dynamic');
+  const lock = ledger.views[g.key];
+  const fixedPeriod = view === 'fixed' ? (lock?.view === 'fixed' ? { from: lock.from!, to: lock.to! } : { from: config.from, to: config.to }) : null;
+  const graph = graphKey(code, view, fixedPeriod);
+  const lockViolation = lock !== undefined && (lock.view !== view || (view === 'fixed' && (lock.from !== fixedPeriod!.from || lock.to !== fixedPeriod!.to)));
+  const years = range(config.from, config.to);
+  const k = config.k;
+
+  // ---- Fakten je Jahr in der gewählten Sicht
+  const fixed = view === 'fixed' && g.fixed !== null && g.fixed.from === fixedPeriod!.from && g.fixed.to === fixedPeriod!.to ? g.fixed : null;
+  const fact = new Map<number, YearFact>();
+  for (const y of years) {
+    if (view === 'dynamic') {
+      const py = g.years.find((e) => e.year === y);
+      if (!py || py.rpbd === null) fact.set(y, { exists: false, eligible: false, rpbd: null, fp: null, reason: 'NOT_AVAILABLE' });
+      else if (py.n < k) fact.set(y, { exists: true, eligible: false, rpbd: py.rpbd, fp: py.fp, reason: 'MIN_N' });
+      else fact.set(y, { exists: true, eligible: true, rpbd: py.rpbd, fp: py.fp, reason: null });
+    } else {
+      const fy = fixed?.years.find((e) => e.year === y);
+      if (fixed === null) fact.set(y, { exists: false, eligible: false, rpbd: null, fp: null, reason: 'FIXED_NOT_AVAILABLE' });
+      else if (!fy || fy.rpbd === null) fact.set(y, { exists: false, eligible: false, rpbd: null, fp: null, reason: 'NOT_AVAILABLE' });
+      else if (fixed.members < k) fact.set(y, { exists: true, eligible: false, rpbd: fy.rpbd, fp: fy.fp, reason: 'MIN_N' });
+      else fact.set(y, { exists: true, eligible: true, rpbd: fy.rpbd, fp: fy.fp, reason: null });
+    }
+  }
+
+  const items: WithheldItem[] = [];
+  const primary: [string, string][] = [];
+  const cands: Candidate[] = [];
+  const withhold = (kind: WithheldItem['kind'], from: number, to: number, reason: WithheldReason, scenario?: string): void => {
+    items.push(scenario === undefined ? { kind, from, to, reason } : { kind, from, to, reason, scenario });
+  };
+
+  // ---- Niveaus
+  years.forEach((y) => {
+    const f = fact.get(y)!;
+    if (f.eligible) cands.push({ kind: 'level', u: ROOT, v: yearNode(y), value: roundPercent(f.rpbd!), from: y, to: y, rank: 2_000_000 - y });
+    else {
+      withhold('level', y, y, f.reason!);
+      if (f.exists) primary.push([ROOT, yearNode(y)]);
+    }
+  });
+  // ---- Veränderungen (alle Jahrespaare)
+  const confirmed = x.config.aggregateConfirmed.includes(g.key);
+  for (let i = 0; i < years.length; i++) {
+    for (let j = i + 1; j < years.length; j++) {
+      const a = years[i]!;
+      const b = years[j]!;
+      const fa = fact.get(a)!;
+      const fb = fact.get(b)!;
+      let reason: WithheldReason | null = null;
+      if (!fa.exists || !fb.exists) reason = fa.reason === 'FIXED_NOT_AVAILABLE' ? 'FIXED_NOT_AVAILABLE' : 'NOT_AVAILABLE';
+      else if (!fa.eligible || !fb.eligible) reason = 'DEPENDENT';
+      else if (g.breaks.some((c) => c > a && c <= b)) reason = 'BREAK';
+      else if (input.mode === 'aggregate' && !confirmed) reason = 'AGGREGATE_UNCONFIRMED';
+      else if (view === 'dynamic' && input.mode === 'individual') {
+        const pair = g.pairs?.find((p) => p.from === a && p.to === b);
+        if (!pair) reason = 'DEPENDENT';
+        else if ((pair.joined >= 1 && pair.joined <= 2) || (pair.left >= 1 && pair.left <= 2)) reason = 'COMPOSITION';
+      }
+      if (reason !== null) {
+        withhold('delta', a, b, reason);
+        if (fa.exists && fb.exists) primary.push([yearNode(a), yearNode(b)]);
+      } else {
+        const adjacent = j === i + 1;
+        cands.push({ kind: 'delta', u: yearNode(a), v: yearNode(b), value: roundPercent(sub(fb.rpbd!, fa.rpbd!)), from: a, to: b, rank: (adjacent ? 0 : 1_000 * (b - a)) + (a - 2000) });
+      }
+    }
+  }
+  // ---- Szenarien (nur dynamische Sicht mit Einzeldaten; Entscheidung E-N7-2: nur geeignete Szenarien)
+  const scenarioFp = new Map<string, string>();
+  const scenarioIds: { readonly id: string; readonly node: string; readonly bp: number }[] = [];
+  if (view === 'dynamic' && input.mode === 'individual') {
+    for (const s of x.scenarios) {
+      const sg = s.groups.find((e) => e.groupKey === g.key);
+      if (!sg || s.baselineYear < config.from || s.baselineYear > config.to) continue;
+      const node = scenarioNode(s.id, s.specHash);
+      scenarioIds.push({ id: s.id, node, bp: sg.bp });
+      const f = fact.get(s.baselineYear)!;
+      const y = s.baselineYear;
+      if (!f.eligible || sg.rpbdScenario === null) {
+        const reason: WithheldReason = !f.exists || sg.rpbdScenario === null ? 'NOT_AVAILABLE' : 'DEPENDENT';
+        withhold('scenarioDelta', y, y, reason, s.id);
+        withhold('scenarioLevel', y, y, reason, s.id);
+        if (f.exists && sg.rpbdScenario !== null) primary.push([yearNode(y), node], [ROOT, node]);
+        continue;
+      }
+      scenarioFp.set(node, sha256(`${s.specHash}|${f.fp}`));
+      cands.push({ kind: 'scenarioDelta', u: yearNode(y), v: node, value: roundPercent(sub(sg.rpbdScenario, f.rpbd!)), from: y, to: y, scenario: s.id, rank: 3_000_000 });
+      cands.push({ kind: 'scenarioLevel', u: ROOT, v: node, value: roundPercent(sg.rpbdScenario), from: y, to: y, scenario: s.id, rank: 4_000_000 });
+    }
+  }
+
+  // ---- Protokoll: Vorbelegung, Fingerabdrücke, Altlasten
+  const uf = new UnionFind();
+  const prefix = `${graph}|`;
+  for (const [key] of x.ledgerValues) {
+    if (!key.startsWith(prefix)) continue;
+    const e = parseEdge(key);
+    if (e) uf.union(e.u, e.v);
+  }
+  const nodeFp = (node: string): string | null => {
+    if (node === ROOT) return null;
+    if (node.startsWith('s:')) return scenarioFp.get(node) ?? null;
+    return fact.get(Number(node.slice(2)))?.fp ?? null;
+  };
+  const tainted = (node: string): boolean => {
+    const before = x.ledgerNodes.get(`${graph}|${node}`);
+    const now = nodeFp(node);
+    return before !== undefined && now !== null && before !== now;
+  };
+  const protectedPairs: [string, string][] = [...primary];
+  for (const p of x.ledger.protected) {
+    if (!p.startsWith(prefix)) continue;
+    const e = parseEdge(p);
+    if (e) protectedPairs.push([e.u, e.v]);
+  }
+  const warnings: ReleaseWarning[] = [];
+  const compromised = new Set<string>();
+  for (const [u, v] of protectedPairs) if (uf.connected(u, v)) compromised.add(uf.find(u));
+  if (compromised.size > 0) warnings.push({ kind: 'LEGACY_EXPOSURE', group: g.key });
+  const changedYears = years.filter((y) => tainted(yearNode(y)));
+  if (changedYears.length > 0) warnings.push({ kind: 'LEDGER_CHANGED', group: g.key, years: changedYears });
+
+  // ---- Greedy-Freigabe
+  const published = new Map<string, number>();
+  const newValues: LedgerValue[] = [];
+  cands.sort((a, b) => a.rank - b.rank || a.from - b.from || a.to - b.to);
+  for (const c of cands) {
+    if (lockViolation) {
+      withhold(c.kind, c.from, c.to, 'LEDGER_VIEW', c.scenario);
+      continue;
+    }
+    const key = edgeKey(graph, c.u, c.v);
+    const prior = x.ledgerValues.get(key);
+    if (prior !== undefined) {
+      if (prior === c.value) published.set(key, c.value);
+      else withhold(c.kind, c.from, c.to, 'LEDGER_CHANGED', c.scenario);
+      continue;
+    }
+    if (tainted(c.u) || tainted(c.v)) {
+      withhold(c.kind, c.from, c.to, 'LEDGER_CHANGED', c.scenario);
+      continue;
+    }
+    if (compromised.has(uf.find(c.u)) || compromised.has(uf.find(c.v))) {
+      withhold(c.kind, c.from, c.to, 'LEDGER_EXPOSURE', c.scenario);
+      continue;
+    }
+    if (!uf.connected(c.u, c.v)) {
+      const ru = uf.find(c.u);
+      const rv = uf.find(c.v);
+      const violates = protectedPairs.some(([p, q]) => {
+        const rp = uf.find(p);
+        const rq = uf.find(q);
+        return (rp === ru && rq === rv) || (rp === rv && rq === ru);
+      });
+      if (violates) {
+        withhold(c.kind, c.from, c.to, 'COMPLEMENTARY', c.scenario);
+        continue;
+      }
+      uf.union(c.u, c.v);
+    }
+    published.set(key, c.value);
+    newValues.push({ key, value: c.value });
+  }
+
+  // ---- Ergebnis
+  const rel = (u: string, v: string): Released => {
+    const val = published.get(edgeKey(graph, u, v));
+    return val === undefined ? { s: 'withheld' } : { s: 'released', v: val };
+  };
+  const deltas: SafeDelta[] = [];
+  for (let i = 0; i < years.length; i++)
+    for (let j = i + 1; j < years.length; j++) {
+      const value = rel(yearNode(years[i]!), yearNode(years[j]!));
+      deltas.push({ from: years[i]!, to: years[j]!, value, status: value.s === 'released' ? deltaStatus(value.v, config.epsilonPp) : null });
+    }
+  const scenarios = new Map<string, SafeScenarioGroup>();
+  for (const s of scenarioIds) {
+    const y = x.scenarios.find((e) => e.id === s.id)!.baselineYear;
+    const delta = rel(yearNode(y), s.node);
+    scenarios.set(s.id, { code, label, bp: s.bp, level: rel(ROOT, s.node), delta, direction: delta.s === 'released' ? scenarioDirection(delta.v) : null });
+  }
+  const safe: SafeGroup = {
+    code,
+    label,
+    view,
+    fixedPeriod,
+    breaks: g.breaks.filter((b) => b > config.from && b <= config.to),
+    levels: years.map((y) => ({ year: y, value: rel(ROOT, yearNode(y)) })),
+    deltas
+  };
+
+  // ---- Protokollzugänge
+  const nodes: LedgerNode[] = [];
+  const nodeSeen = new Set<string>();
+  for (const v of newValues) {
+    const e = parseEdge(v.key)!;
+    for (const n of [e.u, e.v]) {
+      const fp = nodeFp(n);
+      const nk = `${graph}|${n}`;
+      if (fp === null || nodeSeen.has(nk) || x.ledgerNodes.has(nk)) continue;
+      nodeSeen.add(nk);
+      nodes.push({ key: nk, fp });
+    }
+  }
+  // Neue geschützte Kanten nur, solange sie nicht schon durch frühere Freigaben verbunden sind (sonst: Warnung oben)
+  const known = new Set(x.ledger.protected);
+  const protect: string[] = [];
+  for (const [u, v] of primary) {
+    const key = edgeKey(graph, u, v);
+    if (!known.has(key) && !uf.connected(u, v) && !protect.includes(key)) protect.push(key);
+  }
+  const anyPublished = published.size > 0;
+  const newLock = !lock && anyPublished ? (view === 'fixed' ? { view, from: fixedPeriod!.from, to: fixedPeriod!.to } : { view }) : null;
+  const report: GroupReport = { key: g.key, code, view, published: published.size, withheld: items.length, items };
+  return { safe, report, scenarios, values: newValues, nodes, protect, lock: newLock, warnings };
+}
+
+function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+  if (v !== null && typeof v === 'object') {
+    return `{${Object.keys(v)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(v);
+}
+
+/**
+ * Erzeugt eine Freigabe. Reine, deterministische Funktion: gleiche Eingabe, Konfiguration und gleiches Protokoll ergeben
+ * dasselbe Ergebnis. Das neue Protokoll enthält alle bisherigen Einträge unverändert plus die neu veröffentlichten Werte.
+ */
+export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger: Ledger): ReleaseOutcome {
+  if (input.groups.length === 0 || configProblems(input, config).length > 0) return { ok: false, refused: 'CONFIG_INVALID' };
+  const present = new Set(input.groups.map((g) => g.key));
+  const selected = input.groupOrder.filter((k) => present.has(k) && config.groups.includes(k));
+  if (selected.length === 0) return { ok: false, refused: 'NO_GROUPS' };
+  if (config.labelMode === 'labels' && !config.labelsConfirmed) return { ok: false, refused: 'LABELS_UNCONFIRMED' };
+  if (ledger.basis !== null && ledger.basis !== input.basis) return { ok: false, refused: 'BASIS_LOCKED' };
+
+  const codes = assignCodes(ledger.codes, input.groupOrder);
+  const eligibleScenarios = input.scenarios.filter((s) => s.ineligible === null && config.scenarios.includes(s.id));
+  const x: Ctx = {
+    input,
+    config,
+    ledger,
+    ledgerValues: new Map(ledger.values.map((v) => [v.key, v.value])),
+    ledgerNodes: new Map(ledger.nodes.map((n) => [n.key, n.fp])),
+    codes,
+    scenarios: eligibleScenarios
+  };
+  const outcomes = selected.map((key) => processGroup(input.groups.find((g) => g.key === key)!, x));
+
+  const scenarios: SafeScenario[] = [];
+  for (const s of eligibleScenarios) {
+    const groups = outcomes.flatMap((o) => (o.scenarios.has(s.id) ? [o.scenarios.get(s.id)!] : []));
+    if (groups.length > 0) scenarios.push({ id: s.id, baselineYear: s.baselineYear, groups });
+  }
+  const groups = outcomes.map((o) => o.safe);
+  const content = {
+    policyId: PRIVACY_POLICY_ID,
+    filterVersion: PRIVACY_FILTER_VERSION,
+    mode: input.mode,
+    basis: input.basis,
+    k: config.k,
+    epsilonPp: config.epsilonPp,
+    period: { from: config.from, to: config.to },
+    labelMode: config.labelMode,
+    methodVersions: { core: METHOD_VERSIONS.core, cohort: METHOD_VERSIONS.cohort, aggregate: METHOD_VERSIONS.aggregate },
+    groups,
+    scenarios
+  };
+  const hash = sha256(canonical(content)).slice(0, 8);
+  const last = ledger.releases[ledger.releases.length - 1];
+  const unchanged = last !== undefined && last.id.endsWith(`-${hash}`);
+  const seq = unchanged ? last.seq : ledger.releases.length + 1;
+  const releaseId = unchanged ? last.id : `R${seq}-${hash}`;
+  const published = outcomes.reduce((s, o) => s + o.report.published, 0);
+  const withheld = outcomes.reduce((s, o) => s + o.report.withheld, 0);
+
+  const warnings: ReleaseWarning[] = [];
+  if (input.mode === 'individual' && input.idMode === 'perGroup') warnings.push({ kind: 'OVERLAP_UNDETECTABLE' });
+  if (ledger.releases.length > 0) warnings.push({ kind: 'EARLIER_RELEASES', count: ledger.releases.length });
+  for (const o of outcomes) warnings.push(...o.warnings);
+
+  const views = { ...ledger.views };
+  for (let i = 0; i < selected.length; i++) {
+    const l = outcomes[i]!.lock;
+    if (l) views[selected[i]!] = l;
+  }
+  const newLedger: Ledger = unchanged
+    ? { ...ledger, codes }
+    : {
+        version: ledger.version,
+        codes,
+        basis: input.basis,
+        views,
+        releases: [
+          ...ledger.releases,
+          { seq, id: releaseId, policyId: PRIVACY_POLICY_ID, filterVersion: PRIVACY_FILTER_VERSION, basis: input.basis, k: config.k, epsilonPp: config.epsilonPp, from: config.from, to: config.to, codes: selected.map((k) => codes[k]!), published, withheld }
+        ],
+        values: [...ledger.values, ...outcomes.flatMap((o) => o.values)],
+        nodes: [...ledger.nodes, ...outcomes.flatMap((o) => o.nodes)],
+        protected: [...ledger.protected, ...outcomes.flatMap((o) => o.protect)]
+      };
+  if (
+    newLedger.releases.length > LEDGER_LIMITS.releases ||
+    newLedger.values.length > LEDGER_LIMITS.values ||
+    newLedger.nodes.length > LEDGER_LIMITS.nodes ||
+    newLedger.protected.length > LEDGER_LIMITS.protected
+  ) {
+    return { ok: false, refused: 'LEDGER_FULL' };
+  }
+  const result = { ...content, releaseId, releaseSeq: seq } as unknown as PrivacySafeResult;
+  return {
+    ok: true,
+    result,
+    ledger: newLedger,
+    report: {
+      groups: outcomes.map((o) => o.report),
+      scenariosExcluded: input.scenarios.flatMap((s) => (s.ineligible !== null ? [{ id: s.id, reason: s.ineligible }] : [])),
+      warnings,
+      published,
+      withheld,
+      unchanged
+    }
+  };
+}

@@ -7,6 +7,10 @@
  *  - Formatversion 2 (AP03, Nachtrag N5): zusätzlich gespeicherte Szenarien mit Baseline-Prüfsumme. Version 1 bleibt
  *    lesbar (ohne Szenarien). Szenarien werden beim Öffnen strukturell streng geprüft; ob ihre Baseline noch zu den
  *    Daten passt, entscheidet die Prüfsumme – abweichende Szenarien werden geöffnet und sichtbar als veraltet markiert.
+ *  - Formatversion 3 (AP04, Nachtrag N7, Entscheidung E-N7-1): zusätzlich Freigabekonfiguration und Freigabeprotokoll
+ *    (veröffentlichte gerundete Werte, Datenfingerabdrücke, geschützte Kanten, neutrale Codes). Das Protokoll wird beim
+ *    Öffnen streng geprüft; ein beschädigtes Protokoll führt zur Ablehnung der Datei, nie zu stillem Verlust des Schutzes.
+ *    Versionen 1 und 2 bleiben lesbar (leeres Protokoll).
  */
 import type { ImportCode, ImportIssue } from '../domain/codes';
 import { MAX_PROJECT_FILE_BYTES, PROJECT_LIMITS } from '../domain/limits';
@@ -19,11 +23,13 @@ import { SCENARIO_ID, type SavedScenario } from './scenarios';
 import type { AdjustmentRule, HypotheticalHire, ScenarioGroup, ScenarioSpec } from '../simulate/types';
 import { validateScenarioName, validateScenarioStructure } from '../simulate/validate';
 import { DEFAULT_SETTINGS, epsilonFromString, type AnalysisSettings } from './settings';
+import { emptyLedger, parseLedger } from '../privacy/ledger';
+import { EPSILON_PP_MAX, K_MAX, K_MIN, type Ledger, type ReleaseConfig } from '../privacy/types';
 
 export const PROJECT_FILE_FORMAT = 'RPBD-INSIGHT-PROJECT-FILE' as const;
-export const PROJECT_FILE_VERSION = 2 as const;
-/** Lesbare Formatversionen: 1 (AP01–AP02.1, ohne Szenarien) und 2 (ab AP03). */
-export const READABLE_FILE_VERSIONS: readonly number[] = [1, 2];
+export const PROJECT_FILE_VERSION = 3 as const;
+/** Lesbare Formatversionen: 1 (AP01–AP02.1, ohne Szenarien), 2 (AP03, Szenarien) und 3 (ab AP04, Freigabeprotokoll). */
+export const READABLE_FILE_VERSIONS: readonly number[] = [1, 2, 3];
 /**
  * Größengrenze beim Öffnen (Bytes; Zeichenzahl ≤ Bytezahl). Aus den zentralen Projektgrenzen hergeleitet (F-07):
  * jeder Zustand innerhalb der Grenzen lässt sich speichern und vollständig wieder öffnen.
@@ -35,6 +41,8 @@ export interface Workbook {
   readonly aggregates: readonly AggregateRow[];
   readonly settings: AnalysisSettings;
   readonly scenarios: readonly SavedScenario[];
+  /** Freigabekonfiguration und -protokoll (ab Version 3); fehlt bei älteren Dateien. */
+  readonly privacy?: { readonly ledger: Ledger; readonly config: ReleaseConfig | null };
 }
 
 export type ProjectFileResult =
@@ -47,7 +55,7 @@ const fail = (code: ImportCode, params?: Record<string, string | number>): Proje
   issues: [{ code, severity: 'error', ...(params ? { params } : {}) }]
 });
 
-/** Eingabe für das Speichern; Szenarien optional (ohne Angabe: keine). */
+/** Eingabe für das Speichern; Szenarien und Freigabedaten optional (ohne Angabe: keine bzw. leeres Protokoll). */
 export type WorkbookInput = Omit<Workbook, 'scenarios'> & { readonly scenarios?: readonly SavedScenario[] };
 
 /** Serialisiert deterministisch (gleiche Daten → gleiche Bytes). */
@@ -100,9 +108,67 @@ export function serializeWorkbook(input: WorkbookInput, appVersion: string): str
       baselineFingerprint: s.baselineFingerprint,
       groups: s.spec.groups.map((g) => ({ groupKey: g.groupKey, rule: ruleOut(g.rule) })),
       hires: s.spec.hires.map((h) => ({ id: h.id, groupKey: h.groupKey, baseCents: h.baseCents.toString(), allowanceCents: h.allowanceCents === null ? null : h.allowanceCents.toString() }))
-    }))
+    })),
+    privacy: { config: configOut(wb.privacy?.config ?? null), ledger: ledgerOut(wb.privacy?.ledger ?? emptyLedger()) }
   };
   return JSON.stringify(file, null, 1) + '\n';
+}
+
+function configOut(c: ReleaseConfig | null): unknown {
+  if (c === null) return null;
+  return {
+    k: c.k,
+    epsilonPp: c.epsilonPp,
+    from: c.from,
+    to: c.to,
+    groups: [...c.groups],
+    views: Object.fromEntries(Object.entries(c.views)),
+    labelMode: c.labelMode,
+    labelsConfirmed: c.labelsConfirmed,
+    aggregateConfirmed: [...c.aggregateConfirmed],
+    scenarios: [...c.scenarios]
+  };
+}
+function ledgerOut(l: Ledger): unknown {
+  return {
+    version: l.version,
+    codes: Object.fromEntries(Object.entries(l.codes)),
+    basis: l.basis,
+    views: Object.fromEntries(Object.entries(l.views).map(([k, v]) => [k, v.view === 'fixed' ? { view: v.view, from: v.from, to: v.to } : { view: v.view }])),
+    releases: l.releases.map((r) => ({ ...r, codes: [...r.codes] })),
+    values: l.values.map((v) => ({ key: v.key, value: v.value })),
+    nodes: l.nodes.map((n) => ({ key: n.key, fp: n.fp })),
+    protected: [...l.protected]
+  };
+}
+
+/** Freigabekonfiguration einer Datei: strenge Struktur, nur vorhandene Gruppen und Szenarien. */
+function parseConfig(raw: unknown, groupKeys: ReadonlySet<string>, scenarioIds: ReadonlySet<string>): ReleaseConfig | null | 'invalid' {
+  if (raw === null) return null;
+  if (!isObj(raw) || !onlyKeys(raw, ['k', 'epsilonPp', 'from', 'to', 'groups', 'views', 'labelMode', 'labelsConfirmed', 'aggregateConfirmed', 'scenarios'])) return 'invalid';
+  const int = (v: unknown, lo: number, hi: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
+  const keyList = (v: unknown): v is string[] => Array.isArray(v) && v.length <= groupKeys.size && v.every((x) => typeof x === 'string' && groupKeys.has(x)) && new Set(v).size === v.length;
+  if (!int(raw.k, K_MIN, K_MAX) || !int(raw.epsilonPp, 0, EPSILON_PP_MAX) || !int(raw.from, 2000, 2100) || !int(raw.to, 2000, 2100) || raw.from > raw.to) return 'invalid';
+  if (!keyList(raw.groups) || !keyList(raw.aggregateConfirmed) || !isObj(raw.views)) return 'invalid';
+  if ((raw.labelMode !== 'codes' && raw.labelMode !== 'labels') || typeof raw.labelsConfirmed !== 'boolean') return 'invalid';
+  if (!Array.isArray(raw.scenarios) || !raw.scenarios.every((x) => typeof x === 'string' && scenarioIds.has(x)) || new Set(raw.scenarios).size !== raw.scenarios.length) return 'invalid';
+  const views: Record<string, 'dynamic' | 'fixed'> = {};
+  for (const [k, v] of Object.entries(raw.views)) {
+    if (!groupKeys.has(k) || (v !== 'dynamic' && v !== 'fixed')) return 'invalid';
+    views[k] = v;
+  }
+  return Object.freeze({
+    k: raw.k,
+    epsilonPp: raw.epsilonPp,
+    from: raw.from,
+    to: raw.to,
+    groups: Object.freeze([...raw.groups]),
+    views: Object.freeze(views),
+    labelMode: raw.labelMode,
+    labelsConfirmed: raw.labelsConfirmed,
+    aggregateConfirmed: Object.freeze([...raw.aggregateConfirmed]),
+    scenarios: Object.freeze([...(raw.scenarios as string[])])
+  });
 }
 
 const ruleOut = (r: AdjustmentRule): Record<string, string | number> =>
@@ -192,7 +258,7 @@ function parseWorkbookUnsafe(text: string): ProjectFileResult {
   if (typeof raw.formatVersion !== 'number' || !READABLE_FILE_VERSIONS.includes(raw.formatVersion)) {
     return fail('PROJECT_FILE_VERSION_UNSUPPORTED', typeof raw.formatVersion === 'number' ? { version: raw.formatVersion } : { field: 'formatVersion' });
   }
-  const keys = ['format', 'formatVersion', 'app', 'confidentiality', 'methodVersions', 'settings', 'project', 'aggregates', ...(raw.formatVersion >= 2 ? ['scenarios'] : [])];
+  const keys = ['format', 'formatVersion', 'app', 'confidentiality', 'methodVersions', 'settings', 'project', 'aggregates', ...(raw.formatVersion >= 2 ? ['scenarios'] : []), ...(raw.formatVersion >= 3 ? ['privacy'] : [])];
   if (!onlyKeys(raw, keys)) return fail('PROJECT_FILE_INVALID', { field: 'keys' });
   // Methodenversionen müssen exakt passen: neue Versionen werden nicht still umgedeutet
   const mv = raw.methodVersions;
@@ -292,5 +358,17 @@ function parseWorkbookUnsafe(text: string): ProjectFileResult {
   if (project === null && aggregates.length === 0) return fail('PROJECT_FILE_INVALID', { field: 'empty' });
   const sc = parseScenarios(raw.scenarios, project !== null);
   if (!sc.ok) return sc.result;
-  return { ok: true, workbook: { project, aggregates: Object.freeze(aggregates), settings, scenarios: Object.freeze(sc.scenarios) } };
+  // Freigabe (Version 3): Konfiguration und Protokoll beziehen sich nur auf vorhandene Gruppen und Szenarien
+  let privacy: Workbook['privacy'] = undefined;
+  if (raw.formatVersion >= 3 && raw.privacy !== undefined) {
+    const pv = raw.privacy;
+    if (!isObj(pv) || !onlyKeys(pv, ['config', 'ledger'])) return fail('PROJECT_FILE_INVALID', { field: 'privacy' });
+    const groupKeys = new Set<string>([...(project?.groups.map((g) => g.key) ?? []), ...(project?.observations.map((o) => o.groupKey) ?? []), ...aggregates.map((a) => a.groupKey)]);
+    const ledger = parseLedger(pv.ledger, groupKeys);
+    if (ledger === null) return fail('PROJECT_FILE_INVALID', { field: 'privacyLedger' });
+    const config = parseConfig(pv.config, groupKeys, new Set(sc.scenarios.map((x) => x.id)));
+    if (config === 'invalid') return fail('PROJECT_FILE_INVALID', { field: 'privacyConfig' });
+    privacy = Object.freeze({ ledger, config });
+  }
+  return { ok: true, workbook: { project, aggregates: Object.freeze(aggregates), settings, scenarios: Object.freeze(sc.scenarios), ...(privacy ? { privacy } : {}) } };
 }

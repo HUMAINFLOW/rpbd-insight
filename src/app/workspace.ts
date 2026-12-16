@@ -10,6 +10,7 @@ import { validateAggregates, type AggregateRow } from './aggregates';
 import { demoGroupTexts, demoProject, type DemoLang } from './demo';
 import { emptyProject, newDraft, type Draft } from './editor';
 import type { Workbook } from './projectFile';
+import { initialPrivacy, type PrivacyState } from './release';
 import type { SavedScenario, ScenarioDraft } from './scenarios';
 import { DEFAULT_SETTINGS, type AnalysisSettings } from './settings';
 
@@ -33,10 +34,12 @@ export interface Workspace {
   readonly scenarios: readonly SavedScenario[];
   /** Offener Szenarioentwurf; wird nur ausdrücklich gespeichert oder verworfen. */
   readonly scenarioDraft: ScenarioDraft | null;
+  /** Freigabe (AP04): Freigabeprotokoll, Konfiguration und aktuelle Freigabe; gehört zum Projekt. */
+  readonly privacy: PrivacyState;
   readonly revision: number;
 }
 
-export const initialWorkspace: Workspace = Object.freeze({ mode: null, project: null, aggregates: [], source: null, settings: DEFAULT_SETTINGS, draft: null, scenarios: [], scenarioDraft: null, revision: 0 });
+export const initialWorkspace: Workspace = Object.freeze({ mode: null, project: null, aggregates: [], source: null, settings: DEFAULT_SETTINGS, draft: null, scenarios: [], scenarioDraft: null, privacy: initialPrivacy, revision: 0 });
 
 /** Wirft, wenn ein Projekt die Invarianten verletzt: Der Arbeitsbereich nimmt nur validierte Projekte auf. */
 function guard(p: Project): Project {
@@ -81,6 +84,7 @@ export function setOpened(ws: Workspace, wb: Workbook, fileName: string): Worksp
     aggregates: wb.aggregates,
     settings: wb.settings,
     scenarios: wb.scenarios,
+    privacy: wb.privacy ? { ledger: wb.privacy.ledger, config: wb.privacy.config, current: null } : initialPrivacy,
     source: { kind: 'file', name: fileName },
     revision: ws.revision + 1
   };
@@ -116,7 +120,10 @@ export function setAggregates(ws: Workspace, rows: readonly AggregateRow[]): Wor
   return { ...ws, aggregates: Object.freeze([...rows]), revision: ws.revision + 1 };
 }
 
-/** „Alles löschen“: verwirft Daten, Entwurf, Szenarien, abgeleitete Ergebnisse und Einstellungen im Arbeitsspeicher. */
+/**
+ * „Alles löschen“: verwirft Daten, Entwurf, Szenarien, abgeleitete Ergebnisse, Einstellungen, Freigabe, Freigabeprotokoll
+ * und Prompt-Kontext im Arbeitsspeicher (S-05). Bereits weitergegebene Berichte und Prompts sind nicht rückholbar.
+ */
 export const clearAll = (ws: Workspace): Workspace => ({ ...initialWorkspace, revision: ws.revision + 1 });
 
 export const hasData = (ws: Workspace): boolean => (ws.mode === 'individual' && ws.project !== null && ws.project.observations.length > 0) || (ws.mode === 'aggregate' && ws.aggregates.length > 0);

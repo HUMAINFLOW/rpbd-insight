@@ -9,7 +9,7 @@
  * Gruppen-Jahres-Prüfsummen werden je Projektobjekt zwischengespeichert (Projekte sind unveränderlich).
  */
 import type { Project } from '../domain/types';
-import { sha256 } from './sha256';
+import { sha256 } from '../math/sha256';
 
 export const BASELINE_FINGERPRINT_VERSION = 'RPBD-SIM-BASELINE-1';
 

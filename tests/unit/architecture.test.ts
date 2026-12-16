@@ -62,7 +62,7 @@ describe('Architekturregeln', () => {
       privacy: ['privacy', 'domain', 'math'],
       simulate: ['simulate', 'engine', 'domain', 'math'],
       insight: ['insight', 'math'],
-      app: ['app', 'domain', 'math', 'engine', 'import', 'simulate', 'insight', 'i18n'],
+      app: ['app', 'domain', 'math', 'engine', 'import', 'simulate', 'insight', 'privacy', 'i18n'],
       ui: ['ui', 'app', 'domain', 'math', 'import', 'privacy', 'i18n'],
       i18n: ['i18n'],
       'index.ts': ['domain', 'math', 'engine', 'import', 'privacy']
@@ -87,9 +87,9 @@ describe('Architekturregeln', () => {
     const bad = outputs.filter((f) => imports(f.code).some((i) => /\/engine\//.test(i)));
     expect(bad.map((f) => f.path)).toEqual([]);
   });
-  it('kein Code erzeugt ein PrivacySafeResult vor AP04', () => {
-    const creators = all.filter((f) => /as\s+PrivacySafeResult|:\s*PrivacySafeResult\s*=/.test(stripComments(f.code)));
-    expect(creators.map((f) => f.path)).toEqual([]);
+  it('genau eine Stelle erzeugt ein PrivacySafeResult: der versionierte Filter in privacy/filter.ts (P-09)', () => {
+    const creators = all.filter((f) => /as\s+(unknown\s+as\s+)?PrivacySafeResult|:\s*PrivacySafeResult\s*=/.test(stripComments(f.code)));
+    expect(creators.map((f) => f.path)).toEqual(['privacy/filter.ts']);
   });
 });
 

@@ -55,6 +55,15 @@ function editActual(ws: Workspace, pick: (o: Observation) => boolean, change: 'r
   return setConfirmed(ws, r.project);
 }
 
+/** Datei einer älteren Formatversion aus einer aktuellen: entfernt die später hinzugekommenen Felder. */
+function asVersion(text: string, v: 1 | 2): string {
+  const j = JSON.parse(text);
+  j.formatVersion = v;
+  delete j.privacy;
+  if (v === 1) delete j.scenarios;
+  return JSON.stringify(j, null, 1) + '\n';
+}
+
 describe('S04 – Szenario verwerfen: Baseline, Historie und Quelldaten unverändert (Arbeitsbereich)', () => {
   it('Entwurf anlegen, ändern, verwerfen → Projekt (Objekt), Quelle, Revision, gespeicherte Szenarien identisch', () => {
     const ws0 = demo();
@@ -179,7 +188,7 @@ describe('Projektdatei Version 2 mit Szenarien', () => {
     expect(ser(r.workbook.scenarios)).toBe(ser(ws.scenarios));
     expect(serializeWorkbook(r.workbook, '0.3.0')).toBe(text);
     const j = JSON.parse(text);
-    expect(j.formatVersion).toBe(2);
+    expect(j.formatVersion).toBe(3);
     expect(j.scenarios.every((s: { hypothetical: boolean }) => s.hypothetical === true)).toBe(true);
     const opened = setOpened(initialWorkspace, r.workbook, 'x.json');
     for (const s of opened.scenarios) expect(scenarioStatus(opened.project, s)).toBe('current');
@@ -187,10 +196,10 @@ describe('Projektdatei Version 2 mit Szenarien', () => {
   });
 
   it('Version 1 (AP02-Format) bleibt lesbar – ohne Szenarien; Version 1 mit Szenarien wird abgewiesen', () => {
-    const v1 = serializeWorkbook({ project: ws.project, aggregates: [], settings: DEFAULT_SETTINGS }, '0.2.1').replace('"formatVersion": 2', '"formatVersion": 1').replace(',\n "scenarios": []', '');
+    const v1 = asVersion(serializeWorkbook({ project: ws.project, aggregates: [], settings: DEFAULT_SETTINGS }, '0.2.1'), 1);
     const r = parseWorkbook(v1);
     expect(r.ok && r.workbook.scenarios).toEqual([]);
-    const bad = parseWorkbook(text.replace('"formatVersion": 2', '"formatVersion": 1'));
+    const bad = parseWorkbook(text.replace('"formatVersion": 3', '"formatVersion": 1'));
     expect(!bad.ok && bad.issues[0]!.code).toBe('PROJECT_FILE_INVALID');
   });
 
@@ -287,7 +296,8 @@ describe('Projektgrenzen inkl. Szenarien (F-07-Grundsatz, N5)', () => {
     const text = serializeWorkbook({ project, aggregates, settings: DEFAULT_SETTINGS, scenarios }, '0.3.0');
     const bytes = Buffer.byteLength(text, 'utf8');
     expect(bytes).toBeLessThanOrEqual(MAX_PROJECT_FILE_BYTES);
-    expect(MAX_PROJECT_FILE_BYTES).toBe(64 * 1_048_576);
+    // AP04 (N7): Grenze enthält das Freigabeprotokoll an seinen Grenzen (Prüfung in tests/regression/ap04_projectfile.test.ts)
+    expect(MAX_PROJECT_FILE_BYTES).toBe(136 * 1_048_576);
     const r = parseWorkbook(text);
     expect(r.ok).toBe(true);
     if (!r.ok) return;

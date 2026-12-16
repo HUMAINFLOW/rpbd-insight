@@ -1,6 +1,6 @@
 /**
- * SHA-256 (FIPS 180-4), synchron und ohne Abhängigkeit. Dient ausschließlich als Prüfsumme der Baseline eines
- * Szenarios (Änderungserkennung, Nachtrag N5), nicht als Sicherheitsfunktion. `crypto.subtle` ist asynchron und unter
+ * SHA-256 (FIPS 180-4), synchron und ohne Abhängigkeit. Dient ausschließlich als Prüfsumme (Baseline eines
+ * Szenarios, Nachtrag N5; Datenfingerabdrücke und Freigabe-IDs, Nachtrag N7), nicht als Sicherheitsfunktion. `crypto.subtle` ist asynchron und unter
  * file:// nicht in jedem Browser verfügbar; deshalb diese kleine, gegen NIST-Testvektoren geprüfte Implementierung.
  */
 const K = new Uint32Array([

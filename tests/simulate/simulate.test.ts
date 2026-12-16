@@ -9,7 +9,7 @@ import type { AnalysisOptions, Project } from '../../src/domain/types';
 import { DEFAULT_OPTIONS } from '../../src/engine/analyze';
 import { eq, mul, rat, roundHalfAwayFromZero, toFixed } from '../../src/math/rational';
 import { baselineFingerprint } from '../../src/simulate/fingerprint';
-import { sha256 } from '../../src/simulate/sha256';
+import { sha256 } from '../../src/math/sha256';
 import { HYPOTHETICAL_ID_PREFIX, scenarioObservations, simulate } from '../../src/simulate/simulate';
 import type { ScenarioSpec } from '../../src/simulate/types';
 import { applyRule, ScenarioValidationError, validateScenario } from '../../src/simulate/validate';
