@@ -1,6 +1,6 @@
 # RPBD INSIGHT – Daten- und Privacy-Policy v1.3
 
-**Stand:** 16.12.2026 (AP04.1) · **Policy-ID:** `PRIV-POLICY-1.3` · **Filter:** `PRIV-FILTER-2` · **Status:** Umsetzung AP04.1 (Nachtrag N8); Präzisierungen und Verschärfungen aus der Gegenprüfung AP04, zur Abnahme
+**Stand:** 16.12.2026 (AP04.1) · **Policy-ID:** `PRIV-POLICY-1.3` · **Filter:** `PRIV-FILTER-2` · **Status:** Umsetzung AP04.1 einschließlich F-16a und F-21 (Nachtrag N8.7/N8.8); Präzisierungen und Verschärfungen aus den Gegenprüfungen, zur Abnahme
 **Ersetzt:** v1.2. Änderungen gegenüber v1 sind mit **[N2]**, gegenüber v1.1 mit **[N7]**, gegenüber v1.2 mit **[N8]** markiert. Keine Regel wird gelockert.
 
 Diese Policy ist ein Schutzmechanismus des Produkts. Sie ist keine Anonymitätsgarantie und keine Rechtsprüfung.
@@ -68,6 +68,8 @@ Diese Policy ist ein Schutzmechanismus des Produkts. Sie ist keine Anonymitätsg
 | **P-22** | **[N7, E-N7-18] Getrennte vertrauliche Ausgaben:** Analystenbericht (ungerundet, mit n und Beträgen) und Rohdatenexport (nur nach gesondertem Opt-in) sind sichtbar als vertraulich gekennzeichnet (Kopfband, Dateiname `RPBD-CONFIDENTIAL-…`, erste Tabellenzeile) und entstehen nie aus PrivacySafeResult. |
 | **P-23** | **[N8, F-19] Wertebereich:** Veröffentlicht werden nur gerundete Werte, die als JavaScript-Zahl exakt sind (Betrag ≤ 9.007.199.254.740.991 %, bzw. Pp). Größere Werte werden weder begrenzt noch gerundet, sondern mit dem Grund `VALUE_RANGE` zurückgehalten und wie jeder unterdrückte Wert geschützt. Dieselbe Grenze gilt für Ergebnisobjekt, Anzeige, Exporte und Projektdatei. Vertrauliche Exporte geben Werte, die als Zahl nicht exakt sind, als exakten Text aus. |
 | **P-24** | **[N8, F-17] Projektbestand und Historie:** Die aktive Freigabekonfiguration bezieht sich nur auf vorhandene Gruppen und Szenarien und wird beim Speichern entsprechend bereinigt. Das Protokoll behält historische Gruppen (mit ihren nie wieder vergebenen Codes), Szenarien und Werte. Neu hinzugekommene Gruppen werden nicht stillschweigend in eine gespeicherte Auswahl übernommen. Ein anderes oder neues Projekt hat sein eigenes Protokoll; beim Schließen oder Ersetzen eines Projekts mit Freigaben weist die App darauf hin. |
+| **P-25** | **[N8.8, F-21] Gruppenübergreifende Differenzgruppen (Schwelle k):** Überschneiden sich die Personenmengen zweier Gruppen-Jahre verschiedener Gruppen und ist eine Differenzmenge nicht leer und kleiner als k – oder sind die Mengen identisch –, dürfen nicht beide veröffentlicht oder ableitbar werden (Projektgraph mit gemeinsamer Wurzel, Grund `CROSS_GROUP`). Grundlage ist der aktuelle Projektbestand mit globalen IDs; es werden keine Personendaten gespeichert. |
+| **P-26** | **[N8.8, F-21] Nicht überprüfbare Historie:** Fehlt ein früher veröffentlichtes Gruppen-Jahr im Projektbestand oder ist es geändert, werden für dieses Jahr in keiner Gruppe neue Werte freigegeben (`HISTORY_UNVERIFIABLE`, Warnung). |
 
 ### Prüfanforderungen für AP04 (N2.5)
 
@@ -102,4 +104,4 @@ Diese Policy ist ein Schutzmechanismus des Produkts. Sie ist keine Anonymitätsg
 - Gruppenbezogene IDs verhindern das Erkennen von Überschneidungen zwischen Gruppen (Warnung). Bei globalen IDs schließt die Importprüfung Überschneidungen im selben Jahr aus.
 - Die App ist keine Rollen- oder Zugriffsgrenze. PDF-Dateien entstehen über den Browserdruck; deren Metadaten (z. B. Erstellungszeit, Erzeuger) setzt der Browser.
 - **[N8.7, F-16a]** Ohne Vermerk (Protokoll der Version 2) und ohne die Daten früher veröffentlichter Jahre lässt sich eine Altlast nicht mehr aus den Daten erkennen; es wirken die geschützten Kanten und Fingerabdrücke des Protokolls.
-- **[N8, F-21]** Personelle Überschneidungen zwischen Vergleichsgruppen über Jahre oder Projektstände (z. B. Neuzuordnung derselben Personen) werden noch nicht gruppenübergreifend geprüft. Geschützt ist nur, was innerhalb einer Gruppe über P-03, P-11 und das Protokoll erfasst wird. Lösungskonzeption in Nachtrag N8.5; Stufe 1 mit Schwelle k ist entschieden (N8.7) und wird vor jeder Veröffentlichung umgesetzt.
+- **[N8.8, F-21]** Gruppenübergreifende Überschneidungen werden nur mit globalen IDs und nur im aktuellen Projektbestand erkannt (P-25). Für frühere Stände wirkt die Jahressperre (P-26) nur dort, wo ein veröffentlichtes Gruppen-Jahr fehlt oder geändert ist. Personenmengen früherer Stände werden bewusst nicht gespeichert (E-N8-C).

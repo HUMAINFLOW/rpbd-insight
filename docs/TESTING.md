@@ -122,7 +122,7 @@ Einzeln:
 | N8 F-19 | 9 × 0,01 € / 1 × 1.000.000 € freigegeben und rundgereist; Werte über 2⁵³ → VALUE_RANGE; exakte vertrauliche Exporte | `regression/ap04_1.test.ts` | ✓ |
 | N8 F-20 | Bestätigung gebunden an Bezeichnungen: Umbenennung, neue Gruppe, Rundreise, Prompt mit Codes | `regression/ap04_1.test.ts`, E2E `ap04_1.spec.ts` | ✓ |
 | N8 §8 | Prozentregeln mit Cent-Rundung (unabhängig nachgerechnet), BASE/TOTAL mit unveränderten Zulagen, Basisbindung, mehrere Szenarien, alle Kanäle gleichzeitig | `privacy/ap04_1_extra.test.ts` | ✓ |
-| N8 F-21 | gruppenübergreifende Überschneidung reproduziert; Lösungskonzeption in N8.5 (Entscheidung offen) | `tools/repro-ap04_1.ts` | Konzept |
+| N8.8 F-21 | Stufe 1 mit Schwelle k: Differenz 10 ≥ k freigegeben, Differenz 2 → CROSS_GROUP, identische Personengruppe unter anderer Kennung (ein Stand, über Stände), höchstens eine Seite je Freigabe, Neuzuordnung im selben Jahr und entfernte Gruppe → HISTORY_UNVERIFIABLE, unveränderte Historie frei, gruppenbezogene IDs | `regression/f21.test.ts`, `tools/repro-ap04_1.ts` | ✓ |
 | §10.3 Browser | Firefox, Safari, Edge | – | AP05 (in der Prüfumgebung nur Chromium verfügbar) |
 
 ## Ergebnisse (AP04.1)
