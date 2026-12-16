@@ -1,8 +1,6 @@
 /** Start (Spez. §5.1): vier Einstiege, Methode in einem Satz, lokale Verarbeitung, Hinweis auf synthetische Demodaten. */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
 import { loadDemo, startAggregate, startImport, startManual } from '../../app/workspace';
-import { Notice } from '../components/ui';
 import { useApp } from '../context';
 
 export function Formula(p: { large?: boolean }): JSX.Element {
@@ -23,11 +21,7 @@ export function Formula(p: { large?: boolean }): JSX.Element {
 }
 
 export function Start(): JSX.Element {
-  const { ws, tr, lang, update, go, announce } = useApp();
-  // F-17: Ein neues Projekt ist etwas anderes als die Änderung des bestehenden. Gibt es Freigaben, wird nachgefragt:
-  // Das Freigabeprotokoll gehört zum bisherigen Projekt (und zu dessen gespeicherten Projektdateien).
-  const [pending, setPending] = useState<(() => void) | null>(null);
-  const guarded = (run: () => void) => (): void => (ws.privacy.ledger.releases.length > 0 ? setPending(() => run) : run());
+  const { tr, lang, update, go, announce } = useApp();
   const entries = [
     {
       id: 'demo',
@@ -35,41 +29,41 @@ export function Start(): JSX.Element {
       text: tr.t('start.demo.text'),
       action: tr.t('start.demo.action'),
       primary: true,
-      run: guarded(() => {
+      run: () => {
         update((w) => loadDemo(w, lang));
         go('overview');
         announce(tr.t('status.demoLoaded'));
-      })
+      }
     },
     {
       id: 'import',
       title: tr.t('start.import.title'),
       text: tr.t('start.import.text'),
       action: tr.t('start.import.action'),
-      run: guarded(() => {
+      run: () => {
         update(startImport);
         go('data', 'import');
-      })
+      }
     },
     {
       id: 'manual',
       title: tr.t('start.manual.title'),
       text: tr.t('start.manual.text'),
       action: tr.t('start.manual.action'),
-      run: guarded(() => {
+      run: () => {
         update((w) => startManual(w));
         go('data', 'edit');
-      })
+      }
     },
     {
       id: 'aggregate',
       title: tr.t('start.aggregate.title'),
       text: tr.t('start.aggregate.text'),
       action: tr.t('start.aggregate.action'),
-      run: guarded(() => {
+      run: () => {
         update(startAggregate);
         go('data', 'aggregate');
-      })
+      }
     }
   ];
   return (
@@ -79,29 +73,6 @@ export function Start(): JSX.Element {
         <p class="lead">{tr.t('start.lead')}</p>
         <Formula large />
       </section>
-      {pending && (
-        <div class="new-project-confirm" data-testid="new-project-confirm">
-          <Notice kind="warning" title={tr.t('start.newProject.title')}>
-            <p>{tr.t('start.newProject.text', { n: ws.privacy.ledger.releases.length })}</p>
-            <div class="actions">
-              <button
-                class="btn btn-primary"
-                data-testid="new-project-confirm-yes"
-                onClick={() => {
-                  const run = pending;
-                  setPending(null);
-                  run();
-                }}
-              >
-                {tr.t('start.newProject.confirm')}
-              </button>
-              <button class="btn" onClick={() => setPending(null)}>
-                {tr.t('start.newProject.cancel')}
-              </button>
-            </div>
-          </Notice>
-        </div>
-      )}
       <section class="entries" aria-labelledby="entries-h">
         <h2 id="entries-h" class="visually-quiet">
           {tr.t('start.entriesHeading')}
@@ -124,10 +95,8 @@ export function Start(): JSX.Element {
             href="#data"
             onClick={(e) => {
               e.preventDefault();
-              guarded(() => {
-                update(startImport);
-                go('data', 'project');
-              })();
+              update(startImport);
+              go('data', 'project');
             }}
           >
             {tr.t('start.openProject')}

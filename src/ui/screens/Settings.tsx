@@ -142,6 +142,11 @@ export function Settings(): JSX.Element {
             </button>
           ) : (
             <div class="actions">
+              {ws.privacy.ledger.releases.length > 0 && (
+                <p class="hint" data-testid="release-log-note">
+                  {tr.t('project.releaseLogNote', { n: ws.privacy.ledger.releases.length })}
+                </p>
+              )}
               <button
                 class="btn btn-danger"
                 onClick={() => {

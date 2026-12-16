@@ -92,6 +92,7 @@ export function DataProject(): JSX.Element {
         {pending && (
           <Notice kind="warning" title={tr.t('project.replaceTitle')}>
             <p>{tr.t('project.replaceText', { file: pending.name })}</p>
+            {ws.privacy.ledger.releases.length > 0 && <p data-testid="release-log-note">{tr.t('project.releaseLogNote', { n: ws.privacy.ledger.releases.length })}</p>}
             <div class="actions">
               <button class="btn btn-primary" onClick={() => apply(pending.wb, pending.name)} data-testid="open-confirm">
                 {tr.t('project.replaceConfirm')}
@@ -113,6 +114,11 @@ export function DataProject(): JSX.Element {
             </button>
           ) : (
             <div class="actions">
+              {ws.privacy.ledger.releases.length > 0 && (
+                <p class="hint" data-testid="release-log-note">
+                  {tr.t('project.releaseLogNote', { n: ws.privacy.ledger.releases.length })}
+                </p>
+              )}
               <button
                 class="btn btn-danger"
                 onClick={() => {
