@@ -1,3 +1,4 @@
+// Bildschirmfotos AP04 (Deutsch, Demodaten) aus der gebauten Offline-Datei: npx tsx tools/shots-ap04.ts (nach npm run build).
 import { chromium } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
