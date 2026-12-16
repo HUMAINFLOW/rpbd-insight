@@ -116,6 +116,7 @@ Einzeln:
 | N7 F-13/F-14 | Reproduktion, Regression, Eigenschaftstests, Python-Fälle X21–X31, Hinweis „Abweichende Grundlage“ | `regression/ap04_f13_f14.test.ts`, `e2e/ap04.spec.ts` | ✓ |
 | N8 F-15 | Privacy-Objekt Pflicht ab Version 3; fehlende oder inkonsistente Einträge (views, nodes, values, Kennungen, Basis, Jahre, Graph, geschützte Kanten); Prüfsumme; Versionen 1/2 mit Migrationsvermerk; Version 3 lesbar | `regression/ap04_1.test.ts`, `privacy/filter.test.ts`, `regression/ap04_projectfile.test.ts`, E2E `ap04_1.spec.ts` | ✓ |
 | N8 F-16 | gruppenweite Sperre nach LEGACY_EXPOSURE (Reproduktionsfall, Szenarien, andere Gruppen unberührt); Eigenschaft in 300 Fällen | `regression/ap04_1.test.ts`, `privacy/properties.test.ts` | ✓ |
+| N8.7 F-16a | Sperre unabhängig vom Freigabezeitraum (verkürzt, erstmalig verkürzt), dauerhafter Vermerk über Speichern/Öffnen und entfallenden Grund, Protokollversion 2 lesbar; Eigenschaft für verkürzte Zeiträume | `regression/ap04_1.test.ts`, `privacy/properties.test.ts` | ✓ |
 | N8 F-17 | Szenario löschen, Gruppen ersetzen, Gruppe löschen und wieder anlegen: Rundreise, historische Codes, Hinweis beim Ersetzen | `regression/ap04_1.test.ts`, E2E `ap04_1.spec.ts` | ✓ |
 | N8 F-18 | Gruppenschlüssel constructor, toString, __proto__, hasOwnProperty, valueOf: Codes, Sichten, Bezeichnungen, Rundreise | `regression/ap04_1.test.ts` | ✓ |
 | N8 F-19 | 9 × 0,01 € / 1 × 1.000.000 € freigegeben und rundgereist; Werte über 2⁵³ → VALUE_RANGE; exakte vertrauliche Exporte | `regression/ap04_1.test.ts` | ✓ |
