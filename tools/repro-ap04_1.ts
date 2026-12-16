@@ -5,7 +5,7 @@
 import * as projectFile from '../src/app/projectFile';
 import * as release from '../src/app/release';
 import { fingerprintOf, type SavedScenario } from '../src/app/scenarios';
-import { initialWorkspace, setImported, startImport, type Workspace } from '../src/app/workspace';
+import { initialWorkspace, setImported, setOpened, startImport, type Workspace } from '../src/app/workspace';
 import { DEFAULT_SETTINGS } from '../src/app/settings';
 import type { GroupMeta, Observation, Project } from '../src/domain/types';
 
@@ -76,6 +76,25 @@ log(`Ausgangsstand: Projektdatei Version ${projectFile.PROJECT_FILE_VERSION}`);
   ws = rel(ws);
   const w = ws.privacy.current?.report.warnings.map((x) => x.kind).join(',') ?? '';
   log(`F-16 Freigabe 2 (Warnungen ${w || '–'}): ${releasedOf(ws)}`);
+}
+
+// ---------------------------------------------------------------- F-16a (Restbefund: verkürzter Freigabezeitraum)
+{
+  const nine = (y: number, top: number): Observation[] => obs('A', y, [...Array.from({ length: 9 }, (_, i) => [`P${i + 1}`, 40_000] as [string, number]), ['P10', top]]);
+  const p2 = proj([...nine(2024, 60_000), ...nine(2025, 70_000), ...nine(2026, 70_000), ...nine(2027, 72_000)], [{ key: 'A', label: 'A', definitionBreaks: [2025] }]);
+  const first = rel(ws0(proj([...nine(2024, 60_000), ...nine(2025, 60_000)], [{ key: 'A', label: 'A' }])));
+  let ws = rel(release.setReleaseConfig(setImported(first, p2, 'synthetisch-2.csv'), { from: 2024, to: 2027 }));
+  ws = rel(release.setReleaseConfig(ws, { from: 2026, to: 2027 }));
+  const w = ws.privacy.current?.report.warnings.map((x) => x.kind).join(',') ?? '';
+  log(`F-16a Zeitraum danach auf 2026–2027 verkürzt (Warnungen ${w || '–'}): ${releasedOf(ws)}`);
+  let direct = rel(release.setReleaseConfig(setImported(first, p2, 'synthetisch-2.csv'), { from: 2026, to: 2027 }));
+  const w2 = direct.privacy.current?.report.warnings.map((x) => x.kind).join(',') ?? '';
+  log(`F-16a erstmalig nur 2026–2027 (Warnungen ${w2 || '–'}): ${releasedOf(direct)}`);
+  const reopened = projectFile.parseWorkbook(save(ws));
+  if (reopened.ok) {
+    direct = rel(release.setReleaseConfig(setOpened(initialWorkspace, reopened.workbook, 'x.json'), { from: 2026, to: 2027 }));
+    log(`F-16a nach Speichern und Öffnen, 2026–2027: ${releasedOf(direct)}`);
+  }
 }
 
 // ---------------------------------------------------------------- F-17
