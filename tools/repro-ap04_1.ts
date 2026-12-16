@@ -158,6 +158,15 @@ for (const key of ['constructor', 'toString', '__proto__']) {
   ws = rel(release.setReleaseConfig(ws, { from: 2025, to: 2026 }));
   const w = ws.privacy.current?.report.warnings.map((x) => x.kind).join(',') ?? '';
   log(`F-21 zehn Personen 2026 von A nach B, Freigabe 2 (Warnungen ${w || '–'}): ${releasedOf(ws)}`);
+  // Variante: B 2026 besteht aus den zehn Personen aus A plus nur zwei weiteren (Differenz 2 < k)
+  const pC = proj([...pA.observations, ...obs('B', 2026, [...ten('P', 60_000), ['Q1', 50_000], ['Q2', 51_000]])], [{ key: 'A', label: 'A' }, { key: 'B', label: 'B' }]);
+  const wsC = rel(release.setReleaseConfig(setImported(rel(ws0(pA)), pC, 'umgruppiert-2.csv'), { from: 2025, to: 2026 }));
+  log(`F-21 Variante: B 2026 = A 2025 + 2 Personen: ${releasedOf(wsC)}`);
+  // Variante: Gruppe A entfernt, dieselben Personen 2025 unter neuer Kennung N
+  const pN = proj([...obs('N', 2025, ten('P', 60_000)), ...obs('B', 2025, ten('Q', 50_000))], [{ key: 'N', label: 'N' }, { key: 'B', label: 'B' }]);
+  const wsN = rel(release.setReleaseConfig(setImported(rel(ws0(pA)), pN, 'umbenannt.csv'), { groups: ['N', 'B'] }));
+  const wN = wsN.privacy.current?.report.warnings.map((x) => x.kind).join(',') ?? '';
+  log(`F-21 Variante: A 2025 entfernt, dieselben Personen als N 2025 (Warnungen ${wN || '–'}): ${releasedOf(wsN)}`);
 }
 
 console.log(out.join('\n'));
