@@ -171,3 +171,13 @@ describe('6: Demodaten in sieben Sprachen', () => {
     expect(DEFAULT_SETTINGS).toBeTruthy();
   });
 });
+
+describe('Typografie beim Einsetzen', () => {
+  it('kein doppelter Punkt, wenn ein Wert mit Punkt endet und der Satz mit Punkt schließt', () => {
+    const tr = translator('hr');
+    const s = tr.t('insight.C-DIR.analysis', { from: '2022', to: '2026', rpbdA: '30,4 %', rpbdB: '28,5 %', delta: '−1,9 p. b.', eps: '1 p. b.', cls: 'konvergencija' });
+    expect(s).not.toMatch(/\.\./);
+    expect(s).toContain('−1,9 p. b. Uz');
+    expect(translator('en').t('insight.L-LEVEL', { year: 2026, rpbd: '30.4%', n: 12 })).toBe('In 2026 the RPBD is 30.4% with n = 12.');
+  });
+});

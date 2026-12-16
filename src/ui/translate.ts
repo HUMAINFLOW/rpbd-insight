@@ -34,7 +34,14 @@ export const DICTS: Readonly<Record<Lang, { ui: Dict; codes: Dict }>> = {
 export function translate(dict: Dict, key: string, params?: Params): string {
   const s = dict[key];
   if (s === undefined) return `⟦${key}⟧`;
-  return params ? s.replace(/\{(\w+)\}/g, (m, k: string) => (params[k] !== undefined ? String(params[k]) : m)) : s;
+  if (!params) return s;
+  // Endet ein eingesetzter Wert mit einem Punkt (Prozentpunkt-Kürzel „p. b.“, „p. p.“, „p.p.“, Jahreszahl „2026.“) und
+  // folgt im Text ein Satzpunkt, entfällt der doppelte Punkt (Typografie; Bedeutung unverändert).
+  return s.replace(/\{(\w+)\}(\.?)/g, (m, k: string, dot: string) => {
+    if (params[k] === undefined) return m;
+    const v = String(params[k]);
+    return dot && v.endsWith('.') ? v : v + dot;
+  });
 }
 
 export interface Translator {

@@ -227,6 +227,7 @@ test.describe('Sieben Sprachen – vollständig, ohne Datenverlust, barrierefrei
         expect(overflow, `${lang} ${r}: horizontaler Überlauf`).toBeLessThanOrEqual(1);
         if (r === 'analysis') {
           await expect(page.getByTestId('insight-analysis').locator('article')).toHaveCount(4);
+          await page.getByTestId('insight-analysis').screenshot({ path: `out/screenshots/ap03_1-${lang}-390-insight-analysis.png`, animations: 'disabled' });
           expect(await axe(page), `${lang} analysis`).toEqual([]);
         }
         if (r === 'method') {
@@ -239,6 +240,7 @@ test.describe('Sieben Sprachen – vollständig, ohne Datenverlust, barrierefrei
       await page.locator('fieldset.groups-filter input[type="checkbox"]').first().check({ force: true });
       await page.locator('#rv-uniform').fill('3');
       await expect(page.getByTestId('insight-scenario')).toBeVisible();
+      await page.getByTestId('insight-scenario').screenshot({ path: `out/screenshots/ap03_1-${lang}-390-insight-scenario.png`, animations: 'disabled' });
       expect(await page.locator('body').innerText()).not.toContain('⟦');
       expect(await axe(page), `${lang} simulation`).toEqual([]);
     });
