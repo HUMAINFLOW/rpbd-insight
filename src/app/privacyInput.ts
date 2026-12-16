@@ -12,7 +12,7 @@ import { fixedCohort } from '../engine/cohort';
 import type { GroupMeta, Observation, Project } from '../domain/types';
 import { own } from '../math/dict';
 import { sha256 } from '../math/sha256';
-import type { Ledger, PFixed, PGroup, PPair, PrivacyInput, PScenario, PYear, ReleaseConfig, ScenarioIneligible } from '../privacy/types';
+import type { Ledger, PCross, PFixed, PGroup, PPair, PrivacyInput, PScenario, PYear, ReleaseConfig, ScenarioIneligible } from '../privacy/types';
 import type { AggregateRow } from './aggregates';
 import { scenarioResult, scenarioStatus, type SavedScenario } from './scenarios';
 import { toOptions, type AnalysisSettings } from './settings';
@@ -54,7 +54,10 @@ export function fixedPeriodFor(groupKey: string, config: ReleaseConfig, ledger: 
   return own(config.views, groupKey) === 'fixed' && config.from < config.to ? { from: config.from, to: config.to } : null;
 }
 
-function individualGroup(project: Project, meta: GroupMeta, rows: readonly Observation[], src: PrivacySource, fixedPeriod: { from: number; to: number } | null): PGroup {
+/** Personenmengen je Jahr in der Sicht der Freigabe (dynamisch: alle Personen; feste Kohorte: Kohortenmitglieder). */
+type Members = ReadonlyMap<number, ReadonlySet<string>>;
+
+function individualGroup(project: Project, meta: GroupMeta, rows: readonly Observation[], src: PrivacySource, fixedPeriod: { from: number; to: number } | null): { readonly group: PGroup; readonly members: Members } {
   const opts = toOptions(src.settings);
   const gc = computeGroup(meta, rows, opts, project.idMode);
   const settingsPart = [src.settings.basis, src.settings.totalPolicy, project.idMode, JSON.stringify(meta.key)];
@@ -96,7 +99,53 @@ function individualGroup(project: Project, meta: GroupMeta, rows: readonly Obser
       };
     }
   }
-  return { key: meta.key, label: meta.label, breaks: meta.definitionBreaks ?? [], years, pairs, fixed };
+  const members = new Map<number, ReadonlySet<string>>();
+  if (fixed !== null) {
+    const fc = new Set(fixedCohort(project, meta.key, fixed.from, fixed.to, opts).memberKeys);
+    for (const y of fixed.years) members.set(y.year, fc);
+  } else for (const [year, c] of gc.years) if (c.keys !== null) members.set(year, c.keys);
+  return { group: { key: meta.key, label: meta.label, breaks: meta.definitionBreaks ?? [], years, pairs, fixed }, members };
+}
+
+/**
+ * F-21 (Nachtrag N8.5/N8.7, Stufe 1, Schwelle k): Paare von Gruppen-Jahren VERSCHIEDENER Gruppen, deren Personenmengen
+ * sich überschneiden und die sich nur wenig unterscheiden – eine Differenzmenge nicht leer und kleiner als k – oder die
+ * identisch sind. Ihre Niveaus dürfen nicht beide veröffentlicht bzw. ableitbar werden. Nur aus dem aktuellen
+ * Projektbestand mit globalen IDs; es werden keine Personendaten an den Filter oder ins Protokoll gegeben.
+ */
+function crossGroupPairs(members: ReadonlyMap<string, Members>, k: number): PCross[] {
+  const nodeOf = new Map<string, readonly [string, number]>();
+  const size = new Map<string, number>();
+  const byPerson = new Map<string, string[]>();
+  for (const [key, years] of members)
+    for (const [year, set] of years) {
+      const node = `${JSON.stringify(key)}|${year}`;
+      nodeOf.set(node, [key, year]);
+      size.set(node, set.size);
+      for (const p of set) {
+        const l = byPerson.get(p);
+        if (l) l.push(node);
+        else byPerson.set(p, [node]);
+      }
+    }
+  const overlap = new Map<string, number>();
+  for (const nodes of byPerson.values())
+    for (let i = 0; i < nodes.length; i++)
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i]!;
+        const b = nodes[j]!;
+        if (nodeOf.get(a)![0] === nodeOf.get(b)![0]) continue;
+        const pair = a < b ? `${a}\u0000${b}` : `${b}\u0000${a}`;
+        overlap.set(pair, (overlap.get(pair) ?? 0) + 1);
+      }
+  const out: PCross[] = [];
+  for (const [pair, o] of [...overlap.entries()].sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))) {
+    const [a, b] = pair.split('\u0000') as [string, string];
+    const da = size.get(a)! - o;
+    const db = size.get(b)! - o;
+    if ((da === 0 && db === 0) || (da > 0 && da < k) || (db > 0 && db < k)) out.push({ a: nodeOf.get(a)!, b: nodeOf.get(b)! });
+  }
+  return out;
 }
 
 function aggregateGroups(src: PrivacySource): PGroup[] {
@@ -154,10 +203,10 @@ function scenarios(src: PrivacySource, project: Project): PScenario[] {
 export function buildPrivacyInput(src: PrivacySource, config: ReleaseConfig, ledger: Ledger): PrivacyInput {
   const groupOrder = groupOrderOf(src);
   if (src.mode === 'aggregate') {
-    return { mode: 'aggregate', basis: src.settings.basis, idMode: null, groupOrder, groups: aggregateGroups(src), scenarios: [] };
+    return { mode: 'aggregate', basis: src.settings.basis, idMode: null, groupOrder, groups: aggregateGroups(src), scenarios: [], cross: [] };
   }
   const project = src.project;
-  if (src.mode !== 'individual' || project === null) return { mode: 'individual', basis: src.settings.basis, idMode: null, groupOrder: [], groups: [], scenarios: [] };
+  if (src.mode !== 'individual' || project === null) return { mode: 'individual', basis: src.settings.basis, idMode: null, groupOrder: [], groups: [], scenarios: [], cross: [] };
   const metas = new Map(project.groups.map((g) => [g.key, g]));
   const byGroup = new Map<string, Observation[]>();
   for (const o of project.observations) {
@@ -165,8 +214,11 @@ export function buildPrivacyInput(src: PrivacySource, config: ReleaseConfig, led
     if (l) l.push(o);
     else byGroup.set(o.groupKey, [o]);
   }
-  const groups = groupOrder
+  const built = groupOrder
     .filter((k) => byGroup.has(k))
     .map((k) => individualGroup(project, metas.get(k) ?? { key: k, label: k }, byGroup.get(k)!, src, fixedPeriodFor(k, config, ledger)));
-  return { mode: 'individual', basis: src.settings.basis, idMode: project.idMode, groupOrder, groups, scenarios: scenarios(src, project) };
+  const groups = built.map((b) => b.group);
+  // F-21: nur bei globalen IDs erkennbar (bei gruppenbezogenen IDs gilt die Warnung OVERLAP_UNDETECTABLE)
+  const cross = project.idMode === 'global' ? crossGroupPairs(new Map(built.map((b) => [b.group.key, b.members])), config.k) : [];
+  return { mode: 'individual', basis: src.settings.basis, idMode: project.idMode, groupOrder, groups, scenarios: scenarios(src, project), cross };
 }

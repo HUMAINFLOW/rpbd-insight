@@ -107,6 +107,14 @@ export interface PrivacyInput {
   readonly groupOrder: readonly string[];
   readonly groups: readonly PGroup[];
   readonly scenarios: readonly PScenario[];
+  /** F-21: gruppenübergreifend geschützte Paare von Gruppen-Jahren (aus dem Projektbestand, ohne Personendaten). */
+  readonly cross: readonly PCross[];
+}
+
+/** Zwei Gruppen-Jahre (Gruppenschlüssel, Jahr) verschiedener Gruppen mit (nahezu) gleicher Personenmenge. */
+export interface PCross {
+  readonly a: readonly [string, number];
+  readonly b: readonly [string, number];
 }
 
 // ------------------------------------------------------------------ Konfiguration der Freigabe
@@ -247,7 +255,9 @@ export type WithheldReason =
   | 'LEDGER_VIEW'
   | 'LEDGER_CHANGED'
   | 'LEDGER_EXPOSURE'
-  | 'VALUE_RANGE';
+  | 'VALUE_RANGE'
+  | 'CROSS_GROUP'
+  | 'HISTORY_UNVERIFIABLE';
 
 export const WITHHELD_REASONS: readonly WithheldReason[] = [
   'NOT_AVAILABLE',
@@ -261,7 +271,9 @@ export const WITHHELD_REASONS: readonly WithheldReason[] = [
   'LEDGER_VIEW',
   'LEDGER_CHANGED',
   'LEDGER_EXPOSURE',
-  'VALUE_RANGE'
+  'VALUE_RANGE',
+  'CROSS_GROUP',
+  'HISTORY_UNVERIFIABLE'
 ];
 
 /**
@@ -290,7 +302,8 @@ export type ReleaseWarning =
   | { readonly kind: 'OVERLAP_UNDETECTABLE' }
   | { readonly kind: 'LEGACY_EXPOSURE'; readonly group: string }
   | { readonly kind: 'LEDGER_CHANGED'; readonly group: string; readonly years: readonly number[] }
-  | { readonly kind: 'EARLIER_RELEASES'; readonly count: number };
+  | { readonly kind: 'EARLIER_RELEASES'; readonly count: number }
+  | { readonly kind: 'HISTORY_UNVERIFIABLE'; readonly years: readonly number[] };
 export type RefusalReason = 'CONFIG_INVALID' | 'NO_GROUPS' | 'LABELS_UNCONFIRMED' | 'BASIS_LOCKED' | 'LEDGER_FULL';
 export interface ReleaseReport {
   readonly groups: readonly GroupReport[];

@@ -80,7 +80,7 @@ export const scenarioDirection = (deltaPp: number): Direction => (deltaPp === 0 
 // ------------------------------------------------------------------ Graph (src/privacy/graph.ts)
 
 export { ROOT, SEP, edgeKey, graphKey, parseEdge, scenarioNode, yearNode } from './graph';
-import { ROOT, edgeKey, graphKey, parseEdge, scenarioNode, yearNode } from './graph';
+import { ROOT, SEP, edgeKey, graphKey, parseEdge, scenarioNode, yearNode } from './graph';
 
 export { UnionFind } from './graph';
 import { UnionFind } from './graph';
@@ -147,16 +147,36 @@ interface Ctx {
   readonly ledgerNodes: ReadonlyMap<string, string>;
   readonly codes: Readonly<Record<string, string>>;
   readonly scenarios: readonly PScenario[];
+  /**
+   * F-21: EIN Ableitungsgraph für das ganze Projekt mit gemeinsamer Wurzel (Knoten `${graph}|${knoten}`, Wurzel R).
+   * `uf` wächst mit jeder Veröffentlichung dieser Freigabe; `ledgerUf` enthält nur frühere Freigaben (Altlastprüfung).
+   */
+  readonly uf: UnionFind;
+  readonly ledgerUf: UnionFind;
+  /** F-21: gruppenübergreifend geschützte Paare (Knoten im Projektgraphen). */
+  readonly cross: readonly (readonly [string, string])[];
+  /** F-21: Jahre mit nicht mehr überprüfbarer Historie (veröffentlichte Gruppen-Jahre fehlen oder wurden geändert). */
+  readonly staleYears: ReadonlySet<number>;
 }
+
+/** Graph einer Gruppe in dieser Freigabe (gleiche Regel für ausgewählte und nicht ausgewählte Gruppen). */
+function groupGraph(g: PGroup, code: string, x: Pick<Ctx, 'config' | 'ledger' | 'input'>): { view: CohortView; fixedPeriod: { from: number; to: number } | null; graph: string } {
+  const view: CohortView = x.input.mode === 'aggregate' ? 'dynamic' : (own(x.config.views, g.key) ?? 'dynamic');
+  const lock = own(x.ledger.views, g.key);
+  const fixedPeriod = view === 'fixed' ? (lock?.view === 'fixed' ? { from: lock.from!, to: lock.to! } : { from: x.config.from, to: x.config.to }) : null;
+  return { view, fixedPeriod, graph: graphKey(code, view, fixedPeriod) };
+}
+
+/** Knoten im Projektgraphen: die Wurzel ist allen Gruppen gemeinsam (Niveaus sind absolute Werte). */
+const projectNode = (graph: string, node: string): string => (node === ROOT ? ROOT : `${graph}|${node}`);
 
 function processGroup(g: PGroup, x: Ctx): GroupOutcome {
   const { config, ledger, input } = x;
   const code = own(x.codes, g.key)!;
   const label = config.labelMode === 'labels' ? g.label : code;
-  const view: CohortView = input.mode === 'aggregate' ? 'dynamic' : (own(config.views, g.key) ?? 'dynamic');
+  const { view, fixedPeriod, graph } = groupGraph(g, code, x);
   const lock = own(ledger.views, g.key);
-  const fixedPeriod = view === 'fixed' ? (lock?.view === 'fixed' ? { from: lock.from!, to: lock.to! } : { from: config.from, to: config.to }) : null;
-  const graph = graphKey(code, view, fixedPeriod);
+  const N = (n: string): string => projectNode(graph, n);
   const lockViolation = lock !== undefined && (lock.view !== view || (view === 'fixed' && (lock.from !== fixedPeriod!.from || lock.to !== fixedPeriod!.to)));
   const years = range(config.from, config.to);
   const k = config.k;
@@ -265,13 +285,8 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
   }
 
   // ---- Protokoll: Vorbelegung, Fingerabdrücke, Altlasten
-  const uf = new UnionFind();
+  const uf = x.uf;
   const prefix = `${graph}|`;
-  for (const [key] of x.ledgerValues) {
-    if (!key.startsWith(prefix)) continue;
-    const e = parseEdge(key);
-    if (e) uf.union(e.u, e.v);
-  }
   const nodeFp = (node: string): string | null => {
     if (node === ROOT) return null;
     if (node.startsWith('s:')) return scenarioFp.get(node) ?? null;
@@ -310,7 +325,10 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
   }
   const warnings: ReleaseWarning[] = [];
   const compromised = new Set<string>();
-  for (const [u, v] of protectedPairs) if (uf.connected(u, v)) compromised.add(uf.find(u));
+  for (const [u, v] of protectedPairs) if (x.ledgerUf.connected(N(u), N(v))) compromised.add(x.ledgerUf.find(N(u)));
+  // F-21: gruppenübergreifende Paare dieser Gruppe, deren beide Seiten schon durch frühere Freigaben verbunden sind
+  const cross = x.cross.filter(([p, q]) => p.startsWith(prefix) || q.startsWith(prefix));
+  for (const [p, q] of cross) if (x.ledgerUf.connected(p, q)) compromised.add(x.ledgerUf.find(p));
   // P-14: Die Sperre gilt dauerhaft – einmal festgestellt, wird sie im Protokoll vermerkt (ledger.exposed)
   const exposed = compromised.size > 0 || x.ledger.exposed.includes(code);
   if (exposed) warnings.push({ kind: 'LEGACY_EXPOSURE', group: g.key });
@@ -337,25 +355,35 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
       withhold(c.kind, c.from, c.to, 'LEDGER_CHANGED', c.scenario);
       continue;
     }
+    // F-21: Jahre, deren früher veröffentlichte Gruppen-Jahre nicht mehr überprüfbar sind → für alle Gruppen nichts Neues
+    if (x.staleYears.has(c.from) || x.staleYears.has(c.to)) {
+      withhold(c.kind, c.from, c.to, 'HISTORY_UNVERIFIABLE', c.scenario);
+      continue;
+    }
     // P-14 (F-16): Macht ein früherer Stand einen geschützten Wert ableitbar, wird für die GANZE Gruppe nichts Neues
     // freigegeben – auch keine Werte außerhalb der betroffenen Komponente und keine Szenarien.
     if (exposed) {
       withhold(c.kind, c.from, c.to, 'LEDGER_EXPOSURE', c.scenario);
       continue;
     }
-    if (!uf.connected(c.u, c.v)) {
-      const ru = uf.find(c.u);
-      const rv = uf.find(c.v);
-      const violates = protectedPairs.some(([p, q]) => {
+    if (!uf.connected(N(c.u), N(c.v))) {
+      const ru = uf.find(N(c.u));
+      const rv = uf.find(N(c.v));
+      const joins = ([p, q]: readonly [string, string]): boolean => {
         const rp = uf.find(p);
         const rq = uf.find(q);
         return (rp === ru && rq === rv) || (rp === rv && rq === ru);
-      });
-      if (violates) {
+      };
+      if (protectedPairs.some(([p, q]) => joins([N(p), N(q)]))) {
         withhold(c.kind, c.from, c.to, 'COMPLEMENTARY', c.scenario);
         continue;
       }
-      uf.union(c.u, c.v);
+      // F-21: auch Paare anderer Gruppen – über die gemeinsame Wurzel kann jede Veröffentlichung sie verbinden
+      if (x.cross.some(joins)) {
+        withhold(c.kind, c.from, c.to, 'CROSS_GROUP', c.scenario);
+        continue;
+      }
+      uf.union(N(c.u), N(c.v));
     }
     published.set(key, c.value);
     newValues.push({ key, value: c.value });
@@ -406,7 +434,7 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
   const protect: string[] = [];
   for (const [u, v] of primary) {
     const key = edgeKey(graph, u, v);
-    if (!known.has(key) && !uf.connected(u, v) && !protect.includes(key)) protect.push(key);
+    if (!known.has(key) && !uf.connected(N(u), N(v)) && !protect.includes(key)) protect.push(key);
   }
   const anyPublished = published.size > 0;
   const newLock = !lock && anyPublished ? (view === 'fixed' ? { view, from: fixedPeriod!.from, to: fixedPeriod!.to } : { view }) : null;
@@ -439,6 +467,36 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
 
   const codes = assignCodes(ledger.codes, input.groupOrder);
   const eligibleScenarios = input.scenarios.filter((s) => s.ineligible === null && config.scenarios.includes(s.id));
+  // ---- F-21: Projektgraph mit gemeinsamer Wurzel, vorbelegt mit allen früheren Freigaben
+  const ledgerUf = new UnionFind();
+  const uf = new UnionFind();
+  for (const v of ledger.values) {
+    const e = parseEdge(v.key);
+    if (!e) continue;
+    for (const f of [ledgerUf, uf]) f.union(projectNode(e.graph, e.u), projectNode(e.graph, e.v));
+  }
+  const base = { input, config, ledger };
+  const graphOf = new Map(input.groups.map((g) => [g.key, groupGraph(g, own(codes, g.key)!, base).graph]));
+  const cross = input.cross.flatMap((c) => {
+    const ga = graphOf.get(c.a[0]);
+    const gb = graphOf.get(c.b[0]);
+    return ga === undefined || gb === undefined ? [] : [[projectNode(ga, yearNode(c.a[1])), projectNode(gb, yearNode(c.b[1]))] as const];
+  });
+  // ---- F-21: nicht mehr überprüfbare Historie – ein veröffentlichtes Gruppen-Jahr fehlt im Projektbestand oder ist geändert
+  const keyOfCode = new Map(Object.entries(codes).map(([k, c]) => [c, k]));
+  const groupOf = new Map(input.groups.map((g) => [g.key, g]));
+  const staleYears = new Set<number>();
+  for (const n of ledger.nodes) {
+    const bar = n.key.lastIndexOf('|');
+    const graph = n.key.slice(0, bar);
+    const node = n.key.slice(bar + 1);
+    if (!node.startsWith('y:')) continue;
+    const year = Number(node.slice(2));
+    const g = groupOf.get(keyOfCode.get(graph.slice(0, graph.indexOf(SEP))) ?? '');
+    const fix = /fix:(\d{4})-(\d{4})$/.exec(graph);
+    const now = g === undefined ? undefined : fix ? (g.fixed !== null && g.fixed.from === Number(fix[1]) && g.fixed.to === Number(fix[2]) ? g.fixed.years.find((y) => y.year === year)?.fp : undefined) : g.years.find((y) => y.year === year)?.fp;
+    if (now !== n.fp) staleYears.add(year);
+  }
   const x: Ctx = {
     input,
     config,
@@ -446,7 +504,11 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
     ledgerValues: new Map(ledger.values.map((v) => [v.key, v.value])),
     ledgerNodes: new Map(ledger.nodes.map((n) => [n.key, n.fp])),
     codes,
-    scenarios: eligibleScenarios
+    scenarios: eligibleScenarios,
+    uf,
+    ledgerUf,
+    cross,
+    staleYears
   };
   const outcomes = selected.map((key) => processGroup(input.groups.find((g) => g.key === key)!, x));
 
@@ -480,6 +542,7 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
   const warnings: ReleaseWarning[] = [];
   if (input.mode === 'individual' && input.idMode === 'perGroup') warnings.push({ kind: 'OVERLAP_UNDETECTABLE' });
   if (ledger.releases.length > 0) warnings.push({ kind: 'EARLIER_RELEASES', count: ledger.releases.length });
+  if (staleYears.size > 0) warnings.push({ kind: 'HISTORY_UNVERIFIABLE', years: [...staleYears].sort((a, b) => a - b) });
   for (const o of outcomes) warnings.push(...o.warnings);
 
   let views = dict(Object.entries(ledger.views));

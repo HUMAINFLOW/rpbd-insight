@@ -41,6 +41,7 @@ export function loadPrivacyCases(path = new URL('../tests/fixtures/privacy_cases
       idMode: c.mode === 'individual' ? 'global' : null,
       groupOrder: c.groups.map((g) => g.key),
       scenarios: [],
+      cross: [],
       groups: c.groups.map((g) => ({
         key: g.key,
         label: g.label,

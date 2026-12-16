@@ -389,7 +389,9 @@ function ReleaseReportPanel(p: { report: ReleaseReport; labels: Map<string, stri
                       ? tr.t('release.warning.LEDGER_CHANGED', { group: p.labels.get(w.group) ?? w.group, years: w.years.join(', ') })
                       : w.kind === 'LEGACY_EXPOSURE'
                         ? tr.t('release.warning.LEGACY_EXPOSURE', { group: p.labels.get(w.group) ?? w.group })
-                        : tr.t('release.warning.OVERLAP_UNDETECTABLE')}
+                        : w.kind === 'HISTORY_UNVERIFIABLE'
+                          ? tr.t('release.warning.HISTORY_UNVERIFIABLE', { years: w.years.join(', ') })
+                          : tr.t('release.warning.OVERLAP_UNDETECTABLE')}
                 </p>
               </Notice>
             </li>

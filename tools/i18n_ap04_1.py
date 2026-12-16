@@ -36,4 +36,21 @@ AP04_1 = {
     "Wert zu groß für eine exakte Darstellung", "value too large to be shown exactly", "vrijednost je prevelika za točan prikaz",
     "valor demasiado grande para mostrarse con exactitud", "waarde te groot om exact weer te geven",
     "valeur trop grande pour être affichée exactement", "valore troppo grande per essere mostrato esattamente"),
+"release.reason.CROSS_GROUP": (
+    "nahezu gleiche Personen in einer anderen Gruppe", "almost the same people in another group", "gotovo iste osobe u drugoj skupini",
+    "casi las mismas personas en otro grupo", "bijna dezelfde personen in een andere groep",
+    "presque les mêmes personnes dans un autre groupe", "quasi le stesse persone in un altro gruppo"),
+"release.reason.HISTORY_UNVERIFIABLE": (
+    "frühere Freigabe dieses Jahres nicht mehr überprüfbar", "earlier release for this year can no longer be verified",
+    "raniju objavu za ovu godinu više nije moguće provjeriti", "la publicación anterior de este año ya no se puede verificar",
+    "eerdere vrijgave voor dit jaar niet meer controleerbaar", "la publication antérieure de cette année n’est plus vérifiable",
+    "la pubblicazione precedente di quest’anno non è più verificabile"),
+"release.warning.HISTORY_UNVERIFIABLE": (
+    "Früher veröffentlichte Werte der Jahre {years} lassen sich mit den aktuellen Daten nicht mehr überprüfen (Gruppe entfernt oder Daten geändert). Personen könnten zwischen Gruppen verschoben worden sein. Für diese Jahre werden in keiner Gruppe neue Werte freigegeben.",
+    "Values released earlier for {years} can no longer be verified against the current data (group removed or data changed). People may have been moved between groups. No new values are released for these years in any group.",
+    "Ranije objavljene vrijednosti za godine {years} više se ne mogu provjeriti s trenutačnim podacima (skupina uklonjena ili podaci promijenjeni). Osobe su možda premještene između skupina. Za te se godine ni u jednoj skupini ne objavljuju nove vrijednosti.",
+    "Los valores publicados antes para {years} ya no se pueden verificar con los datos actuales (grupo eliminado o datos modificados). Es posible que se hayan trasladado personas entre grupos. Para estos años no se publican valores nuevos en ningún grupo.",
+    "Eerder vrijgegeven waarden voor {years} zijn met de huidige gegevens niet meer te controleren (groep verwijderd of gegevens gewijzigd). Mogelijk zijn personen tussen groepen verplaatst. Voor deze jaren worden in geen enkele groep nieuwe waarden vrijgegeven.",
+    "Les valeurs publiées auparavant pour {years} ne sont plus vérifiables avec les données actuelles (groupe supprimé ou données modifiées). Des personnes ont pu être déplacées entre groupes. Pour ces années, aucune nouvelle valeur n’est publiée, quel que soit le groupe.",
+    "I valori pubblicati in precedenza per {years} non sono più verificabili con i dati attuali (gruppo rimosso o dati modificati). Alcune persone potrebbero essere state spostate tra gruppi. Per questi anni non vengono pubblicati nuovi valori in nessun gruppo."),
 }
