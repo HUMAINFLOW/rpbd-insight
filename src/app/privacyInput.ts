@@ -11,7 +11,7 @@ import { computeGroup, payOf, personKey } from '../engine/analyze';
 import { fixedCohort } from '../engine/cohort';
 import type { GroupMeta, Observation, Project } from '../domain/types';
 import { sha256 } from '../math/sha256';
-import type { Ledger, PFixed, PGroup, PPair, PrivacyInput, PScenario, PYear, ReleaseConfig } from '../privacy/types';
+import type { Ledger, PFixed, PGroup, PPair, PrivacyInput, PScenario, PYear, ReleaseConfig, ScenarioIneligible } from '../privacy/types';
 import type { AggregateRow } from './aggregates';
 import { scenarioResult, scenarioStatus, type SavedScenario } from './scenarios';
 import { toOptions, type AnalysisSettings } from './settings';
@@ -113,11 +113,21 @@ function aggregateGroups(src: PrivacySource): PGroup[] {
   }));
 }
 
+/**
+ * Eignung eines Szenarios für geschützte Ausgaben (Entscheidung E-N7-2): nur Prozentregeln ohne Neueinstellungen mit
+ * aktueller Baseline. Betragsregeln und Neueinstellungen bleiben in Analystenansicht und vertraulichen Ausgaben, weil
+ * sich aus einem bekannten Betrag und der veröffentlichten RPBD vorher/nachher Median und Spannweite zurückrechnen ließen.
+ */
+export function scenarioIneligibility(s: SavedScenario, project: Project | null): ScenarioIneligible | null {
+  if (s.spec.hires.length > 0) return 'HIRES';
+  if (s.spec.groups.some((g) => g.rule.kind === 'absolute')) return 'RULE';
+  return project !== null && scenarioStatus(project, s) === 'current' ? null : 'STALE';
+}
+
 function scenarios(src: PrivacySource, project: Project): PScenario[] {
   const opts = toOptions(src.settings);
   return src.scenarios.map((s) => {
-    const rules = s.spec.groups.map((g) => g.rule);
-    const ineligible = s.spec.hires.length > 0 ? ('HIRES' as const) : rules.some((r) => r.kind === 'absolute') ? ('RULE' as const) : scenarioStatus(project, s) !== 'current' ? ('STALE' as const) : null;
+    const ineligible = scenarioIneligibility(s, project);
     const specHash = sha256(
       JSON.stringify({ y: s.spec.baselineYear, g: s.spec.groups.map((g) => ({ k: g.groupKey, r: g.rule.kind === 'percent' ? g.rule.basisPoints : g.rule.kind === 'absolute' ? String(g.rule.cents) : 0, t: g.rule.kind })), h: s.spec.hires.length, b: src.settings.basis })
     );

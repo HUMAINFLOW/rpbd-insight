@@ -180,7 +180,7 @@ test.describe('RPBD INSIGHT – Interpretation in Analyse und Simulation', () =>
     const w = await open(page);
     await nav(page, 'Methode');
     const idx = page.getByTestId('guide-index');
-    await expect(idx.locator('details.guide-topic')).toHaveCount(28);
+    await expect(idx.locator('details.guide-topic')).toHaveCount(32);
     const rpbd = idx.locator('details[data-topic="rpbd"]');
     await rpbd.locator('summary').click();
     await expect(rpbd).toContainText('RPBD = 27.000 € / 56.000 € = 48,21 %');
@@ -231,7 +231,7 @@ test.describe('Sieben Sprachen – vollständig, ohne Datenverlust, barrierefrei
           expect(await axe(page), `${lang} analysis`).toEqual([]);
         }
         if (r === 'method') {
-          await expect(page.getByTestId('guide-index').locator('details')).toHaveCount(28);
+          await expect(page.getByTestId('guide-index').locator('details')).toHaveCount(32);
           await expect(page.getByTestId('glossary').locator('thead th').first()).toHaveAttribute('lang', lang);
         }
       }

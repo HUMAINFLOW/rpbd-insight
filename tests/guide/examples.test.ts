@@ -31,6 +31,12 @@ const share = (topic: string, key: string): Rational => {
 const expectEq = (a: Rational, b: Rational, what: string): void => expect(eq(a, b), `${what}: ${a.n}/${a.d} ≠ ${b.n}/${b.d}`).toBe(true);
 
 describe('Rechenbeispiele: Engine-Werte = Handrechnung', () => {
+  it('Freigabe: 12 → 13 Personen (ein Zugang): RPBD 22/51 → 30/52, veröffentlicht nur 2026 gerundet 58 %', () => {
+    expectEq(share('release', 'a'), rat(22n, 51n), 'RPBD 2025');
+    expectEq(share('release', 'b'), rat(30n, 52n), 'RPBD 2026');
+    expectEq(share('release', 'delta'), rat(193n, 1326n), 'Δ');
+    expectEq(share('release', 'pub'), rat(58n, 100n), 'veröffentlicht');
+  });
   it('RPBD: 48/52/60/75 Tsd. → Median 56.000, Spannweite 27.000, RPBD 27/56', () => {
     expectEq(euros('rpbd', 'median'), rat(56000n), 'Median');
     expectEq(euros('rpbd', 'range'), rat(27000n), 'Spannweite');

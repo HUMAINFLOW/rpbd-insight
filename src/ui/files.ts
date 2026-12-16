@@ -45,3 +45,43 @@ export function safeFileName(input: string, ext: string): string {
   const name = base === '' ? 'RPBD-Projekt' : base;
   return name.toLowerCase().endsWith(ext) ? name : `${name}${ext}`;
 }
+
+/** Speichert Bytes als Datei (z. B. XLSX, PNG); Blob-URL wird sofort wieder freigegeben. */
+export function downloadBytes(fileName: string, bytes: Uint8Array, mime: string): void {
+  const url = URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: mime }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Rastert ein eigenständiges SVG (ohne externe Verweise) lokal zu PNG: SVG → Blob-URL → Bild → Canvas → PNG.
+ * Der Canvas-Encoder schreibt keine Textmetadaten; die E2E-Prüfung kontrolliert die PNG-Chunks.
+ */
+export async function svgToPng(svg: string, width: number, height: number, scale = 2): Promise<Uint8Array> {
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  try {
+    const img = document.createElement('img');
+    img.width = width;
+    img.height = height;
+    img.src = url;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('png'))), 'image/png'));
+    return new Uint8Array(await blob.arrayBuffer());
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

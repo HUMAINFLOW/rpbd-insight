@@ -15,7 +15,7 @@ export interface HelpTopic {
   /** Vertiefung mit Rechenbeispiel vorhanden. */
   readonly example: boolean;
   /** Rubrik im Guide-Verzeichnis (Methodenseite). */
-  readonly section: 'concepts' | 'charts' | 'data' | 'simulation' | 'interpretation';
+  readonly section: 'concepts' | 'charts' | 'data' | 'simulation' | 'interpretation' | 'outputs';
 }
 
 export const HELP_TOPICS = [
@@ -51,12 +51,17 @@ export const HELP_TOPICS = [
   // Interpretation und Grenzen
   { id: 'insight', status: 'available', example: true, section: 'interpretation' },
   { id: 'limits', status: 'available', example: false, section: 'interpretation' },
-  { id: 'privacy', status: 'available', example: false, section: 'interpretation' }
+  { id: 'privacy', status: 'available', example: false, section: 'interpretation' },
+  // Geschützte Ausgaben (AP04)
+  { id: 'release', status: 'available', example: true, section: 'outputs' },
+  { id: 'communication', status: 'available', example: false, section: 'outputs' },
+  { id: 'reports', status: 'available', example: false, section: 'outputs' },
+  { id: 'advisor', status: 'available', example: false, section: 'outputs' }
 ] as const satisfies readonly HelpTopic[];
 
 export type HelpTopicId = (typeof HELP_TOPICS)[number]['id'];
 
-export const HELP_SECTIONS = ['concepts', 'charts', 'data', 'simulation', 'interpretation'] as const;
+export const HELP_SECTIONS = ['concepts', 'charts', 'data', 'simulation', 'interpretation', 'outputs'] as const;
 
 export const helpTopic = (id: HelpTopicId): HelpTopic => HELP_TOPICS.find((t) => t.id === id)!;
 

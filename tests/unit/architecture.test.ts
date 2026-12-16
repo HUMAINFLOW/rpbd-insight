@@ -7,7 +7,7 @@
  *    insight (Interpretation) → nur math: kennt weder Engine noch App noch UI, sondern nur Fakten.
  *    Die UI greift nie direkt auf die Engine zu, sondern über src/app.
  *  - Laufzeitabhängigkeiten: fflate nur in src/import/zip.ts, preact nur in src/ui.
- *  - Künftige Ausgabemodule (reports, advisor, ui/communication) dürfen nicht aus engine importieren.
+ *  - Geschützte Ausgabemodule (src/protected, src/ui/protected) erhalten nur PrivacySafeResult (AP04, P-09).
  *  - Jeder Code hat DE- und EN-Text (keine hart codierten UI-Texte in der Engine).
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -60,10 +60,13 @@ describe('Architekturregeln', () => {
       engine: ['engine', 'domain', 'math'],
       import: ['import', 'domain', 'math'],
       privacy: ['privacy', 'domain', 'math'],
+      // AP04: neutrales Dokument-/Exportmodell ohne Datenzugriff; geschützte Ausgaben nur aus PrivacySafeResult
+      export: ['export', 'math'],
+      protected: ['protected', 'privacy', 'export', 'math'],
       simulate: ['simulate', 'engine', 'domain', 'math'],
       insight: ['insight', 'math'],
-      app: ['app', 'domain', 'math', 'engine', 'import', 'simulate', 'insight', 'privacy', 'i18n'],
-      ui: ['ui', 'app', 'domain', 'math', 'import', 'privacy', 'i18n'],
+      app: ['app', 'domain', 'math', 'engine', 'import', 'simulate', 'insight', 'privacy', 'export', 'i18n'],
+      ui: ['ui', 'app', 'domain', 'math', 'import', 'privacy', 'export', 'protected', 'i18n'],
       i18n: ['i18n'],
       'index.ts': ['domain', 'math', 'engine', 'import', 'privacy']
     };
@@ -72,7 +75,7 @@ describe('Architekturregeln', () => {
       const from = layer(f.path);
       for (const imp of imports(f.code)) {
         if (!imp.startsWith('.')) {
-          const ok = (imp === 'fflate' && f.path === 'import/zip.ts') || (/^preact(\/hooks)?$/.test(imp) && layer(f.path) === 'ui');
+          const ok = (imp === 'fflate' && (f.path === 'import/zip.ts' || f.path === 'export/table.ts')) || (/^preact(\/hooks)?$/.test(imp) && layer(f.path) === 'ui');
           if (!ok) violations.push(`${f.path} → Paket ${imp}`);
           continue;
         }
@@ -82,10 +85,23 @@ describe('Architekturregeln', () => {
     }
     expect(violations).toEqual([]);
   });
-  it('Ausgabemodule importieren nie aus der Engine (Regel für AP02–AP04 vorbereitet)', () => {
-    const outputs = all.filter((f) => /^(reports|advisor|ui\/communication)\//.test(f.path));
-    const bad = outputs.filter((f) => imports(f.code).some((i) => /\/engine\//.test(i)));
-    expect(bad.map((f) => f.path)).toEqual([]);
+  it('geschützte Ausgabemodule (src/protected, src/ui/protected) sehen nur PrivacySafeResult (P-09, AP04 §3)', () => {
+    // src/protected: nur privacy, export, math (Schichtregel oben). src/ui/protected: zusätzlich nur reine UI-Hilfen ohne
+    // Arbeitsbereich – nie app, engine, simulate, insight, import, domain oder den Anwendungskontext (useApp → ws).
+    const uiProtected = all.filter((f) => f.path.startsWith('ui/protected/'));
+    expect(uiProtected.length).toBeGreaterThan(0);
+    const allowed = /^(\.\.\/\.\.\/(export|protected|privacy)\/|\.\.\/(components\/DocView|format|localizer|translate)$|\.\/)/;
+    const bad = uiProtected.flatMap((f) => imports(f.code).filter((i) => i.startsWith('.') && !allowed.test(i)).map((i) => `${f.path} → ${i}`));
+    expect(bad).toEqual([]);
+    for (const f of [...uiProtected, ...all.filter((x) => x.path.startsWith('protected/'))]) {
+      expect(stripComments(f.code), f.path).not.toMatch(/\buseApp\b|\bWorkspace\b|from '[^']*\/(app|engine|simulate|insight|import)\//);
+      // Keine anderen Datenquellen als PrivacySafeResult
+      expect(stripComments(f.code), f.path).not.toMatch(/\b(Project|Observation|AnalysisView|ReleaseReport|PrivacyInput|Ledger)\b/);
+    }
+  });
+  it('vertrauliche Analystenausgaben entstehen nie aus PrivacySafeResult und geschützte nie aus Analystendaten', () => {
+    const analyst = all.find((f) => f.path === 'app/analystReport.ts')!;
+    expect(stripComments(analyst.code)).not.toMatch(/PrivacySafeResult|from '\.\.\/protected\//);
   });
   it('genau eine Stelle erzeugt ein PrivacySafeResult: der versionierte Filter in privacy/filter.ts (P-09)', () => {
     const creators = all.filter((f) => /as\s+(unknown\s+as\s+)?PrivacySafeResult|:\s*PrivacySafeResult\s*=/.test(stripComments(f.code)));

@@ -6,8 +6,10 @@ import type { Workspace } from '../app/workspace';
 import type { Lang } from './format';
 import type { Translator } from './translate';
 
-export type Route = 'start' | 'overview' | 'data' | 'analysis' | 'simulation' | 'method' | 'settings';
+export type Route = 'start' | 'overview' | 'data' | 'analysis' | 'simulation' | 'reports' | 'advisor' | 'method' | 'settings';
 export type DataTab = 'import' | 'edit' | 'groups' | 'project' | 'aggregate';
+/** Berichte (AP04): Freigabe (vertraulich), Kommunikationsansicht (geschützt), Berichte und Exporte. */
+export type ReportsTab = 'release' | 'communication' | 'reports';
 
 export interface AppState {
   readonly tr: Translator;
@@ -17,7 +19,8 @@ export interface AppState {
   update(f: (w: Workspace) => Workspace): void;
   readonly route: Route;
   readonly dataTab: DataTab;
-  go(r: Route, tab?: DataTab): void;
+  readonly reportsTab: ReportsTab;
+  go(r: Route, tab?: DataTab | ReportsTab): void;
   announce(msg: string): void;
   /** Einzeldaten: vollständige Übersicht; Aggregatmodus: Gruppenansichten ohne Qualitätsbericht. */
   readonly overview: Overview | null;

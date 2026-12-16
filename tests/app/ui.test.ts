@@ -1,5 +1,6 @@
 /** UI-Hilfen ohne DOM: exakte, lokalisierte Formatierung; vollständige DE/EN-Wörterbücher; Version. */
 import { GENERAL, RULES } from '../../src/insight/rules';
+import { WITHHELD_REASONS } from '../../src/privacy/types';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -63,6 +64,11 @@ describe('Lokalisierung (Spez. §5.2, vollständige Übersetzungsdateien)', () =
     const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : /\.tsx?$/.test(f) ? [join(d, f)] : []));
     const code = files(SRC).map((f) => readFileSync(f, 'utf8')).join('\n');
     const used = new Set([...code.matchAll(/\bt\(\s*'([^']+)'/g)].map((m) => m[1]!));
+    // AP04: Nachrichtenschlüssel des Dokumentmodells (msg('…')) in geschützten Ausgaben, Analystenberichten und UI
+    const msgCode = [new URL('../../src/protected', import.meta.url).pathname, new URL('../../src/app', import.meta.url).pathname, SRC].flatMap(files).map((f) => readFileSync(f, 'utf8')).join('\n');
+    // (Prompt-Texte stehen in src/i18n/prompt.<de|en>.json; eigener Test in tests/protected/prompt-catalog.test.ts)
+    for (const m of msgCode.matchAll(/\bmsg\(\s*'([^']+)'/g)) if (!m[1]!.startsWith('prompt.')) used.add(m[1]!);
+    for (const m of msgCode.matchAll(/'((?:protected|pinsight|release|reports|advisor)\.[A-Za-z0-9_.-]+)'/g)) if (m[1]! in de) used.add(m[1]!);
     // Schlüssel in Bedingungsketten (cond ? 'a.b' : cond2 ? 'c.d' : 'e.f') als Zeichenkettenliterale
     for (const m of code.matchAll(/[?:]\s*'([a-z]+(?:\.[A-Za-z0-9_]+)+)'/g)) if (m[1]! in de) used.add(m[1]!);
     const dynamic: Record<string, readonly string[]> = {
@@ -79,7 +85,18 @@ describe('Lokalisierung (Spez. §5.2, vollständige Übersetzungsdateien)', () =
       basisLine: ['dynamic', 'fixed', 'aggregate'],
       'basisLine.indicator': ['original', 'quantile'],
       'sim.direction': ['lower', 'unchanged', 'higher'],
-      'sim.policy': ['block', 'excludeRows']
+      'sim.policy': ['block', 'excludeRows'],
+      // AP04: Einstufung, Richtung und Sicht geschützter Ausgaben (Localizer)
+      'protected.status': ['BELOW_RESOLUTION', 'STABLE', 'CONVERGENCE', 'DIVERGENCE'],
+      'protected.dir': ['BELOW_RESOLUTION', 'LOWER', 'HIGHER'],
+      'protected.view': ['dynamic', 'fixed', 'aggregate'],
+      'release.item': ['level', 'delta', 'scenarioLevel', 'scenarioDelta'],
+      'release.scenario': ['RULE', 'HIRES', 'STALE'],
+      'release.reason': WITHHELD_REASONS,
+      'release.refused': ['CONFIG_INVALID', 'NO_GROUPS', 'LABELS_UNCONFIRMED', 'BASIS_LOCKED', 'LEDGER_FULL'],
+      'release.warning': ['EARLIER_RELEASES', 'LEDGER_CHANGED', 'LEGACY_EXPOSURE', 'OVERLAP_UNDETECTABLE'],
+      'reports.contents': ['overview', 'charts', 'changes', 'interpretation', 'scenarios', 'limitations'],
+      'raw.col': ['group', 'id', 'year', 'base', 'allowance', 'basis', 'n', 'min', 'median', 'max']
     };
     for (const [prefix, values] of Object.entries(dynamic)) for (const v of values) used.add(`${prefix}.${v}`);
     // Hilfethemen (AP03): Schlüssel aus dem Themenregister

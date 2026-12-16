@@ -5,13 +5,15 @@ import { aggregateOverview, buildOverview, type GroupView, type Overview } from 
 import { hasData, initialWorkspace, relabelDemo, type Workspace } from '../app/workspace';
 import { METHOD_VERSIONS } from '../domain/types';
 import { AVAILABLE_LANGS, languageInfo } from '../i18n/languages';
-import { AppContext, type AppState, type DataTab, type Route } from './context';
+import { AppContext, type AppState, type DataTab, type ReportsTab, type Route } from './context';
 import type { Lang } from './format';
 import { initialLang, saveLang } from './prefs';
+import { Advisor } from './screens/Advisor';
 import { Analysis } from './screens/Analysis';
 import { Data } from './screens/Data';
 import { Method } from './screens/Method';
 import { OverviewScreen } from './screens/Overview';
+import { Reports } from './screens/Reports';
 import { Settings } from './screens/Settings';
 import { Simulation } from './screens/Simulation';
 import { Start } from './screens/Start';
@@ -34,6 +36,7 @@ export function App(): JSX.Element {
   const [ws, setWs] = useState<Workspace>(initialWorkspace);
   const [route, setRoute] = useState<Route>('start');
   const [dataTab, setDataTab] = useState<DataTab>('import');
+  const [reportsTab, setReportsTab] = useState<ReportsTab>('release');
   const [live, setLive] = useState('');
   const mainRef = useRef<HTMLElement>(null);
   const routeRef = useRef<Route>('start');
@@ -57,11 +60,12 @@ export function App(): JSX.Element {
     []
   );
 
-  const go = useCallback((r: Route, tab?: DataTab) => {
+  const go = useCallback((r: Route, tab?: DataTab | ReportsTab) => {
     const pageChange = r !== routeRef.current;
     routeRef.current = r;
     setRoute(r);
-    if (tab) setDataTab(tab);
+    if (tab && r === 'reports') setReportsTab(tab as ReportsTab);
+    else if (tab) setDataTab(tab as DataTab);
     if (!pageChange) return; // Tabwechsel innerhalb einer Seite: Fokus bleibt in der Tab-Leiste
     window.scrollTo(0, 0);
     // Seitenwechsel: Fokus auf die neue Seitenüberschrift (Screenreader, Tastatur)
@@ -90,12 +94,14 @@ export function App(): JSX.Element {
   }, [ws.project, ws.aggregates, ws.mode, ws.settings]);
 
   const data = hasData(ws);
-  const state: AppState = { tr, lang, setLang, ws, update, route, dataTab, go, announce, ...derived };
+  const state: AppState = { tr, lang, setLang, ws, update, route, dataTab, reportsTab, go, announce, ...derived };
   const nav: { r: Route; label: string; needsData: boolean }[] = [
     { r: 'overview', label: tr.t('nav.overview'), needsData: true },
     { r: 'data', label: tr.t('nav.data'), needsData: false },
     { r: 'analysis', label: tr.t('nav.analysis'), needsData: true },
     { r: 'simulation', label: tr.t('nav.simulation'), needsData: true },
+    { r: 'reports', label: tr.t('nav.reports'), needsData: true },
+    { r: 'advisor', label: tr.t('nav.advisor'), needsData: true },
     { r: 'method', label: tr.t('nav.method'), needsData: false }
   ];
   const visibleNav = nav.filter((n) => (n.r === 'data' ? ws.mode !== null : !n.needsData || data));
@@ -108,6 +114,10 @@ export function App(): JSX.Element {
         return data ? <Analysis /> : <Start />;
       case 'simulation':
         return data ? <Simulation /> : <Start />;
+      case 'reports':
+        return data ? <Reports /> : <Start />;
+      case 'advisor':
+        return data ? <Advisor /> : <Start />;
       case 'data':
         return ws.mode !== null ? <Data /> : <Start />;
       case 'method':
@@ -170,13 +180,23 @@ export function App(): JSX.Element {
           </div>
         </div>
       </header>
-      {ws.mode !== null && (
-        <div class="confidential" role="note">
+      {ws.mode !== null && route === 'reports' && reportsTab === 'communication' ? (
+        // Geschützte Kommunikationsansicht: sichtbar anders als die vertrauliche Analystenansicht (AP04 §5)
+        <div class="protected-bar" role="note" data-testid="protected-bar">
           <div class="confidential-inner">
-            <span class="conf-label">{tr.t('app.analystView')}</span>
-            <span>{tr.t('app.confidentialNote')}</span>
+            <span class="conf-label">{tr.t('app.protectedView')}</span>
+            <span>{tr.t('app.protectedNote')}</span>
           </div>
         </div>
+      ) : (
+        ws.mode !== null && (
+          <div class="confidential" role="note">
+            <div class="confidential-inner">
+              <span class="conf-label">{tr.t('app.analystView')}</span>
+              <span>{tr.t('app.confidentialNote')}</span>
+            </div>
+          </div>
+        )
       )}
       <main id="main" ref={mainRef} tabIndex={-1}>
         {derived.error && (

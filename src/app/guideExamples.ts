@@ -15,6 +15,11 @@ import { interpret } from '../insight/interpret';
 import type { Comparison } from '../insight/types';
 import { add, div, mul, rat, sub, type Rational } from '../math/rational';
 import { applyRule } from '../simulate/validate';
+import { createRelease } from '../privacy/filter';
+import { emptyLedger } from '../privacy/ledger';
+import type { ReleaseConfig } from '../privacy/types';
+import { buildPrivacyInput } from './privacyInput';
+import { DEFAULT_SETTINGS } from './settings';
 
 /** Darstellungsart eines Beispielwerts; die Oberfläche formatiert sprachgerecht. */
 export type ExampleParam =
@@ -256,6 +261,24 @@ const EXAMPLES: Readonly<Record<string, () => ExampleParams>> = {
       n: { t: 'int', v: 2 },
       minN: { t: 'int', v: 10 }
     };
+  },
+  /** Freigabe (AP04): 12 Personen, im Folgejahr 13 mit genau einem Zugang – über den Privacy-Filter gerechnet. */
+  release: () => {
+    const base = Array.from({ length: 12 }, (_, i) => 40000 + i * 2000);
+    const o = [...obs(2025, base), ...obs(2026, [...base, 70000])];
+    const p = project(o);
+    const src = { mode: 'individual' as const, project: p, aggregates: [], settings: { ...DEFAULT_SETTINGS, basis: 'BASE' as const }, scenarios: [] };
+    const cfg: ReleaseConfig = { k: 10, epsilonPp: 1, from: 2025, to: 2026, groups: ['g'], views: {}, labelMode: 'codes', labelsConfirmed: false, aggregateConfirmed: [], scenarios: [] };
+    const out = createRelease(buildPrivacyInput(src, cfg, emptyLedger()), cfg, emptyLedger());
+    if (!out.ok) throw new Error('guide example release: refused');
+    const g = out.result.groups[0]!;
+    const l26 = g.levels.find((l) => l.year === 2026)!.value;
+    const l25 = g.levels.find((l) => l.year === 2025)!.value;
+    const d = g.deltas.find((x) => x.from === 2025 && x.to === 2026)!.value;
+    if (l26.s !== 'released' || l25.s !== 'withheld' || d.s !== 'withheld') throw new Error('guide example release: unexpected result');
+    const y1 = computeYear(2025, o.filter((x) => x.year === 2025), OPTS, 'global').result;
+    const y2 = computeYear(2026, o.filter((x) => x.year === 2026), OPTS, 'global').result;
+    return { n1: { t: 'int', v: 12 }, n2: { t: 'int', v: 13 }, a: pct(must(y1.rpbd)), b: pct(must(y2.rpbd)), delta: pp(sub(must(y2.rpbd), must(y1.rpbd))), pub: pct(rat(BigInt(l26.v), 100n), 0), k: { t: 'int', v: 10 } };
   }
 };
 

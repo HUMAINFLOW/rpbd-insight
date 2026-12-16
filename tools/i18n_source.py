@@ -1,6 +1,7 @@
 # Quelle der UI-Texte (DE/EN). Erzeugt src/i18n/ui.de.json und ui.en.json mit identischen Schlüsseln.
 # Ausführen: python3 tools/i18n_source.py
-import json, os
+import json
+import sys, os
 T = {
 # App
 "app.documentTitle": ("RPBD INSIGHT – Spreizung von Vergütungsbändern", "RPBD INSIGHT – pay band spread"),
@@ -722,6 +723,24 @@ T = {
 "insight.G-HYP": ("Beobachtungen und rechnerische Zusammenhänge folgen aus den Daten. Mögliche Erklärungen sind Hypothesen, die mit Wissen über die Organisation zu prüfen sind – keine nachgewiesenen Ursachen.", "Observations and arithmetic relationships follow from the data. Possible explanations are hypotheses to be checked with knowledge of the organisation – not proven causes."),
 "insight.G-SCEN": ("Szenarien sind hypothetisch: Sie zeigen, wie sich die Kennzahlen unter angenommenen Änderungen verhalten würden. Sie sind keine Empfehlung für einzelne Gehälter.", "Scenarios are hypothetical: they show how the measures would behave under assumed changes. They are not a recommendation for individual salaries."),
 }
+# AP04: Texte aller sieben Sprachen aus tools/i18n_ap04.py (eine Quelle je Schlüssel)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from i18n_ap04 import AP04, LANGS as AP04_LANGS  # noqa: E402
+from i18n_ap04_ui import AP04_UI, OVERRIDE as AP04_OVERRIDE  # noqa: E402
+for _k in AP04_UI:
+    if _k in AP04:
+        raise SystemExit(f'AP04-Schlüssel doppelt: {_k}')
+AP04 = {**AP04, **AP04_UI}
+for _k, _v in AP04_OVERRIDE.items():
+    if _k not in T:
+        raise SystemExit(f'AP04-Ersetzung ohne bestehenden Schlüssel: {_k}')
+    T[_k] = (_v[0], _v[1])
+for _k, _v in AP04.items():
+    if _k in T:
+        raise SystemExit(f'AP04-Schlüssel doppelt: {_k}')
+    if len(_v) != len(AP04_LANGS):
+        raise SystemExit(f'AP04-Schlüssel {_k}: {len(_v)} statt {len(AP04_LANGS)} Sprachen')
+    T[_k] = (_v[0], _v[1])
 base = os.path.join(os.path.dirname(__file__), '..', 'src', 'i18n')
 for i, lang in enumerate(('de', 'en')):
     with open(os.path.join(base, f'ui.{lang}.json'), 'w', encoding='utf-8') as f:
@@ -766,6 +785,12 @@ UI_EN = {k: v[1] for k, v in T.items()}
 CODES_EN = json.load(open(os.path.join(base, 'codes.en.json'), encoding='utf-8'))
 for lang in ('hr', 'es', 'nl', 'fr', 'it'):
     ui = read_tsv(glob.glob(os.path.join(SRC, f'ui.{lang}*.tsv')))
+    for _k, _v in AP04.items():
+        if _k in ui:
+            raise SystemExit(f'{lang}: AP04-Schlüssel {_k} auch in TSV')
+        ui[_k] = _v[AP04_LANGS.index(lang)]
+    for _k, _v in AP04_OVERRIDE.items():
+        ui[_k] = _v[AP04_LANGS.index(lang)]
     codes = read_tsv(glob.glob(os.path.join(SRC, f'codes.{lang}.tsv')))
     if not ui and not codes:
         print(f'{lang}: noch keine Quelle'); continue
