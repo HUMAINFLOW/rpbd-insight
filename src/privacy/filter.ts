@@ -8,8 +8,9 @@
  * Unterdrückte Werte werden als geschützte Kanten geführt; keine Veröffentlichung darf ihre Endpunkte verbinden –
  * weder innerhalb einer Freigabe noch zusammen mit allen früheren Freigaben des Protokolls.
  *
- * Reihenfolge der Kandidaten (reproduziert P-10 „älteres Segment unterdrückt, jüngstes sichtbar“): zuerst benachbarte Δ,
- * dann Intervall-Δ (kürzere zuerst), dann Niveaus vom jüngsten zum ältesten Jahr, dann Szenario-Δ und -Niveaus.
+ * Reihenfolge der Kandidaten (reproduziert P-10 „älteres Segment unterdrückt, jüngstes sichtbar“): zuerst benachbarte Δ
+ * vom jüngsten zum ältesten Jahrespaar, dann Intervall-Δ (kürzere zuerst, jeweils jüngere zuerst), dann Niveaus vom
+ * jüngsten zum ältesten Jahr, dann Szenario-Δ und -Niveaus.
  * Jeder Kandidat, der ein geschütztes Paar verbinden würde, wird ergänzend unterdrückt (COMPLEMENTARY).
  */
 import { METHOD_VERSIONS } from '../domain/types';
@@ -243,7 +244,8 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
         if (fa.exists && fb.exists) primary.push([yearNode(a), yearNode(b)]);
       } else {
         const adjacent = j === i + 1;
-        cands.push({ kind: 'delta', u: yearNode(a), v: yearNode(b), value: roundPercent(sub(fb.rpbd!, fa.rpbd!)), from: a, to: b, rank: (adjacent ? 0 : 1_000 * (b - a)) + (a - 2000) });
+        // jüngere Veränderungen zuerst (P-10: das jüngste Segment bleibt sichtbar), kürzere Intervalle vor längeren
+        cands.push({ kind: 'delta', u: yearNode(a), v: yearNode(b), value: roundPercent(sub(fb.rpbd!, fa.rpbd!)), from: a, to: b, rank: (adjacent ? 0 : 1_000 * (b - a)) + (2200 - b) });
       }
     }
   }

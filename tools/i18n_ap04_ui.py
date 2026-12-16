@@ -402,6 +402,11 @@ AP04_UI = {
 "advisor.copied": ("Prompt in die Zwischenablage kopiert.", "Prompt copied to the clipboard.", "Upit kopiran u međuspremnik.", "Prompt copiado al portapapeles.", "Prompt naar het klembord gekopieerd.", "Prompt copié dans le presse-papiers.", "Prompt copiato negli appunti."),
 "advisor.copyManual": ("Zwischenablage nicht verfügbar: Text ist markiert und kann manuell kopiert werden.", "Clipboard not available: the text is selected and can be copied manually.", "Međuspremnik nije dostupan: tekst je označen i može se kopirati ručno.", "Portapapeles no disponible: el texto está seleccionado y puede copiarse manualmente.", "Klembord niet beschikbaar: de tekst is geselecteerd en kan handmatig worden gekopieerd.", "Presse-papiers indisponible : le texte est sélectionné et peut être copié manuellement.", "Appunti non disponibili: il testo è selezionato e può essere copiato manualmente."),
 
+# ---------------------------------------------------------------- Methode: Versionen
+"method.versions.filter": ("Privacy-Filter", "Privacy filter", "Filtar privatnosti", "Filtro de privacidad", "Privacyfilter", "Filtre de confidentialité", "Filtro privacy"),
+"method.versions.protectedInsight": ("Interpretationsregeln (geschützt)", "Interpretation rules (protected)", "Pravila tumačenja (zaštićeno)", "Reglas de interpretación (protegidas)", "Interpretatieregels (beschermd)", "Règles d’interprétation (protégées)", "Regole di interpretazione (protette)"),
+"method.versions.prompt": ("KI-Prompt", "AI prompt", "AI upit", "Prompt de IA", "AI-prompt", "Prompt d’IA", "Prompt IA"),
+
 # ---------------------------------------------------------------- Guide
 "method.guide.section.outputs": ("Freigabe, Berichte und AI Advisor", "Release, reports and AI Advisor", "Objava, izvješća i AI Advisor", "Publicación, informes y AI Advisor", "Vrijgave, rapporten en AI Advisor", "Publication, rapports et AI Advisor", "Pubblicazione, report e AI Advisor"),
 "help.release.title": ("Freigabe und Datenschutzregeln", "Release and privacy rules", "Objava i pravila zaštite podataka", "Publicación y reglas de privacidad", "Vrijgave en privacyregels", "Publication et règles de confidentialité", "Pubblicazione e regole sulla privacy"),

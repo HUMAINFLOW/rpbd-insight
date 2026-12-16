@@ -5,7 +5,9 @@ import { METHOD_VERSIONS, PROJECT_SCHEMA } from '../../domain/types';
 import { GLOSSARY, GLOSSARY_VERSION } from '../../i18n/glossary';
 import { LANGUAGES } from '../../i18n/languages';
 import { rat } from '../../math/rational';
-import { PRIVACY_POLICY_ID } from '../../privacy/types';
+import { PRIVACY_FILTER_VERSION, PRIVACY_POLICY_ID } from '../../privacy/types';
+import { PROTECTED_INSIGHT_VERSION } from '../../protected/insight';
+import { PROMPT_VERSION } from '../../protected/prompt';
 import { exampleText } from '../guideText';
 import { TableScroll } from '../components/ui';
 import { useApp } from '../context';
@@ -175,8 +177,20 @@ export function Method(): JSX.Element {
                   <td>{PRIVACY_POLICY_ID}</td>
                 </tr>
                 <tr>
+                  <th scope="row">{tr.t('method.versions.filter')}</th>
+                  <td>{PRIVACY_FILTER_VERSION}</td>
+                </tr>
+                <tr>
                   <th scope="row">{tr.t('method.versions.insight')}</th>
                   <td>{INSIGHT_RULES_VERSION}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{tr.t('method.versions.protectedInsight')}</th>
+                  <td>{PROTECTED_INSIGHT_VERSION}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{tr.t('method.versions.prompt')}</th>
+                  <td>{PROMPT_VERSION}</td>
                 </tr>
                 <tr>
                   <th scope="row">{tr.t('method.versions.glossary')}</th>

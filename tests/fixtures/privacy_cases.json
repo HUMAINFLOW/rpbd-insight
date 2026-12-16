@@ -1,0 +1,921 @@
+{
+ "version": "PRIV-FILTER-1",
+ "description": "Synthetische Fälle des Privacy-Filters (Policy v1.2, N7). Eingabe auf Ebene des Faktenmodells (PrivacyInput), Brüche als Zähler/Nenner. Erwartungen von Hand aus den Regeln P-01 bis P-12 und der Kandidatenreihenfolge hergeleitet.",
+ "cases": [
+  {
+   "id": "Q01",
+   "title": "P-01: Vorjahr n = 9 → Niveau und Δ unterdrückt, Endjahr n = 10 freigegeben",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2025,
+       "n": 9,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 10,
+       "rpbd": "31/100",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2025,
+       "to": 2026,
+       "joined": 1,
+       "left": 0
+      }
+     ],
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2025,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2025": "W",
+      "2026": 31
+     },
+     "deltas": {
+      "2025-2026": "W"
+     }
+    }
+   }
+  },
+  {
+   "id": "Q02",
+   "title": "P-03: ein Zugang → Δ unterdrückt; P-10: älteres Niveau ergänzend unterdrückt",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2025,
+       "n": 12,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 13,
+       "rpbd": "1/3",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2025,
+       "to": 2026,
+       "joined": 1,
+       "left": 0
+      }
+     ],
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2025,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2025": "W",
+      "2026": 33
+     },
+     "deltas": {
+      "2025-2026": "W"
+     }
+    }
+   }
+  },
+  {
+   "id": "Q03",
+   "title": "drei Zugänge → alles freigegeben; Δ aus ungerundeten Werten (3,33 Pp → 3), Divergenz",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2025,
+       "n": 12,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 15,
+       "rpbd": "1/3",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2025,
+       "to": 2026,
+       "joined": 3,
+       "left": 0
+      }
+     ],
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2025,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2025": 30,
+      "2026": 33
+     },
+     "deltas": {
+      "2025-2026": [
+       3,
+       "DIVERGENCE"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "Q04",
+   "title": "Rundung kaufmännisch: 12,5 % → 13; Δ 0,55 Pp → 1 Pp, bei ε = 1 stabil",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2025,
+       "n": 12,
+       "rpbd": "1/8",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 12,
+       "rpbd": "261/2000",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2025,
+       "to": 2026,
+       "joined": 0,
+       "left": 0
+      }
+     ],
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2025,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2025": 13,
+      "2026": 13
+     },
+     "deltas": {
+      "2025-2026": [
+       1,
+       "STABLE"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "Q05",
+   "title": "P-06: Strukturbruch → Δ unterdrückt, älteres Niveau ergänzend unterdrückt",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [
+      2026
+     ],
+     "years": [
+      {
+       "year": 2025,
+       "n": 12,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 12,
+       "rpbd": "1/4",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2025,
+       "to": 2026,
+       "joined": 0,
+       "left": 0
+      }
+     ],
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2025,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2025": "W",
+      "2026": 25
+     },
+     "deltas": {
+      "2025-2026": "W"
+     }
+    }
+   }
+  },
+  {
+   "id": "Q06",
+   "title": "P-07: Aggregat ohne Bestätigung → keine Δ, nur das jüngste Niveau",
+   "mode": "aggregate",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2024,
+       "n": 20,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2025,
+       "n": 20,
+       "rpbd": "7/20",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 20,
+       "rpbd": "2/5",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": null,
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2024,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2024": "W",
+      "2025": "W",
+      "2026": 40
+     },
+     "deltas": {
+      "2024-2025": "W",
+      "2024-2026": "W",
+      "2025-2026": "W"
+     }
+    }
+   }
+  },
+  {
+   "id": "Q07",
+   "title": "P-07: Aggregat mit Bestätigung → Niveaus und Δ freigegeben",
+   "mode": "aggregate",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2024,
+       "n": 20,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2025,
+       "n": 20,
+       "rpbd": "7/20",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 20,
+       "rpbd": "2/5",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": null,
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2024,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": [
+     "A"
+    ]
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2024": 30,
+      "2025": 35,
+      "2026": 40
+     },
+     "deltas": {
+      "2024-2025": [
+       5,
+       "DIVERGENCE"
+      ],
+      "2024-2026": [
+       10,
+       "DIVERGENCE"
+      ],
+      "2025-2026": [
+       5,
+       "DIVERGENCE"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "Q08",
+   "title": "P-10: zwei Segmente – Δ innerhalb der Segmente, Niveaus nur im jüngsten, kein Δ über die Lücke",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2022,
+       "n": 15,
+       "rpbd": "1/5",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2023,
+       "n": 15,
+       "rpbd": "21/100",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2024,
+       "n": 15,
+       "rpbd": "1/4",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2025,
+       "n": 15,
+       "rpbd": "13/50",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2022,
+       "to": 2023,
+       "joined": 0,
+       "left": 0
+      },
+      {
+       "from": 2023,
+       "to": 2024,
+       "joined": 1,
+       "left": 0
+      },
+      {
+       "from": 2022,
+       "to": 2024,
+       "joined": 1,
+       "left": 0
+      },
+      {
+       "from": 2024,
+       "to": 2025,
+       "joined": 0,
+       "left": 0
+      },
+      {
+       "from": 2022,
+       "to": 2025,
+       "joined": 1,
+       "left": 0
+      },
+      {
+       "from": 2023,
+       "to": 2025,
+       "joined": 1,
+       "left": 0
+      }
+     ],
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2022,
+    "to": 2025,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2022": "W",
+      "2023": "W",
+      "2024": 25,
+      "2025": 26
+     },
+     "deltas": {
+      "2022-2023": [
+       1,
+       "STABLE"
+      ],
+      "2022-2024": "W",
+      "2022-2025": "W",
+      "2023-2024": "W",
+      "2023-2025": "W",
+      "2024-2025": [
+       1,
+       "STABLE"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "Q09",
+   "title": "fehlendes Jahr: Intervall-Δ über die Lücke freigegeben, Werte des fehlenden Jahres nicht",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2024,
+       "n": 12,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 12,
+       "rpbd": "7/20",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2024,
+       "to": 2026,
+       "joined": 0,
+       "left": 0
+      }
+     ],
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2024,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2024": 30,
+      "2025": "W",
+      "2026": 35
+     },
+     "deltas": {
+      "2024-2025": "W",
+      "2024-2026": [
+       5,
+       "DIVERGENCE"
+      ],
+      "2025-2026": "W"
+     }
+    }
+   }
+  },
+  {
+   "id": "Q10",
+   "title": "feste Kohorte (10 Mitglieder): Niveaus und Δ, keine Zusammensetzungsregel",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2025,
+       "n": 13,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 14,
+       "rpbd": "1/3",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2025,
+       "to": 2026,
+       "joined": 1,
+       "left": 0
+      }
+     ],
+     "fixed": {
+      "from": 2025,
+      "to": 2026,
+      "members": 10,
+      "years": [
+       {
+        "year": 2025,
+        "rpbd": "1/5",
+        "outside": 3,
+        "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "year": 2026,
+        "rpbd": "11/50",
+        "outside": 4,
+        "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2025,
+    "to": 2026,
+    "views": {
+     "A": "fixed"
+    },
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2025": 20,
+      "2026": 22
+     },
+     "deltas": {
+      "2025-2026": [
+       2,
+       "DIVERGENCE"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "Q11",
+   "title": "Spez. P02: feste Kohorte mit 8 Mitgliedern (dynamisch 12) → alle Werte der festen Sicht unterdrückt",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2025,
+       "n": 12,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 12,
+       "rpbd": "1/3",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2025,
+       "to": 2026,
+       "joined": 0,
+       "left": 0
+      }
+     ],
+     "fixed": {
+      "from": 2025,
+      "to": 2026,
+      "members": 8,
+      "years": [
+       {
+        "year": 2025,
+        "rpbd": "1/5",
+        "outside": 4,
+        "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "year": 2026,
+        "rpbd": "11/50",
+        "outside": 4,
+        "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2025,
+    "to": 2026,
+    "views": {
+     "A": "fixed"
+    },
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2025": "W",
+      "2026": "W"
+     },
+     "deltas": {
+      "2025-2026": "W"
+     }
+    }
+   }
+  },
+  {
+   "id": "Q12",
+   "title": "ε = 0, Δ 0,4 Pp → gerundet 0: unterhalb der Auflösung (nie „0“)",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2025,
+       "n": 12,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 12,
+       "rpbd": "76/250",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2025,
+       "to": 2026,
+       "joined": 0,
+       "left": 0
+      }
+     ],
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 0,
+    "from": 2025,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2025": 30,
+      "2026": 30
+     },
+     "deltas": {
+      "2025-2026": [
+       0,
+       "BELOW_RESOLUTION"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "Q13",
+   "title": "k = 12: n = 11 unterdrückt, n = 12 freigegeben; zwei Gruppen unabhängig",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2026,
+       "n": 11,
+       "rpbd": "1/2",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [],
+     "fixed": null
+    },
+    {
+     "key": "B",
+     "label": "B",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2026,
+       "n": 12,
+       "rpbd": "1/2",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [],
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 12,
+    "epsilonPp": 1,
+    "from": 2026,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2026": "W"
+     },
+     "deltas": {}
+    },
+    "B": {
+     "levels": {
+      "2026": 50
+     },
+     "deltas": {}
+    }
+   }
+  },
+  {
+   "id": "Q14",
+   "title": "zwei Wechsel über zwei Jahre: dieses Intervall geschützt; die jüngere Vorjahresveränderung bleibt sichtbar (P-10)",
+   "mode": "individual",
+   "groups": [
+    {
+     "key": "A",
+     "label": "A",
+     "breaks": [],
+     "years": [
+      {
+       "year": 2024,
+       "n": 14,
+       "rpbd": "3/10",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2025,
+       "n": 14,
+       "rpbd": "31/100",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+       "year": 2026,
+       "n": 14,
+       "rpbd": "8/25",
+       "fp": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     ],
+     "pairs": [
+      {
+       "from": 2024,
+       "to": 2025,
+       "joined": 3,
+       "left": 3
+      },
+      {
+       "from": 2025,
+       "to": 2026,
+       "joined": 3,
+       "left": 3
+      },
+      {
+       "from": 2024,
+       "to": 2026,
+       "joined": 2,
+       "left": 2
+      }
+     ],
+     "fixed": null
+    }
+   ],
+   "config": {
+    "k": 10,
+    "epsilonPp": 1,
+    "from": 2024,
+    "to": 2026,
+    "views": {},
+    "aggregateConfirmed": []
+   },
+   "expected": {
+    "A": {
+     "levels": {
+      "2024": "W",
+      "2025": 31,
+      "2026": 32
+     },
+     "deltas": {
+      "2024-2025": "W",
+      "2024-2026": "W",
+      "2025-2026": [
+       1,
+       "STABLE"
+      ]
+     }
+    }
+   }
+  }
+ ]
+}
