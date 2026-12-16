@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import type { Observation, Project } from '../../src/domain/types';
 import { deltaStatus, parseEdge } from '../../src/privacy/filter';
 import { emptyLedger } from '../../src/privacy/ledger';
+import { own } from '../../src/math/dict';
 import type { Ledger, PrivacySafeResult, ReleaseConfig } from '../../src/privacy/types';
 import { config, connectedBfs, publishedEdges, release, source } from './helpers';
 
@@ -186,6 +187,13 @@ describe('N2.5 – Eigenschaften über zufällige Projekte und Freigabefolgen', 
               return;
             }
             checkRelease(c, cfg, out.result, out.ledger);
+            // P-14 (F-16): nach LEGACY_EXPOSURE wird für die Gruppe nichts Neues freigegeben
+            const before = new Set(ledger.values.map((v) => v.key));
+            for (const w of out.report.warnings) {
+              if (w.kind !== 'LEGACY_EXPOSURE') continue;
+              const code = own(out.ledger.codes, w.group)!;
+              expect(out.ledger.values.filter((v) => !before.has(v.key) && v.key.startsWith(`${code}\u001f`)), `neue Werte trotz Altlast ${code}`).toEqual([]);
+            }
             ledger = out.ledger;
             c = mutate(c, step + 1);
           }

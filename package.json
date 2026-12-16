@@ -1,8 +1,8 @@
 {
   "name": "rpbd-insight",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
-  "description": "RPBD INSIGHT – lokale Analyse, Simulation und geschützte Berichte zur Relative Pay Band Development (AP04)",
+  "description": "RPBD INSIGHT – lokale Analyse, Simulation und geschützte Berichte zur Relative Pay Band Development (AP04.1)",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"

@@ -75,7 +75,7 @@ test.describe('AP04 – Freigabe und geschützte Kommunikationsansicht', () => {
     const view = page.getByTestId('communication-view');
     await expect(view).toContainText('keine Rollen- oder Zugriffsgrenze');
     await expect(view).toContainText('nicht freigegeben');
-    await expect(view).toContainText('PRIV-POLICY-1.2');
+    await expect(view).toContainText('PRIV-POLICY-1.3');
     const text = await view.innerText();
     for (const s of DEMO_SECRETS) expect(text, s).not.toContain(s);
     // Rundung und unbedingte Hinweise mit festem Wortlaut
