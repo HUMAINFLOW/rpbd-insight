@@ -26,7 +26,8 @@ export const K_MAX = 1000;
 export const EPSILON_PP_MAX = 100;
 /** Auflösung der Veröffentlichung (P-12): RPBD auf 1 %, Δ auf 1 Pp. */
 export const RESOLUTION = Object.freeze({ levelPercent: 1, deltaPp: 1 } as const);
-export const LEDGER_VERSION = 1 as const;
+/** 2 seit AP04.1 (Prüfsumme, Migrationsvermerk); Version 1 nur aus Projektdateien der Formatversion 3. */
+export const LEDGER_VERSION = 2 as const;
 /** Längster Freigabezeitraum in Jahren (Δ für alle Jahrespaare: höchstens 45 je Gruppe). */
 export const RELEASE_MAX_YEARS = 10;
 /** Grenzen des Freigabeprotokolls: zentral in src/domain/limits.ts (F-07: speicher- und wieder öffnungsfähig). */
@@ -116,7 +117,8 @@ export interface ReleaseConfig {
   readonly groups: readonly string[];
   readonly views: Readonly<Record<string, CohortView>>;
   readonly labelMode: LabelMode;
-  readonly labelsConfirmed: boolean;
+  /** F-20: Prüfsumme der bestätigten Bezeichnungen (labelDigest); null = nicht bestätigt. Gilt nur für genau diese Bezeichnungen. */
+  readonly labelsConfirmed: string | null;
   /** Aggregatmodus: Gruppen mit bestätigter Vergleichbarkeit und Gruppengröße (P-07). */
   readonly aggregateConfirmed: readonly string[];
   readonly scenarios: readonly string[];
@@ -163,6 +165,8 @@ export interface Ledger {
   readonly nodes: readonly LedgerNode[];
   /** Kanten, deren Wert unterdrückt wurde und die nie ableitbar werden dürfen (alle Freigaben). */
   readonly protected: readonly string[];
+  /** F-15: Formatversion (1 oder 2), aus der das Projekt ohne Freigabehistorie übernommen wurde; sonst null. */
+  readonly migratedFrom: number | null;
 }
 
 // ------------------------------------------------------------------ Ergebnis (einziges Datenobjekt geschützter Ausgaben)
@@ -237,7 +241,8 @@ export type WithheldReason =
   | 'FIXED_NOT_AVAILABLE'
   | 'LEDGER_VIEW'
   | 'LEDGER_CHANGED'
-  | 'LEDGER_EXPOSURE';
+  | 'LEDGER_EXPOSURE'
+  | 'VALUE_RANGE';
 
 export const WITHHELD_REASONS: readonly WithheldReason[] = [
   'NOT_AVAILABLE',
@@ -250,8 +255,16 @@ export const WITHHELD_REASONS: readonly WithheldReason[] = [
   'FIXED_NOT_AVAILABLE',
   'LEDGER_VIEW',
   'LEDGER_CHANGED',
-  'LEDGER_EXPOSURE'
+  'LEDGER_EXPOSURE',
+  'VALUE_RANGE'
 ];
+
+/**
+ * F-19: größter Betrag eines veröffentlichten gerundeten Werts (ganze Prozent bzw. Pp). Bis hier ist jeder Wert als
+ * JavaScript-Zahl exakt; größere Werte werden nicht gerundet oder begrenzt, sondern mit VALUE_RANGE zurückgehalten.
+ * Gilt gleichermaßen für Filter, Ergebnisobjekt, Anzeige, Exporte und Projektdatei.
+ */
+export const RELEASE_VALUE_MAX = Number.MAX_SAFE_INTEGER;
 
 export interface WithheldItem {
   readonly kind: 'level' | 'delta' | 'scenarioLevel' | 'scenarioDelta';

@@ -5,6 +5,7 @@
  * gekennzeichnet – im Text, in Spaltenköpfen und grafisch durch Schraffur (nicht nur über Farbe).
  * Keine Empfehlung, keine Bewertung: eine sinkende RPBD wird nicht als mehr Gerechtigkeit dargestellt.
  */
+import { dict, own, withEntry } from '../../math/dict';
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
@@ -113,7 +114,7 @@ function parseRule(f: RuleForm): AdjustmentRule | ImportCode {
 function specOf(f: Form): { spec: ScenarioSpec; errors: Errors } {
   const errors: Record<string, ImportCode> = {};
   const groups = f.groups.map((g) => {
-    const src = f.mode === 'uniform' ? f.uniform : (f.perGroup[g] ?? { kind: 'none', value: fieldOf('', f.uniform.value.lang) });
+    const src = f.mode === 'uniform' ? f.uniform : (own(f.perGroup, g) ?? { kind: 'none', value: fieldOf('', f.uniform.value.lang) });
     const r = parseRule(src);
     if (typeof r === 'string') errors[f.mode === 'uniform' ? 'rule:uniform' : `rule:${g}`] = r;
     return { groupKey: g, rule: typeof r === 'string' ? ({ kind: 'none' } as const) : r };
@@ -448,7 +449,7 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
                     onChange={(e) => {
                       const on = (e.currentTarget as HTMLInputElement).checked;
                       const gs = on ? groups.filter((x) => x.key === g.key || form.groups.includes(x.key)).map((x) => x.key) : form.groups.filter((k) => k !== g.key);
-                      change({ ...form, groups: gs, perGroup: { ...form.perGroup, [g.key]: form.perGroup[g.key] ?? { kind: 'none', value: fieldOf('', lang) } } });
+                      change({ ...form, groups: gs, perGroup: withEntry(form.perGroup, g.key, own(form.perGroup, g.key) ?? { kind: 'none', value: fieldOf('', lang) }) });
                     }}
                   />
                   <Swatch slot={slotOf(g.key)} />
@@ -484,7 +485,7 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
                 { value: 'uniform', label: tr.t('sim.mode.uniform') },
                 { value: 'perGroup', label: tr.t('sim.mode.perGroup') }
               ]}
-              onChange={(m) => change({ ...form, mode: m, perGroup: m === 'perGroup' ? Object.fromEntries(form.groups.map((g) => [g, form.perGroup[g]?.kind && form.perGroup[g]!.kind !== 'none' ? form.perGroup[g]! : form.uniform])) : form.perGroup })}
+              onChange={(m) => change({ ...form, mode: m, perGroup: m === 'perGroup' ? dict(form.groups.map((g) => [g, own(form.perGroup, g)?.kind && own(form.perGroup, g)!.kind !== 'none' ? own(form.perGroup, g)! : form.uniform])) : form.perGroup })}
             />
             {form.mode === 'uniform' ? (
               ruleEditor('uniform', form.uniform, (r) => change({ ...form, uniform: r }), tr.t('sim.rule.allSelected', { n: form.groups.length }))
@@ -496,7 +497,7 @@ function DraftEditor(p: { draft: ScenarioDraft; onSaved(id: string): void }): JS
                       <Swatch slot={slotOf(g)} />
                       {groupOf(g)?.label ?? g}
                     </p>
-                    {ruleEditor(g, form.perGroup[g] ?? { kind: 'none', value: fieldOf('', lang) }, (r) => change({ ...form, perGroup: { ...form.perGroup, [g]: r } }), tr.t('sim.rule.forGroup', { group: groupOf(g)?.label ?? g }))}
+                    {ruleEditor(g, own(form.perGroup, g) ?? { kind: 'none', value: fieldOf('', lang) }, (r) => change({ ...form, perGroup: withEntry(form.perGroup, g, r) }), tr.t('sim.rule.forGroup', { group: groupOf(g)?.label ?? g }))}
                   </div>
                 ))}
               </div>

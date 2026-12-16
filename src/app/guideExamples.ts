@@ -268,7 +268,7 @@ const EXAMPLES: Readonly<Record<string, () => ExampleParams>> = {
     const o = [...obs(2025, base), ...obs(2026, [...base, 70000])];
     const p = project(o);
     const src = { mode: 'individual' as const, project: p, aggregates: [], settings: { ...DEFAULT_SETTINGS, basis: 'BASE' as const }, scenarios: [] };
-    const cfg: ReleaseConfig = { k: 10, epsilonPp: 1, from: 2025, to: 2026, groups: ['g'], views: {}, labelMode: 'codes', labelsConfirmed: false, aggregateConfirmed: [], scenarios: [] };
+    const cfg: ReleaseConfig = { k: 10, epsilonPp: 1, from: 2025, to: 2026, groups: ['g'], views: {}, labelMode: 'codes', labelsConfirmed: null, aggregateConfirmed: [], scenarios: [] };
     const out = createRelease(buildPrivacyInput(src, cfg, emptyLedger()), cfg, emptyLedger());
     if (!out.ok) throw new Error('guide example release: refused');
     const g = out.result.groups[0]!;

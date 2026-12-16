@@ -7,9 +7,9 @@ import { buildPrivacyInput } from '../../src/app/privacyInput';
 import type { SavedScenario } from '../../src/app/scenarios';
 import { fingerprintOf } from '../../src/app/scenarios';
 import { createRelease, deltaStatus, roundPercent } from '../../src/privacy/filter';
-import { emptyLedger, assignCodes, parseLedger } from '../../src/privacy/ledger';
+import { emptyLedger, assignCodes, ledgerToJson, parseLedger } from '../../src/privacy/ledger';
 import { rat } from '../../src/math/rational';
-import { BASE, config, delta, level, ok, project, release, rows, source, staff } from './helpers';
+import { BASE, config, confirmed, delta, level, ok, project, release, rows, source, staff } from './helpers';
 
 const y = (n: number) => staff(n);
 
@@ -148,7 +148,7 @@ describe('Ergebnisobjekt – keine Beträge, IDs, Freitexte, Gruppengrößen ode
   });
   it('Bezeichnungen nur nach ausdrücklicher Bestätigung; Beschreibung und Zuordnungsgrundlage nie', () => {
     expect(release(source(p), { labelMode: 'labels' })).toEqual({ ok: false, refused: 'LABELS_UNCONFIRMED' });
-    const r = ok(release(source(p), { labelMode: 'labels', labelsConfirmed: true }));
+    const r = ok(release(source(p), { labelMode: 'labels', labelsConfirmed: confirmed(source(p)) }));
     expect(r.result.groups[0]!.label).toBe('Team Müller (vertraulich)');
     expect(JSON.stringify(r.result)).not.toMatch(/Beschreibung|Zuordnung|ID-SECRET/);
   });
@@ -238,11 +238,11 @@ describe('Freigabeprotokoll (Entscheidung E-N7-1)', () => {
   });
   it('Protokoll übersteht Serialisierung und strikte Prüfung; manipulierte Einträge werden abgewiesen', () => {
     const r1 = ok(release(source(p)));
-    const back = parseLedger(JSON.parse(JSON.stringify(r1.ledger)), new Set(['A', 'B']));
-    expect(back).toEqual(r1.ledger);
-    expect(parseLedger({ ...r1.ledger, codes: { A: 'G01', B: 'G01' } }, new Set(['A', 'B']))).toBeNull();
-    expect(parseLedger({ ...r1.ledger, values: [{ key: r1.ledger.values[0]!.key, value: 1.5 }] }, new Set(['A', 'B']))).toBeNull();
-    expect(parseLedger(r1.ledger, new Set(['A']))).toBeNull();
+    const json = JSON.parse(JSON.stringify(ledgerToJson(r1.ledger))) as Record<string, unknown>;
+    const back = parseLedger(json, 4);
+    expect(back.ok && back.ledger).toEqual(r1.ledger);
+    expect(parseLedger({ ...json, codes: { A: 'G01', B: 'G01' } }, 4).ok).toBe(false);
+    expect(parseLedger({ ...json, values: [{ key: r1.ledger.values[0]!.key, value: 1.5 }] }, 4).ok).toBe(false);
   });
 });
 

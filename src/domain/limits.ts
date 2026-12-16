@@ -37,7 +37,7 @@ export const PROJECT_LIMITS = Object.freeze({
  * erreicht, lehnt der Privacy-Filter neue Freigaben ab, bis das Protokoll ausdrücklich zurückgesetzt wird.
  * Protokollschlüssel verwenden neutrale Gruppencodes (G01 …) und sind höchstens LEDGER_KEY_CHARS Zeichen lang.
  */
-export const LEDGER_LIMITS = Object.freeze({ releases: 100, values: 150_000, nodes: 150_000, protected: 150_000 });
+export const LEDGER_LIMITS = Object.freeze({ releases: 100, values: 150_000, nodes: 150_000, protected: 150_000, codes: 9_999 });
 export const LEDGER_KEY_CHARS = 80;
 
 /** Parametergrenzen der Szenarioregeln (AP03): nur Erhöhungen (Entscheidung N5). */
@@ -74,7 +74,8 @@ export function maxProjectFileBytes(): number {
   const perProtected = key + 20;
   const groupRefs = L.groups + L.aggregateGroups;
   const perRelease = 400 + groupRefs * 10;
-  const ledgerFixed = groupRefs * (3 * L.groupKeyChars + 40) /* Codes */ + groupRefs * (3 * L.groupKeyChars + 80) /* Sichten */;
+  // Codes und Sichten auch historischer Gruppen (F-17), höchstens LEDGER_LIMITS.codes
+  const ledgerFixed = LEDGER_LIMITS.codes * (3 * L.groupKeyChars + 40) /* Codes */ + LEDGER_LIMITS.codes * (3 * L.groupKeyChars + 80) /* Sichten */;
   const configBytes = 600 + groupRefs * (3 * L.groupKeyChars + 20) * 3 + L.scenarios * 20;
   const privacy = 1_024 + ledgerFixed + configBytes + LEDGER_LIMITS.releases * perRelease + LEDGER_LIMITS.values * perValue + LEDGER_LIMITS.nodes * perNode + LEDGER_LIMITS.protected * perProtected;
   const header = 4_096;

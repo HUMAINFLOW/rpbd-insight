@@ -1,6 +1,6 @@
 /** Freigabe im Arbeitsbereich (AP04): Standardkonfiguration ohne Daten, Aggregatmodus, Bezeichnungen im Stempel, Ablehnung. */
 import { describe, expect, it } from 'vitest';
-import { defaultConfig, makeRelease, protectedResult, releaseStamp, releaseStatus, releaseYears, setReleaseConfig } from '../../src/app/release';
+import { confirmLabels, defaultConfig, makeRelease, protectedResult, releaseStamp, releaseStatus, releaseYears, setReleaseConfig } from '../../src/app/release';
 import { initialWorkspace, loadDemo, relabelDemo, setAggregates, startAggregate } from '../../src/app/workspace';
 
 describe('Freigabekonfiguration', () => {
@@ -34,8 +34,8 @@ describe('Stempel der Freigabe', () => {
     const de = loadDemo(initialWorkspace, 'de');
     const en = relabelDemo(de, 'en');
     expect(releaseStamp(en)).toBe(releaseStamp(de));
-    const deL = setReleaseConfig(de, { labelMode: 'labels', labelsConfirmed: true });
-    const enL = setReleaseConfig(en, { labelMode: 'labels', labelsConfirmed: true });
+    const deL = confirmLabels(setReleaseConfig(de, { labelMode: 'labels' }));
+    const enL = confirmLabels(setReleaseConfig(en, { labelMode: 'labels' }));
     expect(releaseStamp(enL)).not.toBe(releaseStamp(deL));
     const done = makeRelease(deL);
     expect(done.ok && releaseStatus(done.ws).status).toBe('current');

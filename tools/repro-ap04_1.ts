@@ -124,7 +124,8 @@ for (const key of ['constructor', 'toString', '__proto__']) {
   log(`F-20 bestätigt „Team Nord“: ${ws.privacy.current?.result.groups[0]?.label ?? '(keine Freigabe)'}`);
   ws = setImported(ws, { ...p, groups: [{ key: 'A', label: 'Team Nord – Frau M.' }] }, 'umbenannt.csv');
   ws = rel(ws);
-  log(`F-20 nach Umbenennung ohne neue Bestätigung: ${ws.privacy.current?.result.groups[0]?.label ?? '(keine Freigabe)'}`);
+  const st = release.releaseStatus(ws).status;
+  log(`F-20 nach Umbenennung ohne neue Bestätigung: Freigabe ${st === 'current' ? `aktuell, Bezeichnung „${ws.privacy.current?.result.groups[0]?.label}“` : `${st} (geschützte Ausgaben gesperrt)`}`);
 }
 
 // ---------------------------------------------------------------- F-21 (nur Befund; Lösung als Konzept in Nachtrag N8)

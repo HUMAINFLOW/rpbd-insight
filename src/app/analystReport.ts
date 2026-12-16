@@ -5,10 +5,10 @@
  *  - Rohdatenexport: nur nach gesondertem ausdrücklichem Opt-in in der Oberfläche, mit Vertraulichkeitsvermerk.
  * Diese Ausgaben entstehen nie aus PrivacySafeResult und fließen nie in geschützte Ausgaben ein.
  */
-import { msg, type Arg, type DocBlock, type ReportDoc } from '../export/doc';
+import { exactCell, msg, type Arg, type DocBlock, type ReportDoc } from '../export/doc';
 import type { Sheet } from '../export/table';
 import { METHOD_VERSIONS, type Project } from '../domain/types';
-import { mul, rat, toNumber, type Rational } from '../math/rational';
+import { mul, rat, toFixed, type Rational } from '../math/rational';
 import type { AggregateRow } from './aggregates';
 import type { AnalysisSettings } from './settings';
 import { aggregateOverview, buildAnalysis, buildOverview, type AnalysisView } from './viewmodel';
@@ -20,9 +20,11 @@ export interface AnalystSource {
   readonly settings: AnalysisSettings;
 }
 
-const pct = (r: Rational | null, digits = 2): Arg => (r === null ? { t: 'na' } : { t: 'num', v: toNumber(mul(r, rat(100n))), digits, unit: 'pct' });
-const pp = (r: Rational | null, digits = 2): Arg => (r === null ? { t: 'na' } : { t: 'num', v: toNumber(mul(r, rat(100n))), digits, unit: 'pp', signed: true });
-const eur = (c: bigint | Rational | null): Arg => (c === null ? { t: 'na' } : { t: 'num', v: typeof c === 'bigint' ? Number(c) / 100 : toNumber(c) / 100, digits: 2, unit: 'eur' });
+// F-19: Werte exakt aus Brüchen bzw. Cent-Beträgen (keine Umwandlung über Gleitkommazahlen)
+const pct = (r: Rational | null, digits = 2): Arg => (r === null ? { t: 'na' } : { t: 'dec', v: toFixed(mul(r, rat(100n)), digits), unit: 'pct' });
+const pp = (r: Rational | null, digits = 2): Arg => (r === null ? { t: 'na' } : { t: 'dec', v: toFixed(mul(r, rat(100n)), digits), unit: 'pp', signed: true });
+const euroText = (c: bigint | Rational, digits = 2): string => toFixed(typeof c === 'bigint' ? rat(c, 100n) : mul(c, rat(1n, 100n)), digits);
+const eur = (c: bigint | Rational | null): Arg => (c === null ? { t: 'na' } : { t: 'dec', v: euroText(c), unit: 'eur' });
 
 /** Analyse über alle Gruppen und den vollständigen Zeitraum (dynamische Kohorte, Original-RPBD). */
 export function analystView(src: AnalystSource): AnalysisView | null {
@@ -87,9 +89,9 @@ export function buildAnalystDoc(src: AnalystSource, view: AnalysisView): ReportD
 export function rawDataSheet(src: AnalystSource, notice: string, head: readonly string[], name: string): Sheet {
   const rows: (string | number)[][] = [[notice], [...head]];
   if (src.mode === 'individual' && src.project) {
-    for (const o of src.project.observations) rows.push([o.groupKey, o.employeeId, o.year, Number(o.baseCents) / 100, o.allowanceCents === null ? '' : Number(o.allowanceCents) / 100]);
+    for (const o of src.project.observations) rows.push([o.groupKey, o.employeeId, o.year, exactCell(euroText(o.baseCents)), o.allowanceCents === null ? '' : exactCell(euroText(o.allowanceCents))]);
   } else {
-    for (const a of src.aggregates) rows.push([a.groupKey, a.basis, a.year, a.n, Number(a.minCents) / 100, Number(a.median2Cents) / 200, Number(a.maxCents) / 100]);
+    for (const a of src.aggregates) rows.push([a.groupKey, a.basis, a.year, a.n, exactCell(euroText(a.minCents)), exactCell(toFixed(rat(a.median2Cents, 200n), a.median2Cents % 2n === 0n ? 2 : 3)), exactCell(euroText(a.maxCents))]);
   }
   return { name, rows };
 }

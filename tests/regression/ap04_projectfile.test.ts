@@ -82,7 +82,7 @@ describe('Freigabe im Arbeitsbereich und in der Projektdatei', () => {
 });
 
 describe('Projektgrenzen inkl. Freigabeprotokoll (F-07-Grundsatz, N7)', () => {
-  it('Protokoll an allen Grenzen (Codes, Sichten, Freigaben, Werte, Knoten, geschützte Kanten) passt unter die Dateigrenze und öffnet vollständig', () => {
+  it('großes, semantisch gültiges Protokoll an den Grenzen (Codes inkl. historischer Gruppen, Sichten, Freigaben, Werte, geschützte Kanten) passt unter die Dateigrenze und öffnet vollständig', () => {
     const L = PROJECT_LIMITS;
     const fill = (n: number, tag: string, ch: string) => (ch.repeat(n) + tag).slice(-n);
     const groups: GroupMeta[] = Array.from({ length: L.groups }, (_, g) => ({ key: fill(L.groupKeyChars, String(g), '€'), label: fill(L.groupKeyChars, String(g), '"') }));
@@ -93,26 +93,39 @@ describe('Projektgrenzen inkl. Freigabeprotokoll (F-07-Grundsatz, N7)', () => {
       groups,
       observations: groups.map((g, i) => ({ groupKey: g.key, employeeId: `P${i}`, year: 2026, baseCents: 10n ** 14n, allowanceCents: null }))
     };
+    // 9.999 Codes (1.000 aktuelle, 8.999 historische Gruppen), je Gruppe feste Kohorte 2090–2100:
+    // 15 Werte im Teilgraphen {R, 2090…2094}, 15 geschützte Kanten im getrennten Teilgraphen {2095…2100}
+    const n = LEDGER_LIMITS.codes;
+    const keyOf = (i: number) => (i < L.groups ? groups[i]!.key : fill(L.groupKeyChars, `h${i}`, '€'));
     const code = (i: number) => `G${String(i + 1).padStart(4, '0')}`;
+    const graph = (i: number) => `${code(i)}\u001ffix:2090-2100`;
+    const pairs = (nodes: string[]) => nodes.flatMap((a, x) => nodes.slice(x + 1).map((b) => (a < b ? `${a}~${b}` : `${b}~${a}`)));
+    const valueNodes = ['R', 'y:2090', 'y:2091', 'y:2092', 'y:2093', 'y:2094'];
+    const protNodes = ['y:2095', 'y:2096', 'y:2097', 'y:2098', 'y:2099', 'y:2100'];
+    const used = Array.from({ length: Math.min(n, Math.ceil(LEDGER_LIMITS.values / 15)) }, (_, i) => i);
     const ledger: Ledger = {
-      version: 1,
-      codes: Object.fromEntries(groups.map((g, i) => [g.key, code(i)])),
+      version: 2,
+      codes: Object.fromEntries(Array.from({ length: n }, (_, i) => [keyOf(i), code(i)])),
       basis: 'TOTAL',
-      views: Object.fromEntries(groups.map((g) => [g.key, { view: 'fixed', from: 2090, to: 2100 }])),
-      releases: Array.from({ length: LEDGER_LIMITS.releases }, (_, i) => ({ seq: i + 1, id: `R${i + 1}-ffffffff`, policyId: 'PRIV-POLICY-1.2', filterVersion: 'PRIV-FILTER-1', basis: 'TOTAL' as const, k: 1000, epsilonPp: 100, from: 2091, to: 2100, codes: groups.map((_, g) => code(g)), published: LEDGER_LIMITS.values, withheld: LEDGER_LIMITS.values })),
-      values: Array.from({ length: LEDGER_LIMITS.values }, (_, i) => ({ key: `${code(i % L.groups)}\u001ffix:2090-2100|s:S9999:ffffffffffff~y:${2000 + Math.floor(i / L.groups)}`, value: -1_000_000_000 })),
-      nodes: Array.from({ length: LEDGER_LIMITS.nodes }, (_, i) => ({ key: `${code(i % L.groups)}\u001ffix:2090-2100|s:S${1000 + Math.floor(i / L.groups)}:ffffffffffff`, fp: 'f'.repeat(64) })),
-      protected: Array.from({ length: LEDGER_LIMITS.protected }, (_, i) => `${code(i % L.groups)}\u001ffix:2090-2100|s:S9998:ffffffffffff~y:${2000 + Math.floor(i / L.groups)}`)
+      views: Object.fromEntries(used.map((i) => [keyOf(i), { view: 'fixed' as const, from: 2090, to: 2100 }])),
+      releases: Array.from({ length: LEDGER_LIMITS.releases }, (_, r) => ({ seq: r + 1, id: `R${r + 1}-ffffffff`, policyId: 'PRIV-POLICY-1.3', filterVersion: 'PRIV-FILTER-2', basis: 'TOTAL' as const, k: 1000, epsilonPp: 100, from: 2091, to: 2100, codes: groups.map((_, g) => code(g)), published: LEDGER_LIMITS.values, withheld: LEDGER_LIMITS.values })),
+      values: used.flatMap((i) => pairs(valueNodes).map((p) => ({ key: `${graph(i)}|${p}`, value: -Number.MAX_SAFE_INTEGER }))).slice(0, LEDGER_LIMITS.values),
+      nodes: [],
+      protected: used.flatMap((i) => pairs(protNodes).map((p) => `${graph(i)}|${p}`)).slice(0, LEDGER_LIMITS.protected),
+      migratedFrom: null
     };
-    const config = { k: 1000, epsilonPp: 100, from: 2091, to: 2100, groups: groups.map((g) => g.key), views: Object.fromEntries(groups.map((g) => [g.key, 'fixed' as const])), labelMode: 'labels' as const, labelsConfirmed: true, aggregateConfirmed: groups.map((g) => g.key), scenarios: [] };
-    const text = serializeWorkbook({ project, aggregates: [], settings: DEFAULT_SETTINGS, privacy: { ledger, config } }, '0.4.0');
+    const endpoints = new Set(ledger.values.flatMap((v) => v.key.slice(v.key.lastIndexOf('|') + 1).split('~').filter((x) => x !== 'R').map((x) => `${v.key.slice(0, v.key.lastIndexOf('|'))}|${x}`)));
+    const full: Ledger = { ...ledger, nodes: [...endpoints].map((key) => ({ key, fp: 'f'.repeat(64) })) };
+    const config = { k: 1000, epsilonPp: 100, from: 2091, to: 2100, groups: groups.map((g) => g.key), views: Object.fromEntries(groups.map((g) => [g.key, 'fixed' as const])), labelMode: 'labels' as const, labelsConfirmed: 'f'.repeat(64), aggregateConfirmed: groups.map((g) => g.key), scenarios: [] };
+    const text = serializeWorkbook({ project, aggregates: [], settings: DEFAULT_SETTINGS, privacy: { ledger: full, config } }, '0.4.1');
     const bytes = Buffer.byteLength(text, 'utf8');
     expect(bytes).toBeLessThanOrEqual(MAX_PROJECT_FILE_BYTES);
     const r = parseWorkbook(text);
     expect(r.ok ? 'ok' : JSON.stringify(r.issues[0])).toBe('ok');
     if (!r.ok) return;
-    expect(r.workbook.privacy!.ledger.values).toHaveLength(LEDGER_LIMITS.values);
-    expect(serializeWorkbook(r.workbook, '0.4.0')).toBe(text);
+    expect(r.workbook.privacy!.ledger.values.length).toBeGreaterThanOrEqual(LEDGER_LIMITS.values - 15);
+    expect(Object.keys(r.workbook.privacy!.ledger.codes)).toHaveLength(LEDGER_LIMITS.codes);
+    expect(serializeWorkbook(r.workbook, '0.4.1')).toBe(text);
   }, 180_000);
 });
 

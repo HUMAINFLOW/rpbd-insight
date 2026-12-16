@@ -10,6 +10,7 @@ import { analyzeAggregates } from '../engine/aggregate';
 import { computeGroup, payOf, personKey } from '../engine/analyze';
 import { fixedCohort } from '../engine/cohort';
 import type { GroupMeta, Observation, Project } from '../domain/types';
+import { own } from '../math/dict';
 import { sha256 } from '../math/sha256';
 import type { Ledger, PFixed, PGroup, PPair, PrivacyInput, PScenario, PYear, ReleaseConfig, ScenarioIneligible } from '../privacy/types';
 import type { AggregateRow } from './aggregates';
@@ -48,9 +49,9 @@ function fingerprint(parts: readonly string[], lines: string[]): string {
 
 /** Feste Kohorte für die Freigabe: gesperrter Zeitraum aus dem Protokoll, sonst der Freigabezeitraum. */
 export function fixedPeriodFor(groupKey: string, config: ReleaseConfig, ledger: Ledger): { readonly from: number; readonly to: number } | null {
-  const lock = ledger.views[groupKey];
+  const lock = own(ledger.views, groupKey);
   if (lock?.view === 'fixed') return { from: lock.from!, to: lock.to! };
-  return config.views[groupKey] === 'fixed' && config.from < config.to ? { from: config.from, to: config.to } : null;
+  return own(config.views, groupKey) === 'fixed' && config.from < config.to ? { from: config.from, to: config.to } : null;
 }
 
 function individualGroup(project: Project, meta: GroupMeta, rows: readonly Observation[], src: PrivacySource, fixedPeriod: { from: number; to: number } | null): PGroup {

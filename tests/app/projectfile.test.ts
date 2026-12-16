@@ -33,7 +33,7 @@ describe('Projektdatei', () => {
     expect(j.confidentiality).toBe('CONFIDENTIAL');
     // AP03 (N5): Formatversion 2 (Szenarien); Version 1 bleibt lesbar
     expect(j.formatVersion).toBe(PROJECT_FILE_VERSION);
-    expect(PROJECT_FILE_VERSION).toBe(3);
+    expect(PROJECT_FILE_VERSION).toBe(4);
     expect(j.methodVersions.core).toBe('RPBD-ORIGINAL-1');
     expect(text).not.toMatch(/"(savedAt|date|time|timestamp)"/i);
   });
@@ -46,7 +46,7 @@ describe('Projektdatei', () => {
     expect(codes(parseWorkbook('{'))).toEqual(['PROJECT_FILE_INVALID']);
     expect(codes(parseWorkbook('[]'))).toEqual(['PROJECT_FILE_INVALID']);
     expect(codes(parseWorkbook(mutate((j) => (j.format = 'OTHER'))))).toEqual(['PROJECT_FILE_INVALID']);
-    expect(codes(parseWorkbook(mutate((j) => (j.formatVersion = 4))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
+    expect(codes(parseWorkbook(mutate((j) => (j.formatVersion = 5))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
     expect(codes(parseWorkbook(mutate((j) => (j.formatVersion = 0))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
     expect(codes(parseWorkbook(mutate((j) => (j.methodVersions.core = 'RPBD-ORIGINAL-2'))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);
     expect(codes(parseWorkbook(mutate((j) => (j.project.schemaVersion = 'RPBD-PROJECT-0'))))).toEqual(['PROJECT_FILE_VERSION_UNSUPPORTED']);

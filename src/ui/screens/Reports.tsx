@@ -7,7 +7,8 @@ import type { JSX } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { analystView, buildAnalystDoc, rawDataSheet } from '../../app/analystReport';
 import { groupOrderOf, scenarioIneligibility } from '../../app/privacyInput';
-import { makeRelease, protectedResult, releaseConfig, releaseStatus, releaseYears, resetLedger, setReleaseConfig } from '../../app/release';
+import { confirmLabels, labelsConfirmedNow, makeRelease, protectedResult, releaseConfig, releaseStatus, releaseYears, resetLedger, setReleaseConfig } from '../../app/release';
+import { own, withEntry } from '../../math/dict';
 import { renderDoc, tableCells, type DocBlock } from '../../export/doc';
 import { docToHtml } from '../../export/html';
 import { toCsv, toXlsx } from '../../export/table';
@@ -71,7 +72,8 @@ function ReleasePanel(): JSX.Element {
   const periodOk = cfg.from <= cfg.to && cfg.to - cfg.from + 1 <= RELEASE_MAX_YEARS;
   const kOk = Number.isInteger(cfg.k) && cfg.k >= K_MIN && cfg.k <= K_MAX;
   const epsOk = Number.isInteger(cfg.epsilonPp) && cfg.epsilonPp >= 0 && cfg.epsilonPp <= EPSILON_PP_MAX;
-  const labelsOk = cfg.labelMode === 'codes' || cfg.labelsConfirmed;
+  const labelsNow = labelsConfirmedNow(ws);
+  const labelsOk = cfg.labelMode === 'codes' || labelsNow;
   const canRelease = periodOk && kOk && epsOk && labelsOk && cfg.groups.length > 0;
   const create = (): void => {
     const r = makeRelease(ws);
@@ -164,17 +166,17 @@ function ReleasePanel(): JSX.Element {
             </thead>
             <tbody>
               {keys.map((k) => {
-                const lock = ws.privacy.ledger.views[k];
+                const lock = own(ws.privacy.ledger.views, k);
                 return (
                   <tr key={k} data-group={k}>
                     <td>
                       <input type="checkbox" aria-label={tr.t('release.groups.includeOne', { group: labels.get(k) ?? k })} checked={cfg.groups.includes(k)} onChange={() => set({ groups: keys.filter((x) => (x === k ? !cfg.groups.includes(k) : cfg.groups.includes(x))) })} />
                     </td>
                     <th scope="row">{labels.get(k)}</th>
-                    <td>{codes[k] ?? '–'}</td>
+                    <td>{own(codes, k) ?? '–'}</td>
                     {ws.mode === 'individual' ? (
                       <td>
-                        <select aria-label={tr.t('release.groups.viewOne', { group: labels.get(k) ?? k })} value={cfg.views[k] ?? 'dynamic'} disabled={cfg.from >= cfg.to} onChange={(e) => set({ views: { ...cfg.views, [k]: (e.currentTarget as HTMLSelectElement).value as 'dynamic' | 'fixed' } })}>
+                        <select aria-label={tr.t('release.groups.viewOne', { group: labels.get(k) ?? k })} value={own(cfg.views, k) ?? 'dynamic'} disabled={cfg.from >= cfg.to} onChange={(e) => set({ views: withEntry(cfg.views, k, (e.currentTarget as HTMLSelectElement).value as 'dynamic' | 'fixed') })}>
                           <option value="dynamic">{tr.t('protected.view.dynamic')}</option>
                           <option value="fixed">{tr.t('protected.view.fixed')}</option>
                         </select>
@@ -206,14 +208,29 @@ function ReleasePanel(): JSX.Element {
             { value: 'codes', label: tr.t('release.labels.codes') },
             { value: 'labels', label: tr.t('release.labels.labels') }
           ]}
-          onChange={(v) => set({ labelMode: v, labelsConfirmed: v === 'labels' ? cfg.labelsConfirmed : false })}
+          onChange={(v) => set({ labelMode: v, labelsConfirmed: v === 'labels' ? cfg.labelsConfirmed : null })}
           hint={tr.t('release.labels.hint')}
         />
         {cfg.labelMode === 'labels' && (
-          <label class="check confirm-labels">
-            <input type="checkbox" checked={cfg.labelsConfirmed} data-testid="release-labels-confirm" onChange={(e) => set({ labelsConfirmed: (e.currentTarget as HTMLInputElement).checked })} />
-            <span>{tr.t('release.labels.confirm')}</span>
-          </label>
+          <>
+            <label class="check confirm-labels">
+              <input
+                type="checkbox"
+                checked={labelsNow}
+                data-testid="release-labels-confirm"
+                onChange={(e) => {
+                  setRefused(null);
+                  update((w) => ((e.currentTarget as HTMLInputElement).checked ? confirmLabels(w) : setReleaseConfig(w, { labelsConfirmed: null })));
+                }}
+              />
+              <span>{tr.t('release.labels.confirm')}</span>
+            </label>
+            {!labelsNow && cfg.labelsConfirmed !== null && (
+              <p class="field-error" data-testid="release-labels-changed">
+                {tr.t('release.labels.changed')}
+              </p>
+            )}
+          </>
         )}
 
         {ws.scenarios.length > 0 && (
@@ -257,6 +274,13 @@ function ReleasePanel(): JSX.Element {
       <section class="panel" aria-labelledby="rel-ledger-h">
         <h2 id="rel-ledger-h">{tr.t('release.ledger.title')}</h2>
         <p class="panel-sub">{tr.t('release.ledger.lead')}</p>
+        {ws.privacy.ledger.migratedFrom !== null && (
+          <div data-testid="ledger-migrated">
+            <Notice kind="warning" title={tr.t('release.migrated.title')}>
+              {tr.t('release.migrated.text', { version: ws.privacy.ledger.migratedFrom })}
+            </Notice>
+          </div>
+        )}
         {ws.privacy.ledger.releases.length === 0 ? (
           <p class="hint">{tr.t('release.ledger.empty')}</p>
         ) : (

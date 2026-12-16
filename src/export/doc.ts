@@ -17,6 +17,8 @@ export type Arg =
   | { readonly t: 'dpp'; readonly v: number }
   /** Zahl mit Nachkommastellen und Einheit (Analystenbericht). */
   | { readonly t: 'num'; readonly v: number; readonly digits: number; readonly unit: 'pct' | 'pp' | 'eur' | 'none'; readonly signed?: boolean }
+  /** F-19: exakte Dezimalzahl als Text („-12.50“), z. B. aus Brüchen oder Cent-Beträgen; nie über eine Gleitkommazahl. */
+  | { readonly t: 'dec'; readonly v: string; readonly unit: 'pct' | 'pp' | 'eur' | 'none'; readonly signed?: boolean }
   | { readonly t: 'int'; readonly v: number }
   | { readonly t: 'year'; readonly v: number }
   | { readonly t: 'years'; readonly v: readonly number[] }
@@ -111,12 +113,27 @@ export function renderDoc(doc: ReportDoc, loc: Localizer): RenderedDoc {
   return { kind: doc.kind, lang: loc.lang, title: m(doc.title), blocks };
 }
 
+/**
+ * F-19: Zahl, wenn die Dezimalzahl als JavaScript-Zahl exakt wiedergegeben wird; sonst der exakte Text (keine stille
+ * Verfälschung großer oder sehr genauer Werte in CSV und XLSX).
+ */
+export function exactCell(dec: string): number | string {
+  const norm = (s: string): string => {
+    let t = s.startsWith('+') ? s.slice(1) : s;
+    if (t.includes('.')) t = t.replace(/0+$/, '').replace(/\.$/, '');
+    return t === '-0' ? '0' : t;
+  };
+  const n = Number(dec);
+  return Number.isFinite(n) && Math.abs(n) < 1e21 && norm(String(n)) === norm(dec) ? n + 0 : dec;
+}
+
 /** Zellen einer Tabelle für Tabellenexporte: Zahlen als Zahlen, alles andere als Text (nie 0 für „nicht freigegeben“). */
 export function tableCells(b: Extract<DocBlock, { t: 'table' }>, loc: Localizer): { readonly head: string[]; readonly rows: (string | number)[][] } {
   const cell = (a: Arg): string | number => {
     if (a.t === 'pct' || a.t === 'int' || a.t === 'year' || a.t === 'bp') return a.v;
     if (a.t === 'dpp') return a.v === 0 ? loc.arg(a) : a.v;
     if (a.t === 'num') return Number(a.v.toFixed(a.digits));
+    if (a.t === 'dec') return exactCell(a.v);
     return loc.arg(a);
   };
   return { head: b.head.map((h) => loc.msg(h)), rows: b.rows.map((r) => r.map(cell)) };

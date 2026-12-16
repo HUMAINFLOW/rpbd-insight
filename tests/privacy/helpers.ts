@@ -2,7 +2,7 @@
 import { buildPrivacyInput, groupOrderOf, type PrivacySource } from '../../src/app/privacyInput';
 import { DEFAULT_SETTINGS, type AnalysisSettings } from '../../src/app/settings';
 import type { GroupMeta, Observation, Project } from '../../src/domain/types';
-import { createRelease } from '../../src/privacy/filter';
+import { createRelease, labelDigest } from '../../src/privacy/filter';
 import { emptyLedger } from '../../src/privacy/ledger';
 import type { Ledger, PrivacySafeResult, ReleaseConfig, ReleaseOutcome } from '../../src/privacy/types';
 import type { SavedScenario } from '../../src/app/scenarios';
@@ -35,7 +35,7 @@ export function config(src: PrivacySource, patch: Partial<ReleaseConfig> = {}): 
     groups: groupOrderOf(src),
     views: {},
     labelMode: 'codes',
-    labelsConfirmed: false,
+    labelsConfirmed: null,
     aggregateConfirmed: [],
     scenarios: src.scenarios.map((s) => s.id),
     ...patch
@@ -44,6 +44,12 @@ export function config(src: PrivacySource, patch: Partial<ReleaseConfig> = {}): 
 export function release(src: PrivacySource, patch: Partial<ReleaseConfig> = {}, ledger: Ledger = emptyLedger()): ReleaseOutcome {
   const c = config(src, patch);
   return createRelease(buildPrivacyInput(src, c, ledger), c, ledger);
+}
+/** Bestätigung genau der aktuellen Bezeichnungen aller Gruppen mit Daten (F-20). */
+export function confirmed(src: PrivacySource, groups?: readonly string[]): string {
+  const c = config(src, groups ? { groups: [...groups] } : {});
+  const input = buildPrivacyInput(src, c, emptyLedger());
+  return labelDigest(input.groupOrder.filter((k) => c.groups.includes(k)).flatMap((k) => input.groups.filter((g) => g.key === k)));
 }
 export function ok(o: ReleaseOutcome): Extract<ReleaseOutcome, { ok: true }> {
   if (!o.ok) throw new Error(`refused: ${o.refused}`);

@@ -111,7 +111,7 @@ describe('Freigabekonfiguration im Arbeitsbereich', () => {
   it('Standard: alle Gruppen, Zeitraum höchstens zehn Jahre, Toleranz auf ganze Pp aufgerundet, Codes', () => {
     const ws = loadDemo(initialWorkspace, 'de');
     const c = defaultConfig(ws);
-    expect(c).toMatchObject({ k: 10, epsilonPp: 1, from: 2022, to: 2026, labelMode: 'codes', labelsConfirmed: false });
+    expect(c).toMatchObject({ k: 10, epsilonPp: 1, from: 2022, to: 2026, labelMode: 'codes', labelsConfirmed: null });
     expect(c.groups).toHaveLength(4);
     expect(defaultEpsilonPp({ ...ws, settings: { ...ws.settings, epsilon: { n: 3n, d: 200n } } })).toBe(2);
   });

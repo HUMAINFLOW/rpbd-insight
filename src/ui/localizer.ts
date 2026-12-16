@@ -28,6 +28,15 @@ export function makeLocalizer(lang: Lang, extra?: Dict): Localizer {
         return `${localizeDecimal(String(a.v), lang)}${nf.percentGap}%`;
       case 'dpp':
         return a.v === 0 ? t('protected.belowResolution') : `${signed(a.v, 0)}${NBSP}${nf.percentPoint}`;
+      case 'dec': {
+        const neg = a.v.startsWith('-');
+        const v = localizeDecimal(a.v, lang);
+        const s = a.signed && !neg && /[1-9]/.test(a.v) ? `+${v}` : v;
+        if (a.unit === 'pct') return `${s}${nf.percentGap}%`;
+        if (a.unit === 'pp') return `${s}${NBSP}${nf.percentPoint}`;
+        if (a.unit === 'eur') return nf.currency === 'suffixSpaced' ? `${s}${NBSP}€` : nf.currency === 'prefixSpaced' ? `€${NBSP}${s}` : `€${s}`;
+        return s;
+      }
       case 'num': {
         const v = a.signed ? signed(a.v, a.digits) : num(a.v, a.digits);
         if (a.unit === 'pct') return `${v}${nf.percentGap}%`;

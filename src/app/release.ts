@@ -10,7 +10,8 @@
  */
 import { sha256 } from '../math/sha256';
 import { ceil, mul, rat } from '../math/rational';
-import { createRelease } from '../privacy/filter';
+import { dict } from '../math/dict';
+import { createRelease, labelDigest } from '../privacy/filter';
 import { emptyLedger } from '../privacy/ledger';
 import { K_MIN, RELEASE_MAX_YEARS, type Ledger, type PrivacySafeResult, type RefusalReason, type ReleaseConfig, type ReleaseReport } from '../privacy/types';
 import { buildPrivacyInput, groupOrderOf } from './privacyInput';
@@ -52,9 +53,23 @@ export function defaultConfig(ws: Src): ReleaseConfig {
     groups: groupOrderOf(ws),
     views: {},
     labelMode: 'codes',
-    labelsConfirmed: false,
+    labelsConfirmed: null,
     aggregateConfirmed: [],
     scenarios: ws.scenarios.map((s) => s.id)
+  };
+}
+
+/**
+ * Konfiguration bereinigt um nicht (mehr) vorhandene Gruppen und Szenarien (F-17). Die aktive Konfiguration bezieht
+ * sich nur auf den aktuellen Projektbestand; historische Gruppen und Szenarien bleiben im Freigabeprotokoll erhalten.
+ */
+export function sanitizeConfig(c: ReleaseConfig, groupKeys: ReadonlySet<string>, scenarioIds: ReadonlySet<string>): ReleaseConfig {
+  return {
+    ...c,
+    groups: c.groups.filter((g) => groupKeys.has(g)),
+    views: dict(Object.entries(c.views).filter(([g]) => groupKeys.has(g))),
+    aggregateConfirmed: c.aggregateConfirmed.filter((g) => groupKeys.has(g)),
+    scenarios: c.scenarios.filter((s) => scenarioIds.has(s))
   };
 }
 
@@ -62,16 +77,24 @@ export function defaultConfig(ws: Src): ReleaseConfig {
 export function releaseConfig(ws: Src): ReleaseConfig {
   const c = ws.privacy.config;
   if (c === null) return defaultConfig(ws);
-  const keys = new Set(groupOrderOf(ws));
-  const ids = new Set(ws.scenarios.map((s) => s.id));
-  return {
-    ...c,
-    groups: c.groups.filter((g) => keys.has(g)),
-    views: Object.fromEntries(Object.entries(c.views).filter(([g]) => keys.has(g))),
-    aggregateConfirmed: c.aggregateConfirmed.filter((g) => keys.has(g)),
-    scenarios: c.scenarios.filter((s) => ids.has(s))
-  };
+  return sanitizeConfig(c, new Set(groupOrderOf(ws)), new Set(ws.scenarios.map((s) => s.id)));
 }
+
+/** Bezeichnungen der ausgewählten Gruppen, wie sie freigegeben würden (Projektreihenfolge). */
+export function labelsToConfirm(ws: Src): { readonly key: string; readonly label: string }[] {
+  const c = releaseConfig(ws);
+  const meta = new Map((ws.project?.groups ?? []).map((g) => [g.key, g.label]));
+  const present = new Set(ws.mode === 'aggregate' ? ws.aggregates.map((a) => a.groupKey) : (ws.project?.observations ?? []).map((o) => o.groupKey));
+  return groupOrderOf(ws)
+    .filter((k) => present.has(k) && c.groups.includes(k))
+    .map((k) => ({ key: k, label: meta.get(k) ?? k }));
+}
+
+/** F-20: Die Bestätigung gilt nur für genau die aktuell freizugebenden Bezeichnungen. */
+export const labelsConfirmedNow = (ws: Src): boolean => releaseConfig(ws).labelsConfirmed === labelDigest(labelsToConfirm(ws));
+
+/** Bestätigt die aktuell freizugebenden Bezeichnungen (ausdrückliche Handlung in der Oberfläche). */
+export const confirmLabels = (ws: Workspace): Workspace => setReleaseConfig(ws, { labelsConfirmed: labelDigest(labelsToConfirm(ws)) });
 
 export const setReleaseConfig = (ws: Workspace, patch: Partial<ReleaseConfig>): Workspace => ({ ...ws, privacy: { ...ws.privacy, config: { ...releaseConfig(ws), ...patch } } });
 

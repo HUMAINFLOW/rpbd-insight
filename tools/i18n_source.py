@@ -731,6 +731,11 @@ for _k in AP04_UI:
     if _k in AP04:
         raise SystemExit(f'AP04-Schlüssel doppelt: {_k}')
 AP04 = {**AP04, **AP04_UI}
+from i18n_ap04_1 import AP04_1  # noqa: E402  (AP04.1: dieselbe Struktur, eine Quelle je Schlüssel)
+for _k in AP04_1:
+    if _k in AP04:
+        raise SystemExit(f'AP04.1-Schlüssel doppelt: {_k}')
+AP04 = {**AP04, **AP04_1}
 for _k, _v in AP04_OVERRIDE.items():
     if _k not in T:
         raise SystemExit(f'AP04-Ersetzung ohne bestehenden Schlüssel: {_k}')

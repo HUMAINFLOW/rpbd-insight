@@ -188,7 +188,7 @@ describe('Projektdatei Version 2 mit Szenarien', () => {
     expect(ser(r.workbook.scenarios)).toBe(ser(ws.scenarios));
     expect(serializeWorkbook(r.workbook, '0.3.0')).toBe(text);
     const j = JSON.parse(text);
-    expect(j.formatVersion).toBe(3);
+    expect(j.formatVersion).toBe(4);
     expect(j.scenarios.every((s: { hypothetical: boolean }) => s.hypothetical === true)).toBe(true);
     const opened = setOpened(initialWorkspace, r.workbook, 'x.json');
     for (const s of opened.scenarios) expect(scenarioStatus(opened.project, s)).toBe('current');
@@ -199,7 +199,7 @@ describe('Projektdatei Version 2 mit Szenarien', () => {
     const v1 = asVersion(serializeWorkbook({ project: ws.project, aggregates: [], settings: DEFAULT_SETTINGS }, '0.2.1'), 1);
     const r = parseWorkbook(v1);
     expect(r.ok && r.workbook.scenarios).toEqual([]);
-    const bad = parseWorkbook(text.replace('"formatVersion": 3', '"formatVersion": 1'));
+    const bad = parseWorkbook(text.replace('"formatVersion": 4', '"formatVersion": 1'));
     expect(!bad.ok && bad.issues[0]!.code).toBe('PROJECT_FILE_INVALID');
   });
 
@@ -296,8 +296,9 @@ describe('Projektgrenzen inkl. Szenarien (F-07-Grundsatz, N5)', () => {
     const text = serializeWorkbook({ project, aggregates, settings: DEFAULT_SETTINGS, scenarios }, '0.3.0');
     const bytes = Buffer.byteLength(text, 'utf8');
     expect(bytes).toBeLessThanOrEqual(MAX_PROJECT_FILE_BYTES);
-    // AP04 (N7): Grenze enthält das Freigabeprotokoll an seinen Grenzen (Prüfung in tests/regression/ap04_projectfile.test.ts)
-    expect(MAX_PROJECT_FILE_BYTES).toBe(136 * 1_048_576);
+    // AP04 (N7): Grenze enthält das Freigabeprotokoll an seinen Grenzen; AP04.1 (N8): Codes und Sichten auch historischer
+    // Gruppen (höchstens 9.999). Prüfung in tests/regression/ap04_projectfile.test.ts
+    expect(MAX_PROJECT_FILE_BYTES).toBe(142 * 1_048_576);
     const r = parseWorkbook(text);
     expect(r.ok).toBe(true);
     if (!r.ok) return;

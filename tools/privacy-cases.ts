@@ -50,6 +50,6 @@ export function loadPrivacyCases(path = new URL('../tests/fixtures/privacy_cases
         fixed: g.fixed ? { ...g.fixed, years: g.fixed.years.map((y) => ({ ...y, rpbd: fr(y.rpbd) })) } : null
       }))
     },
-    config: { ...c.config, groups: c.groups.map((g) => g.key), labelMode: 'codes', labelsConfirmed: false, scenarios: [] }
+    config: { ...c.config, groups: c.groups.map((g) => g.key), labelMode: 'codes', labelsConfirmed: null, scenarios: [] }
   }));
 }

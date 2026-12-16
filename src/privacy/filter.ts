@@ -15,9 +15,11 @@
  */
 import { METHOD_VERSIONS } from '../domain/types';
 import { mul, rat, roundHalfAwayFromZero, sub, type Rational } from '../math/rational';
+import { dict, own, withEntry } from '../math/dict';
 import { sha256 } from '../math/sha256';
 import { assignCodes } from './ledger';
 import {
+  RELEASE_VALUE_MAX,
   EPSILON_PP_MAX,
   K_MAX,
   K_MIN,
@@ -50,8 +52,21 @@ import {
 
 // ------------------------------------------------------------------ Rundung und Einstufung (P-12)
 
-/** Exakter Bruch → ganze Prozent bzw. Prozentpunkte, kaufmännisch (halbe Werte von null weg). */
-export const roundPercent = (r: Rational): number => Number(roundHalfAwayFromZero(mul(r, rat(100n))));
+/** Exakter Bruch → ganze Prozent bzw. Prozentpunkte, kaufmännisch (halbe Werte von null weg), exakt als BigInt. */
+export const roundPercentExact = (r: Rational): bigint => roundHalfAwayFromZero(mul(r, rat(100n)));
+
+/**
+ * Gerundeter Wert als Zahl, solange er exakt darstellbar ist (|v| ≤ RELEASE_VALUE_MAX); sonst null (F-19: keine stille
+ * Verfälschung, der Wert wird mit VALUE_RANGE zurückgehalten).
+ */
+export function roundPercent(r: Rational): number | null {
+  const v = roundPercentExact(r);
+  const max = BigInt(RELEASE_VALUE_MAX);
+  return v > max || v < -max ? null : Number(v);
+}
+
+/** F-20: Prüfsumme der Bezeichnungen, die bestätigt werden (Schlüssel und Bezeichnung je ausgewählter Gruppe, in Projektreihenfolge). */
+export const labelDigest = (groups: readonly { readonly key: string; readonly label: string }[]): string => sha256(JSON.stringify(groups.map((g) => [g.key, g.label])));
 
 /** Einstufung ausschließlich aus dem veröffentlichten gerundeten Δ; 0 = unterhalb der Auflösung. */
 export function deltaStatus(deltaPp: number, epsilonPp: number): DeltaStatus {
@@ -62,56 +77,13 @@ export function deltaStatus(deltaPp: number, epsilonPp: number): DeltaStatus {
 }
 export const scenarioDirection = (deltaPp: number): Direction => (deltaPp === 0 ? 'BELOW_RESOLUTION' : deltaPp > 0 ? 'HIGHER' : 'LOWER');
 
-// ------------------------------------------------------------------ Graph
+// ------------------------------------------------------------------ Graph (src/privacy/graph.ts)
 
-export const SEP = '\u001f';
-export const ROOT = 'R';
-export const yearNode = (y: number): string => `y:${y}`;
-export const scenarioNode = (id: string, specHash: string): string => `s:${id}:${specHash.slice(0, 12)}`;
-/** Graph je Gruppe (neutraler Code, kompakt im Protokoll) und Sicht; die feste Kohorte trägt ihren Zeitraum. */
-export function graphKey(code: string, view: CohortView, fixed: { readonly from: number; readonly to: number } | null): string {
-  return view === 'dynamic' || fixed === null ? `${code}${SEP}dyn` : `${code}${SEP}fix:${fixed.from}-${fixed.to}`;
-}
-export function edgeKey(graph: string, u: string, v: string): string {
-  const [a, b] = u < v ? [u, v] : [v, u];
-  return `${graph}|${a}~${b}`;
-}
-/** Zerlegt eine Kantenkennung in Graph und Endpunkte (für Protokoll und unabhängige Prüfungen). */
-export function parseEdge(key: string): { readonly graph: string; readonly u: string; readonly v: string } | null {
-  const bar = key.lastIndexOf('|');
-  if (bar < 0) return null;
-  const pair = key.slice(bar + 1).split('~');
-  if (pair.length !== 2 || pair[0] === '' || pair[1] === '') return null;
-  return { graph: key.slice(0, bar), u: pair[0]!, v: pair[1]! };
-}
+export { ROOT, SEP, edgeKey, graphKey, parseEdge, scenarioNode, yearNode } from './graph';
+import { ROOT, edgeKey, graphKey, parseEdge, scenarioNode, yearNode } from './graph';
 
-/** Union-Find mit Pfadkompression; Knoten entstehen beim ersten Zugriff. */
-export class UnionFind {
-  private readonly parent = new Map<string, string>();
-  find(x: string): string {
-    let r = x;
-    for (;;) {
-      const p = this.parent.get(r);
-      if (p === undefined || p === r) break;
-      r = p;
-    }
-    let c = x;
-    while (c !== r) {
-      const p = this.parent.get(c)!;
-      this.parent.set(c, r);
-      c = p;
-    }
-    return r;
-  }
-  union(a: string, b: string): void {
-    const ra = this.find(a);
-    const rb = this.find(b);
-    if (ra !== rb) this.parent.set(ra < rb ? rb : ra, ra < rb ? ra : rb);
-  }
-  connected(a: string, b: string): boolean {
-    return this.find(a) === this.find(b);
-  }
-}
+export { UnionFind } from './graph';
+import { UnionFind } from './graph';
 
 // ------------------------------------------------------------------ Konfiguration
 
@@ -177,10 +149,10 @@ interface Ctx {
 
 function processGroup(g: PGroup, x: Ctx): GroupOutcome {
   const { config, ledger, input } = x;
-  const code = x.codes[g.key]!;
-  const label = config.labelMode === 'labels' && config.labelsConfirmed ? g.label : code;
-  const view: CohortView = input.mode === 'aggregate' ? 'dynamic' : (config.views[g.key] ?? 'dynamic');
-  const lock = ledger.views[g.key];
+  const code = own(x.codes, g.key)!;
+  const label = config.labelMode === 'labels' ? g.label : code;
+  const view: CohortView = input.mode === 'aggregate' ? 'dynamic' : (own(config.views, g.key) ?? 'dynamic');
+  const lock = own(ledger.views, g.key);
   const fixedPeriod = view === 'fixed' ? (lock?.view === 'fixed' ? { from: lock.from!, to: lock.to! } : { from: config.from, to: config.to }) : null;
   const graph = graphKey(code, view, fixedPeriod);
   const lockViolation = lock !== undefined && (lock.view !== view || (view === 'fixed' && (lock.from !== fixedPeriod!.from || lock.to !== fixedPeriod!.to)));
@@ -215,7 +187,11 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
   // ---- Niveaus
   years.forEach((y) => {
     const f = fact.get(y)!;
-    if (f.eligible) cands.push({ kind: 'level', u: ROOT, v: yearNode(y), value: roundPercent(f.rpbd!), from: y, to: y, rank: 2_000_000 - y });
+    const value = f.eligible ? roundPercent(f.rpbd!) : null;
+    if (f.eligible && value === null) {
+      withhold('level', y, y, 'VALUE_RANGE');
+      primary.push([ROOT, yearNode(y)]);
+    } else if (value !== null) cands.push({ kind: 'level', u: ROOT, v: yearNode(y), value, from: y, to: y, rank: 2_000_000 - y });
     else {
       withhold('level', y, y, f.reason!);
       if (f.exists) primary.push([ROOT, yearNode(y)]);
@@ -239,13 +215,15 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
         if (!pair) reason = 'DEPENDENT';
         else if ((pair.joined >= 1 && pair.joined <= 2) || (pair.left >= 1 && pair.left <= 2)) reason = 'COMPOSITION';
       }
+      const value = reason === null ? roundPercent(sub(fb.rpbd!, fa.rpbd!)) : null;
+      if (reason === null && value === null) reason = 'VALUE_RANGE';
       if (reason !== null) {
         withhold('delta', a, b, reason);
         if (fa.exists && fb.exists) primary.push([yearNode(a), yearNode(b)]);
       } else {
         const adjacent = j === i + 1;
         // jüngere Veränderungen zuerst (P-10: das jüngste Segment bleibt sichtbar), kürzere Intervalle vor längeren
-        cands.push({ kind: 'delta', u: yearNode(a), v: yearNode(b), value: roundPercent(sub(fb.rpbd!, fa.rpbd!)), from: a, to: b, rank: (adjacent ? 0 : 1_000 * (b - a)) + (2200 - b) });
+        cands.push({ kind: 'delta', u: yearNode(a), v: yearNode(b), value: value!, from: a, to: b, rank: (adjacent ? 0 : 1_000 * (b - a)) + (2200 - b) });
       }
     }
   }
@@ -268,8 +246,16 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
         continue;
       }
       scenarioFp.set(node, sha256(`${s.specHash}|${f.fp}`));
-      cands.push({ kind: 'scenarioDelta', u: yearNode(y), v: node, value: roundPercent(sub(sg.rpbdScenario, f.rpbd!)), from: y, to: y, scenario: s.id, rank: 3_000_000 });
-      cands.push({ kind: 'scenarioLevel', u: ROOT, v: node, value: roundPercent(sg.rpbdScenario), from: y, to: y, scenario: s.id, rank: 4_000_000 });
+      const dv = roundPercent(sub(sg.rpbdScenario, f.rpbd!));
+      const lv = roundPercent(sg.rpbdScenario);
+      if (dv === null) {
+        withhold('scenarioDelta', y, y, 'VALUE_RANGE', s.id);
+        primary.push([yearNode(y), node]);
+      } else cands.push({ kind: 'scenarioDelta', u: yearNode(y), v: node, value: dv, from: y, to: y, scenario: s.id, rank: 3_000_000 });
+      if (lv === null) {
+        withhold('scenarioLevel', y, y, 'VALUE_RANGE', s.id);
+        primary.push([ROOT, node]);
+      } else cands.push({ kind: 'scenarioLevel', u: ROOT, v: node, value: lv, from: y, to: y, scenario: s.id, rank: 4_000_000 });
     }
   }
 
@@ -324,7 +310,9 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
       withhold(c.kind, c.from, c.to, 'LEDGER_CHANGED', c.scenario);
       continue;
     }
-    if (compromised.has(uf.find(c.u)) || compromised.has(uf.find(c.v))) {
+    // P-14 (F-16): Macht ein früherer Stand einen geschützten Wert ableitbar, wird für die GANZE Gruppe nichts Neues
+    // freigegeben – auch keine Werte außerhalb der betroffenen Komponente und keine Szenarien.
+    if (compromised.size > 0) {
       withhold(c.kind, c.from, c.to, 'LEDGER_EXPOSURE', c.scenario);
       continue;
     }
@@ -419,7 +407,7 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
   const present = new Set(input.groups.map((g) => g.key));
   const selected = input.groupOrder.filter((k) => present.has(k) && config.groups.includes(k));
   if (selected.length === 0) return { ok: false, refused: 'NO_GROUPS' };
-  if (config.labelMode === 'labels' && !config.labelsConfirmed) return { ok: false, refused: 'LABELS_UNCONFIRMED' };
+  if (config.labelMode === 'labels' && config.labelsConfirmed !== labelDigest(selected.map((k) => input.groups.find((g) => g.key === k)!))) return { ok: false, refused: 'LABELS_UNCONFIRMED' };
   if (ledger.basis !== null && ledger.basis !== input.basis) return { ok: false, refused: 'BASIS_LOCKED' };
 
   const codes = assignCodes(ledger.codes, input.groupOrder);
@@ -467,10 +455,10 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
   if (ledger.releases.length > 0) warnings.push({ kind: 'EARLIER_RELEASES', count: ledger.releases.length });
   for (const o of outcomes) warnings.push(...o.warnings);
 
-  const views = { ...ledger.views };
+  let views = dict(Object.entries(ledger.views));
   for (let i = 0; i < selected.length; i++) {
     const l = outcomes[i]!.lock;
-    if (l) views[selected[i]!] = l;
+    if (l) views = withEntry(views, selected[i]!, l);
   }
   const newLedger: Ledger = unchanged
     ? { ...ledger, codes }
@@ -481,17 +469,19 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
         views,
         releases: [
           ...ledger.releases,
-          { seq, id: releaseId, policyId: PRIVACY_POLICY_ID, filterVersion: PRIVACY_FILTER_VERSION, basis: input.basis, k: config.k, epsilonPp: config.epsilonPp, from: config.from, to: config.to, codes: selected.map((k) => codes[k]!), published, withheld }
+          { seq, id: releaseId, policyId: PRIVACY_POLICY_ID, filterVersion: PRIVACY_FILTER_VERSION, basis: input.basis, k: config.k, epsilonPp: config.epsilonPp, from: config.from, to: config.to, codes: selected.map((k) => own(codes, k)!), published, withheld }
         ],
         values: [...ledger.values, ...outcomes.flatMap((o) => o.values)],
         nodes: [...ledger.nodes, ...outcomes.flatMap((o) => o.nodes)],
-        protected: [...ledger.protected, ...outcomes.flatMap((o) => o.protect)]
+        protected: [...ledger.protected, ...outcomes.flatMap((o) => o.protect)],
+        migratedFrom: ledger.migratedFrom
       };
   if (
     newLedger.releases.length > LEDGER_LIMITS.releases ||
     newLedger.values.length > LEDGER_LIMITS.values ||
     newLedger.nodes.length > LEDGER_LIMITS.nodes ||
-    newLedger.protected.length > LEDGER_LIMITS.protected
+    newLedger.protected.length > LEDGER_LIMITS.protected ||
+    Object.keys(newLedger.codes).length > LEDGER_LIMITS.codes
   ) {
     return { ok: false, refused: 'LEDGER_FULL' };
   }
