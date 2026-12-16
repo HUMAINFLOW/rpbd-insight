@@ -30,12 +30,12 @@ describe('P-12 – Rundung und Einstufung ausschließlich aus veröffentlichten 
     expect(deltaStatus(1, 0)).toBe('DIVERGENCE');
     expect(deltaStatus(0, 0)).toBe('BELOW_RESOLUTION');
   });
-  it('Δ wird aus ungerundeten Niveaus berechnet: 30,4 % → 31,4 % ergibt 1 Pp, nicht 31 − 30', () => {
-    // 2025: Spannweite 30.400 / Median 100.000 → 30,4 %; 2026: 31.400 / 100.000 → 31,4 %
+  it('Δ wird aus ungerundeten Niveaus berechnet: 30,4 % → 31,6 % ergibt 1 Pp, nicht 32 − 30 = 2 Pp', () => {
+    // 2025: Spannweite 30.400 / Median 100.000 → 30,4 %; 2026: 31.600 / 100.000 → 31,6 %
     const mk = (range: number) => Array.from({ length: 11 }, (_, i) => [`P${i}`, i === 0 ? 100_000 - range / 2 : i === 10 ? 100_000 + range / 2 : 100_000] as [string, number]);
-    const r = ok(release(source(project(rows('A', { 2025: mk(30_400), 2026: mk(31_400) })))));
+    const r = ok(release(source(project(rows('A', { 2025: mk(30_400), 2026: mk(31_600) })))));
     expect(level(r.result, 'G01', 2025)).toEqual({ s: 'released', v: 30 });
-    expect(level(r.result, 'G01', 2026)).toEqual({ s: 'released', v: 31 });
+    expect(level(r.result, 'G01', 2026)).toEqual({ s: 'released', v: 32 });
     expect(delta(r.result, 'G01', 2025, 2026)).toEqual({ from: 2025, to: 2026, value: { s: 'released', v: 1 }, status: 'STABLE' });
   });
 });

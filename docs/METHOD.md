@@ -1,8 +1,8 @@
-# RPBD INSIGHT – Methodendokument (Entwurf, Stand AP03.1)
+# RPBD INSIGHT – Methodendokument (Entwurf, Stand AP04)
 
 **Methodenversionen:** RPBD-ORIGINAL-1 · COHORT-1 · RPBD-Q10-Q90-EXP-1 (experimentell) · RPBD-AGGREGATE-1 · RPBD-SIM-1 (Simulation)
 **Primärquelle:** Logara, T. (2026). *Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics.* IJPREMS 6(1), 126–138. doi:10.58257/IJPREMS50931
-**Grundlage:** Spezifikation v1 + Nachträge N1–N5
+**Grundlage:** Spezifikation v1 + Nachträge N1–N7, Data Privacy Policy v1.2
 
 Dieses Dokument trennt strikt zwischen der **publizierten Methode** (Abschnitt 1) und **Erweiterungen von RPBD INSIGHT** (Abschnitte 2–5). Erweiterungen sind vorgeschlagene Operationalisierungen und nicht empirisch validiert.
 
@@ -198,6 +198,22 @@ Die Interpretation fügt keine Kennzahl hinzu. Sie liest die Ergebnisse der Anal
 
 Bedingungen, Texte in DE/EN und Prüfungen je Regel: `docs/INSIGHT_RULES.md` (erzeugt aus dem Regelwerk).
 
-## 11. Reason codes
+## 11. Geschützte Ausgaben (AP04; Nachtrag N7, Policy v1.2)
+
+Geschützte Ausgaben fügen keine Kennzahl hinzu. Sie zeigen einen Ausschnitt **einer** Freigabe (PrivacySafeResult, Filter PRIV-FILTER-1, Policy PRIV-POLICY-1.2). Grundlage sind dieselben exakten Ergebnisse wie in der Analystenansicht.
+
+- **Rundung (P-12):** RPBD auf ganze Prozent, Δ auf ganze Prozentpunkte, jeweils kaufmännisch (halbe Werte von null weg). Δ wird aus den **ungerundeten** Niveaus berechnet und erst dann gerundet. Es kann deshalb von der Differenz der gerundeten Niveaus abweichen (30,4 % → 31,6 % ergibt 1 Pp, obwohl die gezeigten Niveaus 30 % und 32 % lauten). Ein Δ wird nie aus zwei gezeigten Niveaus gebildet.
+- **Einstufung im Kommunikationsmodus:** ausschließlich aus dem gerundeten Δ und einer ganzzahligen Toleranz ε (Standard: Analyse-ε, auf ganze Pp aufgerundet). Gerundetes Δ = 0 heißt „unterhalb der Auflösung“, nicht „stabil“ und nicht „0“. Einstufungen können deshalb von der Analystenansicht abweichen; jede geschützte Ausgabe sagt das (E-17).
+- **Mindestgröße und Zusammensetzung (P-01 bis P-03, P-06, P-07):** Niveaus erst ab k = 10 Personen (k nur nach oben einstellbar). Δ nicht bei abhängigen Werten, bei 1–2 Zu- oder Abgängen in der dynamischen Sicht, über Strukturbrüche und im Aggregatmodus ohne Bestätigung.
+- **Rekonstruktionsschutz (P-10, N2.5):** Je Gruppe und Kohortensicht bilden Wurzel, Jahre und Szenarien einen Graphen; Niveaus und Δ sind seine Kanten. Ein geschütztes Paar darf über veröffentlichte Kanten nicht verbunden sein, auch nicht über frühere Freigaben (Freigabeprotokoll). Ergänzend unterdrückt wird in fester Reihenfolge (Policy P-20). Bei einer Lücke ergibt das genau P-10: älteres Segment ohne Niveaus, jüngstes sichtbar.
+- **Feste Kohorte:** eine Kohortensicht je Gruppe (P-11); mit der ersten Freigabe festgelegt.
+- **Szenarien:** nur Prozentregeln ohne Neueinstellungen (E-N7-2). Gezeigt werden das gerundete Szenario-Δ zum Ist-Jahr mit Richtung (niedriger, höher, unterhalb der Auflösung) und, wenn freigegeben, das gerundete Szenario-Niveau – ausdrücklich hypothetisch.
+- **Nicht in geschützten Ausgaben:** Beträge, Spannweiten, Mediane, normiertes Band, n, Zu- und Abgänge, Gründe einer Unterdrückung, RPBD_Q, Beschreibungen und Zuordnungsgrundlagen der Gruppen; Bezeichnungen nur nach Bestätigung, sonst neutrale Codes.
+- **Interpretation:** eigenes Regelwerk RPBD-INSIGHT-PROTECTED-1 (`docs/PROTECTED_RULES.md`) mit vier Teilen, nur aus veröffentlichten Werten; keine Auswahl unter möglichen Erklärungen.
+- **KI-Prompt (Stufe 1):** verbindlicher Kern (Spez. §8.2), versionierte Ergänzung RPBD-PROMPT-1, Datenblock nur mit Codes und veröffentlichten Werten. Lokal erzeugt, vollständig angezeigt, nur auf ausdrückliche Aktion kopiert; keine Übertragung durch die App.
+
+Grenzen: Die Policy ist ein Produktmechanismus, keine Anonymitätsgarantie und keine Rollen- oder Zugriffsgrenze. Freigaben außerhalb des Projektprotokolls, externe Daten und bereits weitergegebene Berichte sind nicht erfasst (Nachtrag N7.5).
+
+## 12. Reason codes
 
 Die vollständige Liste steht in `src/i18n/codes.<sprache>.json` für alle sieben Sprachen; ein Test prüft Vollständigkeit und Platzhalter.

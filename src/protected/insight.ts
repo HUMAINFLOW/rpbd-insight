@@ -44,6 +44,28 @@ export interface ProtectedInterpretation {
 
 const PARTS: readonly Part[] = ['observation', 'relation', 'explanation', 'limitation'];
 
+/** Alle Regeln mit Teil und Textschlüsseln (Quelle für docs/PROTECTED_RULES.md und die Vollständigkeitstests). */
+export const PROTECTED_RULES: readonly { readonly id: string; readonly part: Part; readonly keys: readonly string[] }[] = [
+  { id: 'P-LEVEL', part: 'observation', keys: ['pinsight.P-LEVEL'] },
+  { id: 'P-LEVELS', part: 'observation', keys: ['pinsight.P-LEVELS'] },
+  { id: 'P-DELTA', part: 'observation', keys: ['pinsight.P-DELTA', 'pinsight.P-DELTA-BELOW'] },
+  { id: 'P-REL-DOWN', part: 'relation', keys: ['pinsight.P-REL-DOWN'] },
+  { id: 'P-REL-UP', part: 'relation', keys: ['pinsight.P-REL-UP'] },
+  { id: 'P-REL-STABLE', part: 'relation', keys: ['pinsight.P-REL-STABLE'] },
+  { id: 'P-REL-BELOW', part: 'relation', keys: ['pinsight.P-REL-BELOW'] },
+  { id: 'P-EXP-DYN', part: 'explanation', keys: ['pinsight.P-EXP-DYN'] },
+  { id: 'P-EXP-FIXED', part: 'explanation', keys: ['pinsight.P-EXP-FIXED'] },
+  { id: 'P-EXP-AGG', part: 'explanation', keys: ['pinsight.P-EXP-AGG'] },
+  { id: 'P-NA-LEVEL', part: 'limitation', keys: ['pinsight.P-NA-LEVEL'] },
+  { id: 'P-NA-DELTA', part: 'limitation', keys: ['pinsight.P-NA-DELTA'] },
+  { id: 'P-LIM-BREAK', part: 'limitation', keys: ['pinsight.P-LIM-BREAK'] },
+  { id: 'P-LIM-WITHHELD', part: 'limitation', keys: ['pinsight.P-LIM-WITHHELD'] },
+  { id: 'P-LIM-FIXED', part: 'limitation', keys: ['pinsight.P-LIM-FIXED'] },
+  { id: 'P-LIM-AGG', part: 'limitation', keys: ['pinsight.P-LIM-AGG'] },
+  { id: 'P-SCEN', part: 'observation', keys: ['pinsight.P-SCEN', 'pinsight.P-SCEN-BELOW'] },
+  { id: 'P-SCEN-NA', part: 'limitation', keys: ['pinsight.P-SCEN-NA'] }
+];
+
 /** Unbedingte Hinweise jeder geschützten Ausgabe, fester Wortlaut und feste Reihenfolge (Policy P-12, E-17). */
 export const UNCONDITIONAL_NOTES: readonly string[] = [
   'protected.note.rounding',

@@ -1,4 +1,4 @@
-# RPBD INSIGHT – Testdokumentation (Stand AP03.1)
+# RPBD INSIGHT – Testdokumentation (Stand AP04)
 
 ## Ausführen
 
@@ -15,14 +15,15 @@ Einzeln:
 |---|---|
 | `npm run typecheck` | `tsc` strict: `src/` ohne UI (ohne DOM- und Node-Typen), `src/ui` mit DOM-Typen, Tests |
 | `npm run build` | Vite-Build und `tools/build-offline.ts` (Offline-Einzeldatei mit CSP-Hash, Online-Variante) |
-| `npm run e2e` | 69 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
+| `npm run e2e` | 84 E2E-Tests; Ergebnisse `out/e2e-results.json`, Screenshots `out/screenshots/`, Leistung `out/perf-ui.json` |
 | `npm test` | Vitest, alle Testdateien |
 | `npm run test:coverage` | wie oben, mit Abdeckung (`out/coverage`) |
-| `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse; `reference/compare.py` (143 Vergleiche) und `tools/compare-simulation.py` (S01–S03, 10 Vergleiche) vergleichen sie unabhängig mit der AP00-Referenz; `tools/export-insight.ts` + `tools/compare-insight.py`: 31 synthetische Interpretationsfälle (X21–X31 Regression F-13/F-14 und Grenzfälle), Erwartung = Python = TypeScript |
-| `npm run docs` | erzeugt `docs/INSIGHT_RULES.md` und `docs/GLOSSARY.md`; `tsx tools/gen-docs.ts --check` (Teil von verify) prüft den Gleichstand |
+| `npm run crosscheck` | `tools/export-results.ts` exportiert exakte Ergebnisse; `reference/compare.py` (143 Vergleiche) und `tools/compare-simulation.py` (S01–S03, 10 Vergleiche) vergleichen sie unabhängig mit der AP00-Referenz; `tools/export-insight.ts` + `tools/compare-insight.py`: 31 synthetische Interpretationsfälle (X21–X31 Regression F-13/F-14 und Grenzfälle), Erwartung = Python = TypeScript; `tools/export-privacy.ts` + `tools/compare-privacy.py`: 14 synthetische Freigabefälle Q01–Q14 (`tests/fixtures/privacy_cases.json`, darunter Spez. P01, P02, P04, Lücken, Brüche, Aggregat, feste Kohorte, Szenarien, Freigabeprotokoll), unabhängige Python-Implementierung des Filters, Erwartung = Python = TypeScript |
+| `npm run docs` | erzeugt `docs/INSIGHT_RULES.md`, `docs/PROTECTED_RULES.md` und `docs/GLOSSARY.md`; `tsx tools/gen-docs.ts --check` (Teil von verify) prüft den Gleichstand |
 | `python3 tools/i18n_source.py` | erzeugt die Kataloge aller sieben Sprachen und bricht ab bei fehlenden/überzähligen Schlüsseln, leeren Texten oder abweichenden Platzhaltern |
 | `node tools/repro-ap03_1.mjs <html> [projekt.json]` | Reproduktion von F-10 und F-11 im Browser (gegen alten und neuen Build lauffähig) |
 | `npx tsx tools/repro-f12.ts` | Reproduktion von F-12 |
+| `npx tsx tools/repro-f13-f14.ts` | Reproduktion von F-13 und F-14 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-ap01_1.ts` | Reproduktion der Befunde F-01–F-04 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-f05.ts` | Reproduktion von F-05 (gegen alten und neuen Stand lauffähig) |
 | `npx tsx tools/repro-ap02_1.ts` | Reproduktion von F-06 bis F-08 (gegen alten und neuen Stand lauffähig) |
@@ -97,9 +98,23 @@ Einzeln:
 | N6 Sprachen | Schlüssel, Platzhalter, keine leeren Texte; Sprachmischung (Funktionswörter fremder Sprachen, unübersetzte Sätze) mit Gegenprobe; Glossar an festen Stellen; Prozentpunkt-Kürzel je Profil; Demotexte | `unit/i18n_seven.test.ts` | ✓ |
 | N6 Sprachen E2E | je Sprache alle Bereiche ohne fehlende Texte, 390 px ohne Überlauf, `lang`-Attribut, axe auf Analyse und Simulation | `e2e/ap03_1.spec.ts` | ✓ (Chromium) |
 | N6 Dokumentation | Regeln und Glossar aus den Quellen erzeugt und aktuell | `unit/docs.test.ts` | ✓ |
-| P01–P05, A01–A04 | Privacy-Filter, Prompt | – | AP04 (Regeln in Policy v1.1) |
+| Spez. P01, P02, P04 | n = 9/10; abhängige Werte; 12 → 13 mit einem Zugang | `privacy/filter.test.ts`, `privacy/cases.test.ts` (Q01–Q03), Python | ✓ |
+| Spez. P03, P05 | Bericht, PNG, Prompt, HTML, CSV, XLSX: keine IDs, Beträge, Freitexte, n, Gründe oder unterdrückten Werte, auch nicht verborgen (Sentinel-Werte in IDs, Bezeichnungen, Beschreibungen, Zuordnungsgrundlagen) | `protected/protected.test.ts`, `e2e/ap04.spec.ts` (Dateien aus dem Browser, PNG-Chunks) | ✓ |
+| Spez. A01 | ohne Schlüssel und Internet: Analyse, Simulation, Bericht und Prompt-Export | gesamte E2E-Suite gegen die Offline-Datei mit CSP; `e2e/ap04.spec.ts` (keine Netzwerkanfrage im Advisor) | ✓ |
+| Spez. A02 | Prompt prüfen; manipulierte Bezeichnung | `protected/protected.test.ts` (Bezeichnung mit Anweisungstext und Markup: im Prompt nie, im Bericht nur maskierter Text), `protected/prompt-catalog.test.ts` (Kern wörtlich) | ✓ (Providerantwort: AP04b) |
+| Spez. A03, A04 | Live-Adapter, KI-Antworten | – | AP04b (Stufe 1 hat keine Verbindung und verarbeitet keine Antworten) |
+| N7 P-01 bis P-12 | jede Regel einzeln, Rundung, Einstufung, Testpaar E-17 | `privacy/filter.test.ts`, `protected/protected.test.ts` | ✓ |
+| N7 P-13 bis P-22 | Freigabeprotokoll, Datenänderung, Festlegungen, Szenarien nur Prozentregeln, Codes und Bezeichnungen, Ergebnisinhalt, unbedingte Hinweise, vertrauliche Ausgaben | `privacy/filter.test.ts`, `regression/ap04_projectfile.test.ts`, `protected/*.test.ts`, `e2e/ap04.spec.ts` | ✓ |
+| N2.5-1 bis -4 | Eigenschaftstests: 300 zufällige Projekte, bis zu drei Freigaben mit Datenänderungen dazwischen; unabhängige Breitensuche über alle veröffentlichten Kanten (auch früherer Freigaben): kein geschütztes Paar verbunden, keine Δ-Ableitung aus Niveaus, Rundung und Einstufung nur aus gerundeten Werten | `privacy/properties.test.ts` | ✓ |
+| N2.5-5 | Testpaar mit abweichender Einstufung: unbedingte Hinweise byteidentisch | `protected/protected.test.ts` | ✓ |
+| N7 indirekte Offenlegung | verschiedene Unterdrückungsgründe (n, Zugang, Bruch, nicht berechenbar) → identisches Ergebnisobjekt und identische Aussagen | `protected/protected.test.ts` | ✓ |
+| N7 Formelinjektion | `= + - @ Tab CR` in Textzellen neutralisiert, Zahlen bleiben Zahlen; XLSX ohne Formeln und docProps | `protected/protected.test.ts` | ✓ |
+| N7 Projektdatei 3 | Rundreise, strenge Prüfung des Protokolls, Grenzen (Worst-Case-Datei), Versionen 1 und 2 lesbar | `regression/ap04_projectfile.test.ts`, `app/projectfile.test.ts`, `regression/ap03.test.ts` | ✓ |
+| N7 Architektur | einziger Erzeuger von PrivacySafeResult; `protected` ohne Arbeitsbereich, Projekt, Analyse; vertraulicher Bericht ohne PrivacySafeResult | `unit/architecture.test.ts` | ✓ |
+| N7 E2E | Freigabe, Kommunikationsansicht, veraltete Freigabe, Bezeichnungen, Berichte (HTML, CSV, XLSX, PNG, Druckansicht, PDF), Analystenbericht, Rohdaten-Opt-in, AI Advisor, sieben Sprachen bei 390 px mit axe | `e2e/ap04.spec.ts` | ✓ (Chromium) |
+| N7 F-13/F-14 | Reproduktion, Regression, Eigenschaftstests, Python-Fälle X21–X31, Hinweis „Abweichende Grundlage“ | `regression/ap04_f13_f14.test.ts`, `e2e/ap04.spec.ts` | ✓ |
 | §10.3 Browser | Firefox, Safari, Edge | – | AP05 (in der Prüfumgebung nur Chromium verfügbar) |
 
-## Ergebnisse (AP03.1)
+## Ergebnisse (AP04)
 
-Siehe `out/verify.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/perf.json`, `out/crosscheck.md`, `out/crosscheck_simulation.md`, `out/crosscheck_insight.md`, `out/e2e-results.json`, `out/perf-ui.json`, `out/screenshots/`, `out/repro_ap03_1_before_23cc59b.txt`, `out/repro_ap03_1_after.txt`, `out/repro_f12_after.txt` sowie die Protokolle früherer Arbeitspakete. Die Zahlen stehen im AP03.1-Bericht, Abschnitt 8.
+Siehe `out/verify_ap04.log`, `out/test-results.json`, `out/coverage/coverage-summary.json`, `out/crosscheck.md`, `out/crosscheck_simulation.md`, `out/crosscheck_insight.md`, `out/privacy_results.json`, `out/e2e_ap04_full.log`, `out/e2e-results.json`, `out/screenshots/`, `out/repro_f13_f14_before_7a82ea2.txt`, `out/repro_f13_f14_after.txt` sowie die Protokolle früherer Arbeitspakete. Die Zahlen stehen im AP04-Bericht, Abschnitt 9.

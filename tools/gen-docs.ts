@@ -1,5 +1,5 @@
 /**
- * Erzeugt docs/INSIGHT_RULES.md und docs/GLOSSARY.md aus den Quellen (Regelwerk, Sprachkataloge, Glossar).
+ * Erzeugt docs/INSIGHT_RULES.md, docs/PROTECTED_RULES.md und docs/GLOSSARY.md aus den Quellen (Regelwerke, Sprachkataloge, Glossar).
  * Aufruf: tsx tools/gen-docs.ts [--check]   (--check: bricht ab, wenn die Dateien nicht dem Stand der Quellen entsprechen)
  * tests/unit/docs.test.ts prüft dasselbe, damit Dokumentation und Regelwerk nicht auseinanderlaufen.
  */
@@ -8,6 +8,8 @@ import { GLOSSARY, GLOSSARY_VERSION } from '../src/i18n/glossary';
 import { LANG_CODES, languageInfo } from '../src/i18n/languages';
 import { GENERAL, QCTRL_RATIO, RULES, SMALL_N } from '../src/insight/rules';
 import { INSIGHT_RULES_VERSION } from '../src/insight/types';
+import { PROTECTED_INSIGHT_VERSION, PROTECTED_RULES, UNCONDITIONAL_NOTES } from '../src/protected/insight';
+import { PROMPT_VERSION } from '../src/protected/prompt';
 import { DICTS } from '../src/ui/translate';
 
 /** Formale Bedingung und Begründung je Regel (Δ = RPBD_B − RPBD_A; R Spannweite, M Median, Q RPBD_Q). */
@@ -68,7 +70,7 @@ export function insightRulesMd(): string {
   out.push('- **Vier Teile.** Jede Aussage gehört genau einem Teil an: Beobachtung, rechnerischer Zusammenhang, mögliche Erklärung, methodische Einschränkung. Reihenfolge je Gruppe: Teile in dieser Folge, innerhalb eines Teils Regelreihenfolge.');
   out.push('- **Rückführbarkeit.** Jede Aussage trägt ihre Belege (Fakten und Seite A/B/Kontext) und einen Verweis auf das passende Guide-Thema. Zahlen werden exakt (rational) berechnet und erst in der Oberfläche sprachgerecht formatiert.');
   out.push('- **Grenzen der Aussagen.** Keine unbelegten Kausalaussagen (Erklärungen sind ausdrücklich „mögliche“), keine Rechts- oder Konformitätsbewertung, keine individuellen Gehaltsempfehlungen, keine Gleichsetzung sinkender RPBD mit mehr Gerechtigkeit (G-FAIR steht bei jeder Interpretation).');
-  out.push('- **Kommunikationsansicht (AP04, vorbereitet).** `interpret` lehnt Eingaben der Sicht `communication` ab, sobald absolute Beträge (Median, Spannweite, Modellbeträge) enthalten sind (`InsightPolicyError`, Policy P-04). Die spätere Ansicht kann nur auf freigegebenen, relativen Kennzahlen aufsetzen.');
+  out.push(`- **Nur Analystensicht.** Dieses Regelwerk interpretiert vertrauliche Ergebnisse. Geschützte Ausgaben (Kommunikationsansicht, Berichte, Prompt) verwenden ein eigenes Regelwerk (${PROTECTED_INSIGHT_VERSION}, \`docs/PROTECTED_RULES.md\`), das ausschließlich auf dem PrivacySafeResult aufsetzt. Als zusätzliche Absicherung lehnt \`interpret\` Eingaben der Sicht \`communication\` weiterhin ab, sobald absolute Beträge enthalten sind (\`InsightPolicyError\`, Policy P-04).`);
   out.push(`- **Versionierung.** Jede Änderung einer Bedingung, einer Schwelle, der Reihenfolge oder der Bedeutung eines Textes erhöht die Version (${INSIGHT_RULES_VERSION}). Schwellen dieser Version: kleine Gruppe n < ${SMALL_N}; Gegenüberstellung RPBD/RPBD_Q |ΔQ| < ${QCTRL_RATIO.n}/${QCTRL_RATIO.d} · |Δ| (heuristisch, kein Nachweis); Stabilitätstoleranz ε aus den Analyseeinstellungen.`);
   out.push('');
   out.push('## 2. Regeln');
@@ -120,6 +122,80 @@ export function insightRulesMd(): string {
   return out.join('\n');
 }
 
+/** Bedingung und Begründung je Regel der geschützten Interpretation; Bedingungen lesen nur das PrivacySafeResult. */
+export const PROTECTED_DOC: Readonly<Record<string, { readonly condition: string; readonly rationale: string }>> = {
+  'P-LEVEL': { condition: 'Ein Jahr gewählt und dessen Niveau freigegeben; oder Zeitraum gewählt, nur das Niveau des Endjahres freigegeben.', rationale: 'Nur veröffentlichte, gerundete Niveaus werden genannt.' },
+  'P-LEVELS': { condition: 'Zeitraum gewählt; Niveaus beider Endjahre freigegeben.', rationale: 'Beide Niveaus stehen nebeneinander; ein Δ wird daraus nicht gebildet (siehe P-DELTA, P-NA-DELTA).' },
+  'P-DELTA': { condition: 'Δ zwischen den Endjahren freigegeben. Gerundetes Δ = 0 → Variante „unterhalb der Auflösung“; sonst Δ mit Einstufung aus dem gerundeten Wert und der ganzzahligen Toleranz ε (P-12).', rationale: 'Δ-Aussagen ausschließlich aus dem veröffentlichten Δ. Ein Δ wird nie aus zwei Niveaus berechnet, auch wenn beide freigegeben sind (E-17).' },
+  'P-REL-DOWN': { condition: 'Einstufung Konvergenz.', rationale: 'Exakte Folgerung aus RPBD = Spannweite/Median ohne Beträge; was sich verändert hat, bleibt offen.' },
+  'P-REL-UP': { condition: 'Einstufung Divergenz.', rationale: 'Spiegelbild von P-REL-DOWN.' },
+  'P-REL-STABLE': { condition: 'Einstufung stabil.', rationale: 'Wie A-STAB in der Analystensicht (F-14): „stabil“ heißt nur |Δ| ≤ ε, keine Proportionalität.' },
+  'P-REL-BELOW': { condition: 'Gerundetes Δ = 0.', rationale: 'Unterhalb der Auflösung wird keine Richtung behauptet und nicht „keine Veränderung“ gesagt (P-12).' },
+  'P-EXP-DYN': { condition: 'Konvergenz oder Divergenz; Einzeldaten; dynamische Kohorte.', rationale: 'Nennt alle drei möglichen Erklärungen ohne Auswahl. Eine Auswahl würde Informationen über Spannweite, Median oder Zusammensetzung voraussetzen, die nicht freigegeben sind.' },
+  'P-EXP-FIXED': { condition: 'Konvergenz oder Divergenz; feste Kohorte.', rationale: 'Zusammensetzung scheidet in der festen Kohorte aus; Ränder und Median bleiben als Hypothesen.' },
+  'P-EXP-AGG': { condition: 'Konvergenz oder Divergenz; Aggregatmodus (nur mit Bestätigung freigegeben, P-07).', rationale: 'Ohne Einzeldaten keine Prüfung der Zusammensetzung.' },
+  'P-NA-LEVEL': { condition: 'Ein Jahr gewählt; Niveau nicht freigegeben.', rationale: 'Kein Grund (Größe, Zusammensetzung, Bruch, Berechenbarkeit) wird genannt; sonst würde die Begründung selbst Informationen preisgeben (E-N7-10).' },
+  'P-NA-DELTA': { condition: 'Zeitraum gewählt; Δ zwischen den Endjahren nicht freigegeben (unabhängig davon, ob beide Niveaus freigegeben sind).', rationale: 'Kein Ersatz-Δ aus Niveaus, kein Grund.' },
+  'P-LIM-BREAK': { condition: 'Strukturbruchjahre b mit from < b ≤ to.', rationale: 'Strukturbrüche sind Teil der Freigabe (Gruppendefinition, keine Personendaten).' },
+  'P-LIM-WITHHELD': { condition: 'Im gewählten Zeitraum ist mindestens ein Niveau oder ein benachbartes Δ nicht freigegeben.', rationale: 'Verhindert, dass Lücken in Tabellen oder Diagrammen als 0 oder als „keine Veränderung“ gelesen werden.' },
+  'P-LIM-FIXED': { condition: 'Kohortensicht fest.', rationale: 'Die feste Kohorte beschreibt nicht die ganze Gruppe.' },
+  'P-LIM-AGG': { condition: 'Aggregatmodus.', rationale: 'Grenze der Eingabeart.' },
+  'P-SCEN': { condition: 'Szenario ausgewählt; Δ zum Ist-Jahr freigegeben. Gerundetes Δ = 0 → Variante „unterhalb der Auflösung“; sonst Richtung niedriger/höher.', rationale: 'Nur Prozentregeln ohne Neueinstellungen (E-N7-2); Szenario-Niveau nur, wenn freigegeben. Szenarien erhalten eine Richtung, keine Einstufung.' },
+  'P-SCEN-NA': { condition: 'Szenario ausgewählt; Δ zum Ist-Jahr nicht freigegeben.', rationale: 'Wie P-NA-DELTA.' }
+};
+
+export function protectedRulesMd(): string {
+  const de = DICTS.de.ui;
+  const en = DICTS.en.ui;
+  const out: string[] = [];
+  out.push(`# RPBD INSIGHT – Geschützte Interpretation ${PROTECTED_INSIGHT_VERSION}`);
+  out.push('');
+  out.push('> Erzeugt mit `tsx tools/gen-docs.ts` aus `src/protected/insight.ts`, den Sprachkatalogen und dieser Vorlage. Nicht von Hand ändern; `tests/unit/docs.test.ts` prüft den Gleichstand.');
+  out.push('');
+  out.push('## 1. Grundsätze (Nachtrag N7, Policy v1.2)');
+  out.push('');
+  out.push('- **Einzige Quelle ist das PrivacySafeResult** (Schicht `src/protected/`, Architekturtest): veröffentlichte gerundete Niveaus und Δ, Einstufung bzw. Richtung aus dem gerundeten Wert, Kohortensicht, Strukturbruchjahre, Freigabestatus. Die Interpretation der Analystensicht (`docs/INSIGHT_RULES.md`) wird nicht wiederverwendet.');
+  out.push('- **Keine Rekonstruktion.** Δ-Aussagen nur aus veröffentlichtem Δ; kein Δ aus Niveaus; keine Aussage unterhalb der Auflösung.');
+  out.push('- **Keine indirekte Offenlegung.** Bedingungen hängen nie von Gründen einer Unterdrückung, Gruppengrößen, Zu- und Abgängen, Spannweite, Median oder RPBD_Q ab. Diese Größen sind im Ergebnisobjekt nicht enthalten. Werte, die aus verschiedenen Gründen nicht freigegeben sind, ergeben dieselben Aussagen (Test).');
+  out.push('- **Vier Teile** bleiben erhalten: Beobachtung, rechnerischer Zusammenhang, mögliche Erklärung, methodische Einschränkung; Reihenfolge je Gruppe in dieser Folge.');
+  out.push('- **Im Zweifel keine Aussage.** Erklärungen werden nicht ausgewählt, sondern vollständig als Hypothesen genannt.');
+  out.push(`- **Prompt.** Der KI-Prompt (${PROMPT_VERSION}) enthält dieselben veröffentlichten Werte, aber keine Aussagen dieses Regelwerks; die KI soll Beobachtungen, rechnerische Zusammenhänge, Hypothesen, Prüfmöglichkeiten, Grenzen und nächste Schritte selbst trennen.`);
+  out.push('');
+  out.push('## 2. Regeln');
+  out.push('');
+  out.push('| Regel | Teil | Bedingung |');
+  out.push('|---|---|---|');
+  for (const r of PROTECTED_RULES) out.push(`| ${r.id} | ${PART_DE[r.part]} | ${esc(PROTECTED_DOC[r.id]?.condition ?? '(fehlt)')} |`);
+  out.push('');
+  for (const r of PROTECTED_RULES) {
+    out.push(`### ${r.id}`);
+    out.push('');
+    out.push(`- **Begründung:** ${PROTECTED_DOC[r.id]?.rationale ?? '(fehlt)'}`);
+    for (const k of r.keys) {
+      out.push(`- **DE** \`${k}\`: ${de[k]}`);
+      out.push(`- **EN** \`${k}\`: ${en[k]}`);
+    }
+    out.push('');
+  }
+  out.push('## 3. Unbedingte Hinweise (fester Wortlaut, feste Reihenfolge; Policy P-21)');
+  out.push('');
+  out.push('Jede geschützte Ausgabe trägt diese Hinweise unabhängig von Daten und Einstufungen; bei ausgewählten Szenarien zusätzlich `protected.note.scenarios`.');
+  out.push('');
+  for (const k of [...UNCONDITIONAL_NOTES, 'protected.note.scenarios']) {
+    out.push(`- **DE** \`${k}\`: ${de[k]}`);
+    out.push(`- **EN** \`${k}\`: ${en[k]}`);
+  }
+  out.push('');
+  out.push('## 4. Prüfung');
+  out.push('');
+  out.push('- `tests/protected/protected.test.ts`: Regeln und Teile, Einstufung nur aus gerundeten Werten, Testpaar E-17 (byteidentische Hinweise), indirekte Offenlegung (verschiedene Unterdrückungsgründe → identische Aussagen), keine versteckten Daten in Bericht, HTML, CSV, XLSX und Prompt.');
+  out.push('- `tests/protected/outputs.test.ts`: Szenarien, feste Kohorte, Aggregatmodus, einzelnes Jahr, Auswahlbegrenzung.');
+  out.push('- `tests/unit/docs.test.ts`: jede Regel ist dokumentiert, jeder Textschlüssel existiert in sieben Sprachen.');
+  out.push('- `e2e/ap04.spec.ts`: Kommunikationsansicht und Berichte in sieben Sprachen.');
+  out.push('');
+  return out.join('\n');
+}
+
 export function glossaryMd(): string {
   const out: string[] = [];
   out.push(`# RPBD INSIGHT – Mehrsprachiges Fachglossar ${GLOSSARY_VERSION}`);
@@ -150,6 +226,7 @@ export function glossaryMd(): string {
 
 const files: readonly [string, () => string][] = [
   ['docs/INSIGHT_RULES.md', insightRulesMd],
+  ['docs/PROTECTED_RULES.md', protectedRulesMd],
   ['docs/GLOSSARY.md', glossaryMd]
 ];
 
