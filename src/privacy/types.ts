@@ -26,8 +26,11 @@ export const K_MAX = 1000;
 export const EPSILON_PP_MAX = 100;
 /** Auflösung der Veröffentlichung (P-12): RPBD auf 1 %, Δ auf 1 Pp. */
 export const RESOLUTION = Object.freeze({ levelPercent: 1, deltaPp: 1 } as const);
-/** 2 seit AP04.1 (Prüfsumme, Migrationsvermerk); Version 1 nur aus Projektdateien der Formatversion 3. */
-export const LEDGER_VERSION = 2 as const;
+/**
+ * 3 seit F-16a (dauerhafter Vermerk belasteter Gruppen); 2 = AP04.1 (Prüfsumme, Migrationsvermerk), lesbar in
+ * Formatversion 4; 1 nur aus Projektdateien der Formatversion 3.
+ */
+export const LEDGER_VERSION = 3 as const;
 /** Längster Freigabezeitraum in Jahren (Δ für alle Jahrespaare: höchstens 45 je Gruppe). */
 export const RELEASE_MAX_YEARS = 10;
 /** Grenzen des Freigabeprotokolls: zentral in src/domain/limits.ts (F-07: speicher- und wieder öffnungsfähig). */
@@ -167,6 +170,8 @@ export interface Ledger {
   readonly protected: readonly string[];
   /** F-15: Formatversion (1 oder 2), aus der das Projekt ohne Freigabehistorie übernommen wurde; sonst null. */
   readonly migratedFrom: number | null;
+  /** P-14 (F-16a): Codes der Gruppen, für die eine Altlast festgestellt wurde; für sie wird nie wieder Neues freigegeben. */
+  readonly exposed: readonly string[];
 }
 
 // ------------------------------------------------------------------ Ergebnis (einziges Datenobjekt geschützter Ausgaben)

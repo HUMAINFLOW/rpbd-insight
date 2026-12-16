@@ -135,6 +135,8 @@ interface GroupOutcome {
   readonly protect: readonly string[];
   readonly lock: { readonly view: CohortView; readonly from?: number; readonly to?: number } | null;
   readonly warnings: readonly ReleaseWarning[];
+  /** P-14/F-16a: Gruppe ist durch frühere Freigaben belastet (dauerhaft im Protokoll vermerkt). */
+  readonly exposed: boolean;
 }
 
 interface Ctx {
@@ -161,21 +163,34 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
 
   // ---- Fakten je Jahr in der gewählten Sicht
   const fixed = view === 'fixed' && g.fixed !== null && g.fixed.from === fixedPeriod!.from && g.fixed.to === fixedPeriod!.to ? g.fixed : null;
-  const fact = new Map<number, YearFact>();
-  for (const y of years) {
+  const factFor = (y: number): YearFact => {
     if (view === 'dynamic') {
       const py = g.years.find((e) => e.year === y);
-      if (!py || py.rpbd === null) fact.set(y, { exists: false, eligible: false, rpbd: null, fp: null, reason: 'NOT_AVAILABLE' });
-      else if (py.n < k) fact.set(y, { exists: true, eligible: false, rpbd: py.rpbd, fp: py.fp, reason: 'MIN_N' });
-      else fact.set(y, { exists: true, eligible: true, rpbd: py.rpbd, fp: py.fp, reason: null });
-    } else {
-      const fy = fixed?.years.find((e) => e.year === y);
-      if (fixed === null) fact.set(y, { exists: false, eligible: false, rpbd: null, fp: null, reason: 'FIXED_NOT_AVAILABLE' });
-      else if (!fy || fy.rpbd === null) fact.set(y, { exists: false, eligible: false, rpbd: null, fp: null, reason: 'NOT_AVAILABLE' });
-      else if (fixed.members < k) fact.set(y, { exists: true, eligible: false, rpbd: fy.rpbd, fp: fy.fp, reason: 'MIN_N' });
-      else fact.set(y, { exists: true, eligible: true, rpbd: fy.rpbd, fp: fy.fp, reason: null });
+      if (!py || py.rpbd === null) return { exists: false, eligible: false, rpbd: null, fp: null, reason: 'NOT_AVAILABLE' };
+      if (py.n < k) return { exists: true, eligible: false, rpbd: py.rpbd, fp: py.fp, reason: 'MIN_N' };
+      return { exists: true, eligible: true, rpbd: py.rpbd, fp: py.fp, reason: null };
     }
-  }
+    const fy = fixed?.years.find((e) => e.year === y);
+    if (fixed === null) return { exists: false, eligible: false, rpbd: null, fp: null, reason: 'FIXED_NOT_AVAILABLE' };
+    if (!fy || fy.rpbd === null) return { exists: false, eligible: false, rpbd: null, fp: null, reason: 'NOT_AVAILABLE' };
+    if (fixed.members < k) return { exists: true, eligible: false, rpbd: fy.rpbd, fp: fy.fp, reason: 'MIN_N' };
+    return { exists: true, eligible: true, rpbd: fy.rpbd, fp: fy.fp, reason: null };
+  };
+  const fact = new Map<number, YearFact>(years.map((y) => [y, factFor(y)]));
+  const confirmed = x.config.aggregateConfirmed.includes(g.key);
+  /** Grund, aus dem Δ(a, b) nach aktuellem Stand primär geschützt bzw. nicht verfügbar ist; null = Kandidat. */
+  const deltaReason = (a: number, b: number, fa: YearFact, fb: YearFact): WithheldReason | null => {
+    if (!fa.exists || !fb.exists) return fa.reason === 'FIXED_NOT_AVAILABLE' ? 'FIXED_NOT_AVAILABLE' : 'NOT_AVAILABLE';
+    if (!fa.eligible || !fb.eligible) return 'DEPENDENT';
+    if (g.breaks.some((c) => c > a && c <= b)) return 'BREAK';
+    if (input.mode === 'aggregate' && !confirmed) return 'AGGREGATE_UNCONFIRMED';
+    if (view === 'dynamic' && input.mode === 'individual') {
+      const pair = g.pairs?.find((p) => p.from === a && p.to === b);
+      if (!pair) return 'DEPENDENT';
+      if ((pair.joined >= 1 && pair.joined <= 2) || (pair.left >= 1 && pair.left <= 2)) return 'COMPOSITION';
+    }
+    return null;
+  };
 
   const items: WithheldItem[] = [];
   const primary: [string, string][] = [];
@@ -198,23 +213,13 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
     }
   });
   // ---- Veränderungen (alle Jahrespaare)
-  const confirmed = x.config.aggregateConfirmed.includes(g.key);
   for (let i = 0; i < years.length; i++) {
     for (let j = i + 1; j < years.length; j++) {
       const a = years[i]!;
       const b = years[j]!;
       const fa = fact.get(a)!;
       const fb = fact.get(b)!;
-      let reason: WithheldReason | null = null;
-      if (!fa.exists || !fb.exists) reason = fa.reason === 'FIXED_NOT_AVAILABLE' ? 'FIXED_NOT_AVAILABLE' : 'NOT_AVAILABLE';
-      else if (!fa.eligible || !fb.eligible) reason = 'DEPENDENT';
-      else if (g.breaks.some((c) => c > a && c <= b)) reason = 'BREAK';
-      else if (input.mode === 'aggregate' && !confirmed) reason = 'AGGREGATE_UNCONFIRMED';
-      else if (view === 'dynamic' && input.mode === 'individual') {
-        const pair = g.pairs?.find((p) => p.from === a && p.to === b);
-        if (!pair) reason = 'DEPENDENT';
-        else if ((pair.joined >= 1 && pair.joined <= 2) || (pair.left >= 1 && pair.left <= 2)) reason = 'COMPOSITION';
-      }
+      let reason = deltaReason(a, b, fa, fb);
       const value = reason === null ? roundPercent(sub(fb.rpbd!, fa.rpbd!)) : null;
       if (reason === null && value === null) reason = 'VALUE_RANGE';
       if (reason !== null) {
@@ -283,10 +288,32 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
     const e = parseEdge(p);
     if (e) protectedPairs.push([e.u, e.v]);
   }
+  // F-16a: Altlasten unabhängig vom gewählten Freigabezeitraum prüfen – über alle Jahre, zu denen das Protokoll
+  // veröffentlichte Werte dieser Gruppe enthält (nach aktuellem Datenstand primär geschützte Paare).
+  const ledgerYears = new Set<number>();
+  for (const [key] of x.ledgerValues) {
+    if (!key.startsWith(prefix)) continue;
+    const e = parseEdge(key);
+    for (const n of e ? [e.u, e.v] : []) if (n.startsWith('y:')) ledgerYears.add(Number(n.slice(2)));
+  }
+  const allYears = [...new Set([...years, ...ledgerYears])].sort((a, b) => a - b);
+  const historic = new Map<number, YearFact>(allYears.map((y) => [y, fact.get(y) ?? factFor(y)]));
+  for (let i = 0; i < allYears.length; i++) {
+    const a = allYears[i]!;
+    const fa = historic.get(a)!;
+    if (fa.exists && !fa.eligible) protectedPairs.push([ROOT, yearNode(a)]);
+    for (let j = i + 1; j < allYears.length; j++) {
+      const b = allYears[j]!;
+      const fb = historic.get(b)!;
+      if (fa.exists && fb.exists && deltaReason(a, b, fa, fb) !== null) protectedPairs.push([yearNode(a), yearNode(b)]);
+    }
+  }
   const warnings: ReleaseWarning[] = [];
   const compromised = new Set<string>();
   for (const [u, v] of protectedPairs) if (uf.connected(u, v)) compromised.add(uf.find(u));
-  if (compromised.size > 0) warnings.push({ kind: 'LEGACY_EXPOSURE', group: g.key });
+  // P-14: Die Sperre gilt dauerhaft – einmal festgestellt, wird sie im Protokoll vermerkt (ledger.exposed)
+  const exposed = compromised.size > 0 || x.ledger.exposed.includes(code);
+  if (exposed) warnings.push({ kind: 'LEGACY_EXPOSURE', group: g.key });
   const changedYears = years.filter((y) => tainted(yearNode(y)));
   if (changedYears.length > 0) warnings.push({ kind: 'LEDGER_CHANGED', group: g.key, years: changedYears });
 
@@ -312,7 +339,7 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
     }
     // P-14 (F-16): Macht ein früherer Stand einen geschützten Wert ableitbar, wird für die GANZE Gruppe nichts Neues
     // freigegeben – auch keine Werte außerhalb der betroffenen Komponente und keine Szenarien.
-    if (compromised.size > 0) {
+    if (exposed) {
       withhold(c.kind, c.from, c.to, 'LEDGER_EXPOSURE', c.scenario);
       continue;
     }
@@ -384,7 +411,7 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
   const anyPublished = published.size > 0;
   const newLock = !lock && anyPublished ? (view === 'fixed' ? { view, from: fixedPeriod!.from, to: fixedPeriod!.to } : { view }) : null;
   const report: GroupReport = { key: g.key, code, view, published: published.size, withheld: items.length, items };
-  return { safe, report, scenarios, values: newValues, nodes, protect, lock: newLock, warnings };
+  return { safe, report, scenarios, values: newValues, nodes, protect, lock: newLock, warnings, exposed };
 }
 
 function canonical(v: unknown): string {
@@ -460,8 +487,9 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
     const l = outcomes[i]!.lock;
     if (l) views = withEntry(views, selected[i]!, l);
   }
+  const exposedCodes = [...ledger.exposed, ...selected.filter((_, i) => outcomes[i]!.exposed).map((k) => own(codes, k)!).filter((c) => !ledger.exposed.includes(c))];
   const newLedger: Ledger = unchanged
-    ? { ...ledger, codes }
+    ? { ...ledger, codes, exposed: exposedCodes }
     : {
         version: ledger.version,
         codes,
@@ -474,7 +502,8 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
         values: [...ledger.values, ...outcomes.flatMap((o) => o.values)],
         nodes: [...ledger.nodes, ...outcomes.flatMap((o) => o.nodes)],
         protected: [...ledger.protected, ...outcomes.flatMap((o) => o.protect)],
-        migratedFrom: ledger.migratedFrom
+        migratedFrom: ledger.migratedFrom,
+        exposed: exposedCodes
       };
   if (
     newLedger.releases.length > LEDGER_LIMITS.releases ||

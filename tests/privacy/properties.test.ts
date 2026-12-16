@@ -194,6 +194,14 @@ describe('N2.5 – Eigenschaften über zufällige Projekte und Freigabefolgen', 
               const code = own(out.ledger.codes, w.group)!;
               expect(out.ledger.values.filter((v) => !before.has(v.key) && v.key.startsWith(`${code}\u001f`)), `neue Werte trotz Altlast ${code}`).toEqual([]);
             }
+            // F-16a: auch ein verkürzter Zeitraum gibt für belastete Gruppen nichts Neues frei
+            if (out.ledger.exposed.length > 0 && cfg.to > cfg.from) {
+              const short = release(src, { views: viewMap, epsilonPp: eps, k, from: cfg.to - 1, to: cfg.to }, out.ledger);
+              if (short.ok) {
+                const known = new Set(out.ledger.values.map((v) => v.key));
+                for (const code of out.ledger.exposed) expect(short.ledger.values.filter((v) => !known.has(v.key) && v.key.startsWith(`${code}\u001f`)), `verkürzt ${code}`).toEqual([]);
+              }
+            }
             ledger = out.ledger;
             c = mutate(c, step + 1);
           }

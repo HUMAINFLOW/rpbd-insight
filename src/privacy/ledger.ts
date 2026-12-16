@@ -25,7 +25,8 @@ export const emptyLedger = (migratedFrom: number | null = null): Ledger => ({
   values: [],
   nodes: [],
   protected: [],
-  migratedFrom
+  migratedFrom,
+  exposed: []
 });
 
 const codeNumber = (c: string): number => Number(c.slice(1));
@@ -40,12 +41,15 @@ export function assignCodes(existing: Readonly<Record<string, string>>, order: r
   return out;
 }
 
-/** SHA-256 über die kanonische Darstellung des Protokollinhalts (ohne Prüfsumme). */
-export function ledgerDigest(l: Ledger): string {
+/**
+ * SHA-256 über die kanonische Darstellung des Protokollinhalts (ohne Prüfsumme). `version` 2 (AP04.1) kennt den
+ * Vermerk belasteter Gruppen noch nicht; ihre Prüfsumme wird ohne ihn berechnet.
+ */
+export function ledgerDigest(l: Ledger, version: number = l.version): string {
   const sorted = <T>(o: Readonly<Record<string, T>>): [string, T][] => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return sha256(
     JSON.stringify([
-      l.version,
+      version,
       sorted(l.codes),
       l.basis,
       sorted(l.views).map(([k, v]) => [k, v.view, v.from ?? null, v.to ?? null]),
@@ -53,7 +57,8 @@ export function ledgerDigest(l: Ledger): string {
       l.values.map((v) => [v.key, v.value]),
       l.nodes.map((n) => [n.key, n.fp]),
       l.protected,
-      l.migratedFrom
+      l.migratedFrom,
+      ...(version >= 3 ? [l.exposed] : [])
     ])
   );
 }
@@ -87,8 +92,10 @@ export function parseLedger(raw: unknown, fileVersion: 3 | 4): LedgerParse {
   const bad = (problem: string): LedgerParse => ({ ok: false, problem });
   if (!isObj(raw)) return bad('ledger');
   const v4 = fileVersion === 4;
-  if (raw.version !== (v4 ? LEDGER_VERSION : 1)) return bad('version');
-  if (!exactKeys(raw, ['version', 'codes', 'basis', 'views', 'releases', 'values', 'nodes', 'protected', ...(v4 ? ['migratedFrom', 'digest'] : [])])) return bad('keys');
+  // Formatversion 4: Protokollversion 3 (mit Vermerk belasteter Gruppen) oder 2 (AP04.1); Formatversion 3: Version 1
+  const lv = raw.version;
+  if (v4 ? lv !== LEDGER_VERSION && lv !== 2 : lv !== 1) return bad('version');
+  if (!exactKeys(raw, ['version', 'codes', 'basis', 'views', 'releases', 'values', 'nodes', 'protected', ...(v4 ? ['migratedFrom', 'digest'] : []), ...(lv === LEDGER_VERSION ? ['exposed'] : [])])) return bad('keys');
   const { codes, basis, views, releases, values, nodes } = raw;
   const prot = raw.protected;
   if (!isObj(codes) || !isObj(views) || !Array.isArray(releases) || !Array.isArray(values) || !Array.isArray(nodes) || !Array.isArray(prot)) return bad('structure');
@@ -202,8 +209,13 @@ export function parseLedger(raw: unknown, fileVersion: 3 | 4): LedgerParse {
   if (outReleases.length === 0 && (outValues.length > 0 || outProt.length > 0 || Object.keys(outViews).length > 0)) return bad('releases');
   // Knoten in Graphen ohne gebundene Sicht kann es nicht geben (oben über endpoints geprüft)
 
-  const ledger: Ledger = { version: LEDGER_VERSION, codes: outCodes, basis: (basis as Basis | null) ?? null, views: outViews, releases: outReleases, values: outValues, nodes: outNodes, protected: outProt, migratedFrom: migratedFrom as number | null };
-  if (v4 && raw.digest !== ledgerDigest(ledger)) return bad('digest');
+  // ---- Belastete Gruppen (P-14, F-16a): eindeutige, vergebene Codes; nur nach einer Freigabe
+  const exposed = lv === LEDGER_VERSION ? raw.exposed : [];
+  if (!Array.isArray(exposed) || !exposed.every((c) => typeof c === 'string' && keyOfCode.has(c)) || new Set(exposed).size !== exposed.length) return bad('exposed');
+  if (exposed.length > 0 && outReleases.length === 0) return bad('exposed');
+
+  const ledger: Ledger = { version: LEDGER_VERSION, codes: outCodes, basis: (basis as Basis | null) ?? null, views: outViews, releases: outReleases, values: outValues, nodes: outNodes, protected: outProt, migratedFrom: migratedFrom as number | null, exposed: exposed as string[] };
+  if (v4 && raw.digest !== ledgerDigest(ledger, lv as number)) return bad('digest');
   return { ok: true, ledger };
 }
 
@@ -219,6 +231,7 @@ export function ledgerToJson(l: Ledger): unknown {
     nodes: l.nodes.map((n) => ({ key: n.key, fp: n.fp })),
     protected: [...l.protected],
     migratedFrom: l.migratedFrom,
+    exposed: [...l.exposed],
     digest: ledgerDigest(l)
   };
 }

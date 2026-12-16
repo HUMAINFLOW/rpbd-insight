@@ -104,7 +104,7 @@ describe('Projektgrenzen inkl. Freigabeprotokoll (F-07-Grundsatz, N7)', () => {
     const protNodes = ['y:2095', 'y:2096', 'y:2097', 'y:2098', 'y:2099', 'y:2100'];
     const used = Array.from({ length: Math.min(n, Math.ceil(LEDGER_LIMITS.values / 15)) }, (_, i) => i);
     const ledger: Ledger = {
-      version: 2,
+      version: 3,
       codes: Object.fromEntries(Array.from({ length: n }, (_, i) => [keyOf(i), code(i)])),
       basis: 'TOTAL',
       views: Object.fromEntries(used.map((i) => [keyOf(i), { view: 'fixed' as const, from: 2090, to: 2100 }])),
@@ -112,7 +112,8 @@ describe('Projektgrenzen inkl. Freigabeprotokoll (F-07-Grundsatz, N7)', () => {
       values: used.flatMap((i) => pairs(valueNodes).map((p) => ({ key: `${graph(i)}|${p}`, value: -Number.MAX_SAFE_INTEGER }))).slice(0, LEDGER_LIMITS.values),
       nodes: [],
       protected: used.flatMap((i) => pairs(protNodes).map((p) => `${graph(i)}|${p}`)).slice(0, LEDGER_LIMITS.protected),
-      migratedFrom: null
+      migratedFrom: null,
+      exposed: []
     };
     const endpoints = new Set(ledger.values.flatMap((v) => v.key.slice(v.key.lastIndexOf('|') + 1).split('~').filter((x) => x !== 'R').map((x) => `${v.key.slice(0, v.key.lastIndexOf('|'))}|${x}`)));
     const full: Ledger = { ...ledger, nodes: [...endpoints].map((key) => ({ key, fp: 'f'.repeat(64) })) };

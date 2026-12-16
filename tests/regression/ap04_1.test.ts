@@ -113,6 +113,7 @@ describe('F-15 – Integrität des Freigabeprotokolls', () => {
     j.privacy.ledger.version = 1;
     delete j.privacy.ledger.migratedFrom;
     delete j.privacy.ledger.digest;
+    delete j.privacy.ledger.exposed;
     j.privacy.config = { ...releaseConfig(ws), labelMode: 'labels', labelsConfirmed: true, views: {} };
     const wb = open(JSON.stringify(j));
     expect(wb.privacy!.config!.labelsConfirmed).toBeNull();
@@ -151,6 +152,77 @@ describe('F-16 – gruppenweite Sperre bei LEGACY_EXPOSURE (P-14)', () => {
     const q2 = proj([...p2.observations, ...other(2024), ...other(2025), ...other(2026), ...other(2027)], [...p2.groups, { key: 'B', label: 'B' }]);
     const second = ok(release(source(q2), { from: 2024, to: 2027 }, ok(release(source(q1))).ledger));
     expect(second.result.groups[1]!.levels.filter((l) => l.value.s === 'released').length).toBeGreaterThan(0);
+  });
+});
+
+describe('F-16a – Sperre unabhängig vom Freigabezeitraum und über Projektstände', () => {
+  const nine = (y: number, top: number): Observation[] => obs('A', y, [...Array.from({ length: 9 }, (_, i) => [`P${i + 1}`, 40_000] as [string, number]), ['P10', top]]);
+  const p1 = proj([...nine(2024, 60_000), ...nine(2025, 60_000)], [{ key: 'A', label: 'A' }]);
+  const p2 = proj([...nine(2024, 60_000), ...nine(2025, 70_000), ...nine(2026, 70_000), ...nine(2027, 72_000)], [{ key: 'A', label: 'A', definitionBreaks: [2025] }]);
+  const newFor = (before: Ledger, after: Ledger, code = 'G01'): string[] => {
+    const old = new Set(before.values.map((v) => v.key));
+    return after.values.filter((v) => !old.has(v.key) && v.key.startsWith(`${code}\u001f`)).map((v) => v.key);
+  };
+  it('Reproduktionsfall: nach LEGACY_EXPOSURE (2024–2027) auch für 2026–2027 nichts Neues; Vermerk im Protokoll', () => {
+    const r1 = ok(release(source(p1)));
+    const r2 = ok(release(source(p2), { from: 2024, to: 2027 }, r1.ledger));
+    expect(r2.ledger.exposed).toEqual(['G01']);
+    const r3 = ok(release(source(p2), { from: 2026, to: 2027 }, r2.ledger));
+    expect(r3.report.warnings.map((w) => w.kind)).toContain('LEGACY_EXPOSURE');
+    expect(newFor(r2.ledger, r3.ledger)).toEqual([]);
+    const g = r3.result.groups[0]!;
+    expect(g.deltas[0]).toMatchObject({ from: 2026, to: 2027, value: { s: 'withheld' } });
+    expect(g.levels.map((l) => l.value.s)).toEqual(['withheld', 'withheld']);
+    expect(r3.report.groups[0]!.items.every((i) => i.reason === 'LEDGER_EXPOSURE')).toBe(true);
+  });
+  it('erstmalige Freigabe nur für 2026–2027: die Altlast aus 2024/2025 wird trotzdem erkannt', () => {
+    const r1 = ok(release(source(p1)));
+    const r = ok(release(source(p2), { from: 2026, to: 2027 }, r1.ledger));
+    expect(r.report.warnings.map((w) => w.kind)).toContain('LEGACY_EXPOSURE');
+    expect(newFor(r1.ledger, r.ledger)).toEqual([]);
+    expect(r.ledger.exposed).toEqual(['G01']);
+  });
+  it('über gespeicherte Projektstände: Vermerk übersteht Speichern und Öffnen und bleibt, auch wenn der Grund später entfällt', () => {
+    let ws = rel(ws0(p1));
+    ws = rel(setReleaseConfig(setImported(ws, p2, 'x.csv'), { from: 2024, to: 2027 }));
+    const wb = open(save(ws));
+    expect(wb.privacy!.ledger.exposed).toEqual(['G01']);
+    // Strukturbruch entfernt: Δ 2024–2025 wäre nicht mehr primär geschützt – die Sperre bleibt trotzdem
+    const p3 = proj([...p2.observations], [{ key: 'A', label: 'A' }]);
+    const reopened = setImported(setOpened(initialWorkspace, wb, 'x.json'), p3, 'y.csv');
+    for (const period of [{ from: 2026, to: 2027 }, { from: 2024, to: 2027 }, { from: 2027, to: 2027 }]) {
+      const r = makeRelease(setReleaseConfig(reopened, period));
+      expect(r.ok).toBe(true);
+      if (!r.ok) continue;
+      expect(newFor(reopened.privacy.ledger, r.ws.privacy.ledger), `${period.from}–${period.to}`).toEqual([]);
+      expect(r.ws.privacy.current!.report.warnings.map((w) => w.kind)).toContain('LEGACY_EXPOSURE');
+    }
+  });
+  it('Protokoll Version 2 (AP04.1) bleibt lesbar; ein unbekannter Code im Vermerk wird abgewiesen', () => {
+    const ws = rel(setReleaseConfig(setImported(rel(ws0(p1)), p2, 'x.csv'), { from: 2024, to: 2027 }));
+    const text = save(ws);
+    const j = JSON.parse(text);
+    expect(problem(JSON.stringify({ ...j, privacy: { ...j.privacy, ledger: { ...j.privacy.ledger, exposed: ['G07'] } } }))).toMatch(/privacyLedger:(exposed|digest)/);
+    const v2 = JSON.parse(text);
+    v2.privacy.ledger.version = 2;
+    delete v2.privacy.ledger.exposed;
+    const l = v2.privacy.ledger;
+    v2.privacy.ledger.digest = ledgerDigest({ ...l, codes: dict(Object.entries(l.codes)), views: dict(Object.entries(l.views)), exposed: [] }, 2);
+    const wb = open(JSON.stringify(v2));
+    expect(wb.privacy!.ledger.exposed).toEqual([]);
+    // ohne Vermerk wird die Altlast aus den Daten erneut erkannt – auch für einen verkürzten Zeitraum
+    const r = makeRelease(setReleaseConfig(setOpened(initialWorkspace, wb, 'x.json'), { from: 2026, to: 2027 }));
+    expect(r.ok && r.ws.privacy.ledger.exposed).toEqual(['G01']);
+  });
+  it('andere Gruppen sind von der Sperre nicht betroffen', () => {
+    const other = (y: number) => obs('B', y, ten('Q'));
+    const q1 = proj([...p1.observations, ...other(2024), ...other(2025)], [...p1.groups, { key: 'B', label: 'B' }]);
+    const q2 = proj([...p2.observations, ...other(2024), ...other(2025), ...other(2026), ...other(2027)], [...p2.groups, { key: 'B', label: 'B' }]);
+    const r2 = ok(release(source(q2), { from: 2024, to: 2027 }, ok(release(source(q1))).ledger));
+    const r3 = ok(release(source(q2), { from: 2026, to: 2027 }, r2.ledger));
+    expect(r3.ledger.exposed).toEqual(['G01']);
+    expect(r3.result.groups[1]!.levels.map((l) => l.value.s)).toEqual(['released', 'released']);
+    expect(r3.result.groups[1]!.deltas[0]!.value.s).toBe('released');
   });
 });
 

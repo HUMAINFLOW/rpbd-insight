@@ -77,4 +77,4 @@ describe('Demodaten (E-09)', () => {
 /** SHA-256 der Projektdatei der deutschen Demodaten (Seed 20261215). Ändert sich nur bei bewusster Änderung des Generators. */
 const DEMO_HASH_DE = '73ab69b5a41c5878643402e5a2b85debc239970e4b9ac2d571086c169d44d57c';
 const DEMO_HASH_DE_V2 = 'db833b777a1326a0263a69e6312c6ab44887aeea5743ab6c887e3b4a378d5dc0';
-const DEMO_HASH_DE_V4 = 'b44fec910494a7a3972b5c8859cae910e38c9aacff0509f7a63580d7af3d1b11';
+const DEMO_HASH_DE_V4 = 'f2ec9eb20602f3309cadf0ca4da34eec2891c4fdbd8b186836d2e944b9f37a0f';
