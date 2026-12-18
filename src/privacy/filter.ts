@@ -1,5 +1,5 @@
 /**
- * Der einzige Privacy-Filter (P-09, Version PRIV-FILTER-2): erzeugt aus analystenseitigen Fakten, der Konfiguration und
+ * Der einzige Privacy-Filter (P-09, Version PRIV-FILTER-3): erzeugt aus analystenseitigen Fakten, der Konfiguration und
  * dem Freigabeprotokoll genau ein `PrivacySafeResult` – das einzige Datenobjekt aller geschützten Ausgaben.
  *
  * Ableitungsgraph je Gruppe und Kohortensicht (P-10, N2.5): Knoten sind die Wurzel R, die Jahre und die Szenarien;
@@ -157,6 +157,8 @@ interface Ctx {
   readonly cross: readonly (readonly [string, string])[];
   /** F-21: Jahre mit nicht mehr überprüfbarer Historie (veröffentlichte Gruppen-Jahre fehlen oder wurden geändert). */
   readonly staleYears: ReadonlySet<number>;
+  /** F-21a: Codes der Gruppen mit gruppenübergreifender Altlast (unabhängig von der Auswahl). */
+  readonly exposedNow: ReadonlySet<string>;
 }
 
 /** Graph einer Gruppe in dieser Freigabe (gleiche Regel für ausgewählte und nicht ausgewählte Gruppen). */
@@ -165,6 +167,16 @@ function groupGraph(g: PGroup, code: string, x: Pick<Ctx, 'config' | 'ledger' | 
   const lock = own(x.ledger.views, g.key);
   const fixedPeriod = view === 'fixed' ? (lock?.view === 'fixed' ? { from: lock.from!, to: lock.to! } : { from: x.config.from, to: x.config.to }) : null;
   return { view, fixedPeriod, graph: graphKey(code, view, fixedPeriod) };
+}
+
+/**
+ * F-21a: Graph, auf den sich die gruppenübergreifende Prüfung einer Gruppe bezieht – die im Protokoll gebundene
+ * Kohortensicht (unabhängig von aktueller Einstellung und Auswahl), sonst die angefragte Sicht.
+ */
+function boundGraph(g: PGroup, code: string, x: Pick<Ctx, 'config' | 'ledger' | 'input'>): string {
+  const lock = own(x.ledger.views, g.key);
+  if (lock) return graphKey(code, lock.view, lock.view === 'fixed' ? { from: lock.from!, to: lock.to! } : null);
+  return groupGraph(g, code, x).graph;
 }
 
 /** Knoten im Projektgraphen: die Wurzel ist allen Gruppen gemeinsam (Niveaus sind absolute Werte). */
@@ -330,7 +342,7 @@ function processGroup(g: PGroup, x: Ctx): GroupOutcome {
   const cross = x.cross.filter(([p, q]) => p.startsWith(prefix) || q.startsWith(prefix));
   for (const [p, q] of cross) if (x.ledgerUf.connected(p, q)) compromised.add(x.ledgerUf.find(p));
   // P-14: Die Sperre gilt dauerhaft – einmal festgestellt, wird sie im Protokoll vermerkt (ledger.exposed)
-  const exposed = compromised.size > 0 || x.ledger.exposed.includes(code);
+  const exposed = compromised.size > 0 || x.ledger.exposed.includes(code) || x.exposedNow.has(code);
   if (exposed) warnings.push({ kind: 'LEGACY_EXPOSURE', group: g.key });
   const changedYears = years.filter((y) => tainted(yearNode(y)));
   if (changedYears.length > 0) warnings.push({ kind: 'LEDGER_CHANGED', group: g.key, years: changedYears });
@@ -476,12 +488,17 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
     for (const f of [ledgerUf, uf]) f.union(projectNode(e.graph, e.u), projectNode(e.graph, e.v));
   }
   const base = { input, config, ledger };
-  const graphOf = new Map(input.groups.map((g) => [g.key, groupGraph(g, own(codes, g.key)!, base).graph]));
-  const cross = input.cross.flatMap((c) => {
+  const graphOf = new Map(input.groups.map((g) => [g.key, boundGraph(g, own(codes, g.key)!, base)]));
+  const crossOf = input.cross.flatMap((c) => {
     const ga = graphOf.get(c.a[0]);
     const gb = graphOf.get(c.b[0]);
-    return ga === undefined || gb === undefined ? [] : [[projectNode(ga, yearNode(c.a[1])), projectNode(gb, yearNode(c.b[1]))] as const];
+    return ga === undefined || gb === undefined ? [] : [{ keys: [c.a[0], c.b[0]] as const, pair: [projectNode(ga, yearNode(c.a[1])), projectNode(gb, yearNode(c.b[1]))] as const }];
   });
+  const cross = crossOf.map((c) => c.pair);
+  // F-21a: Sind beide Seiten eines gruppenübergreifenden Paares schon durch frühere Freigaben verbunden, gilt die
+  // dauerhafte Sperre für BEIDE Gruppen – auch für eine Gruppe, die in dieser Freigabe nicht ausgewählt ist.
+  const exposedNow = new Set<string>();
+  for (const c of crossOf) if (ledgerUf.connected(c.pair[0], c.pair[1])) for (const k of c.keys) exposedNow.add(own(codes, k)!);
   // ---- F-21: nicht mehr überprüfbare Historie – ein veröffentlichtes Gruppen-Jahr fehlt im Projektbestand oder ist geändert
   const keyOfCode = new Map(Object.entries(codes).map(([k, c]) => [c, k]));
   const groupOf = new Map(input.groups.map((g) => [g.key, g]));
@@ -508,7 +525,8 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
     uf,
     ledgerUf,
     cross,
-    staleYears
+    staleYears,
+    exposedNow
   };
   const outcomes = selected.map((key) => processGroup(input.groups.find((g) => g.key === key)!, x));
 
@@ -550,7 +568,7 @@ export function createRelease(input: PrivacyInput, config: ReleaseConfig, ledger
     const l = outcomes[i]!.lock;
     if (l) views = withEntry(views, selected[i]!, l);
   }
-  const exposedCodes = [...ledger.exposed, ...selected.filter((_, i) => outcomes[i]!.exposed).map((k) => own(codes, k)!).filter((c) => !ledger.exposed.includes(c))];
+  const exposedCodes = [...new Set([...ledger.exposed, ...selected.filter((_, i) => outcomes[i]!.exposed).map((k) => own(codes, k)!), ...exposedNow])].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
   const newLedger: Ledger = unchanged
     ? { ...ledger, codes, exposed: exposedCodes }
     : {

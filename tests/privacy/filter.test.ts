@@ -1,5 +1,5 @@
 /**
- * Privacy-Filter PRIV-FILTER-2: Regeln P-01 bis P-12 (Policy v1.3), Spez. §10.2 P01/P02/P04, Freigabeprotokoll,
+ * Privacy-Filter PRIV-FILTER-3: Regeln P-01 bis P-12 (Policy v1.4), Spez. §10.2 P01/P02/P04, Freigabeprotokoll,
  * neutrale Codes, Szenarien (E-N7-2) und Bezeichnungen (E-N7-3).
  */
 import { describe, expect, it } from 'vitest';

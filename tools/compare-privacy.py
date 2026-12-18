@@ -1,5 +1,5 @@
 """
-RPBD INSIGHT – unabhängige Prüfung des Privacy-Filters (PRIV-FILTER-2, Policy v1.3, Nachträge N7 und N8; Fälle einer einzelnen Freigabe)
+RPBD INSIGHT – unabhängige Prüfung des Privacy-Filters (PRIV-FILTER-3, Policy v1.4, Nachträge N7 bis N9; Fälle einer einzelnen Freigabe)
 =================================================================================================
 Implementiert die dokumentierten Regeln eigenständig in Python (Standardbibliothek, exakte Brüche, eigene Zusammenhangs-
 prüfung über Breitensuche statt Union-Find) und vergleicht drei Quellen je Fall (tests/fixtures/privacy_cases.json):
@@ -130,7 +130,7 @@ def main(cases_path, ts_path):
         released = sum(1 for g in py.values() for v in list(g["levels"].values()) + list(g["deltas"].values()) if v != "W")
         total = sum(len(g["levels"]) + len(g["deltas"]) for g in py.values())
         rows.append((c["id"], c["title"], f"{released}/{total}", "OK" if same else f"ABWEICHUNG (Python {py}; TS {ts[c['id']]['groups']}; Erwartung {c['expected']})"))
-    print("# Unabhängige Prüfung des Privacy-Filters (PRIV-FILTER-2)\n")
+    print("# Unabhängige Prüfung des Privacy-Filters (PRIV-FILTER-3)\n")
     print("| Fall | Beschreibung | freigegeben | Ergebnis |")
     print("|---|---|---|---|")
     for r in rows:

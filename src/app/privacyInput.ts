@@ -57,7 +57,25 @@ export function fixedPeriodFor(groupKey: string, config: ReleaseConfig, ledger: 
 /** Personenmengen je Jahr in der Sicht der Freigabe (dynamisch: alle Personen; feste Kohorte: Kohortenmitglieder). */
 type Members = ReadonlyMap<number, ReadonlySet<string>>;
 
-function individualGroup(project: Project, meta: GroupMeta, rows: readonly Observation[], src: PrivacySource, fixedPeriod: { from: number; to: number } | null): { readonly group: PGroup; readonly members: Members } {
+/**
+ * F-21a: Grundlage der gruppenübergreifenden Prüfung ist die historisch GEBUNDENE Kohortensicht (Protokoll), nicht die
+ * aktuelle Einstellung; ohne Bindung die angefragte Sicht. Personenmengen und Graphknoten beziehen sich so auf dieselbe
+ * Grundlage wie die veröffentlichten Werte (vgl. boundGraph im Filter).
+ */
+export function crossBasisPeriod(groupKey: string, config: ReleaseConfig, ledger: Ledger): { readonly from: number; readonly to: number } | null {
+  const lock = own(ledger.views, groupKey);
+  if (lock) return lock.view === 'fixed' ? { from: lock.from!, to: lock.to! } : null;
+  return fixedPeriodFor(groupKey, config, ledger);
+}
+
+function individualGroup(
+  project: Project,
+  meta: GroupMeta,
+  rows: readonly Observation[],
+  src: PrivacySource,
+  fixedPeriod: { from: number; to: number } | null,
+  crossPeriod: { from: number; to: number } | null
+): { readonly group: PGroup; readonly members: Members } {
   const opts = toOptions(src.settings);
   const gc = computeGroup(meta, rows, opts, project.idMode);
   const settingsPart = [src.settings.basis, src.settings.totalPolicy, project.idMode, JSON.stringify(meta.key)];
@@ -100,9 +118,9 @@ function individualGroup(project: Project, meta: GroupMeta, rows: readonly Obser
     }
   }
   const members = new Map<number, ReadonlySet<string>>();
-  if (fixed !== null) {
-    const fc = new Set(fixedCohort(project, meta.key, fixed.from, fixed.to, opts).memberKeys);
-    for (const y of fixed.years) members.set(y.year, fc);
+  if (crossPeriod !== null) {
+    const fc = new Set(fixedCohort(project, meta.key, crossPeriod.from, crossPeriod.to, opts).memberKeys);
+    if (fc.size > 0) for (const [year, c] of gc.years) if (c.keys !== null && year >= crossPeriod.from && year <= crossPeriod.to) members.set(year, fc);
   } else for (const [year, c] of gc.years) if (c.keys !== null) members.set(year, c.keys);
   return { group: { key: meta.key, label: meta.label, breaks: meta.definitionBreaks ?? [], years, pairs, fixed }, members };
 }
@@ -216,7 +234,7 @@ export function buildPrivacyInput(src: PrivacySource, config: ReleaseConfig, led
   }
   const built = groupOrder
     .filter((k) => byGroup.has(k))
-    .map((k) => individualGroup(project, metas.get(k) ?? { key: k, label: k }, byGroup.get(k)!, src, fixedPeriodFor(k, config, ledger)));
+    .map((k) => individualGroup(project, metas.get(k) ?? { key: k, label: k }, byGroup.get(k)!, src, fixedPeriodFor(k, config, ledger), crossBasisPeriod(k, config, ledger)));
   const groups = built.map((b) => b.group);
   // F-21: nur bei globalen IDs erkennbar (bei gruppenbezogenen IDs gilt die Warnung OVERLAP_UNDETECTABLE)
   const cross = project.idMode === 'global' ? crossGroupPairs(new Map(built.map((b) => [b.group.key, b.members])), config.k) : [];

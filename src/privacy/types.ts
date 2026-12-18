@@ -16,8 +16,8 @@ import type { Rational } from '../math/rational';
 
 declare const PRIVACY_SAFE: unique symbol;
 
-export const PRIVACY_POLICY_ID = 'PRIV-POLICY-1.3' as const;
-export const PRIVACY_FILTER_VERSION = 'PRIV-FILTER-2' as const;
+export const PRIVACY_POLICY_ID = 'PRIV-POLICY-1.4' as const;
+export const PRIVACY_FILTER_VERSION = 'PRIV-FILTER-3' as const;
 /** Mindestgröße je Gruppe und Jahr (P-01); nur nach oben konfigurierbar. */
 export const K_MIN = 10;
 /** Höchste konfigurierbare Mindestgröße (Plausibilitätsgrenze der Eingabe). */

@@ -108,7 +108,7 @@ describe('Projektgrenzen inkl. Freigabeprotokoll (F-07-Grundsatz, N7)', () => {
       codes: Object.fromEntries(Array.from({ length: n }, (_, i) => [keyOf(i), code(i)])),
       basis: 'TOTAL',
       views: Object.fromEntries(used.map((i) => [keyOf(i), { view: 'fixed' as const, from: 2090, to: 2100 }])),
-      releases: Array.from({ length: LEDGER_LIMITS.releases }, (_, r) => ({ seq: r + 1, id: `R${r + 1}-ffffffff`, policyId: 'PRIV-POLICY-1.3', filterVersion: 'PRIV-FILTER-2', basis: 'TOTAL' as const, k: 1000, epsilonPp: 100, from: 2091, to: 2100, codes: groups.map((_, g) => code(g)), published: LEDGER_LIMITS.values, withheld: LEDGER_LIMITS.values })),
+      releases: Array.from({ length: LEDGER_LIMITS.releases }, (_, r) => ({ seq: r + 1, id: `R${r + 1}-ffffffff`, policyId: 'PRIV-POLICY-1.4', filterVersion: 'PRIV-FILTER-3', basis: 'TOTAL' as const, k: 1000, epsilonPp: 100, from: 2091, to: 2100, codes: groups.map((_, g) => code(g)), published: LEDGER_LIMITS.values, withheld: LEDGER_LIMITS.values })),
       values: used.flatMap((i) => pairs(valueNodes).map((p) => ({ key: `${graph(i)}|${p}`, value: -Number.MAX_SAFE_INTEGER }))).slice(0, LEDGER_LIMITS.values),
       nodes: [],
       protected: used.flatMap((i) => pairs(protNodes).map((p) => `${graph(i)}|${p}`)).slice(0, LEDGER_LIMITS.protected),
