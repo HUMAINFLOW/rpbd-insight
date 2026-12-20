@@ -1,6 +1,6 @@
 # Drittanbieter-Komponenten und Lizenzen
 
-Stand AP05 (1.0.0-rc.1, 20.12.2026). Lizenz des eigenen Codes: **offen** (E-14, `docs/DECISION_E-14_LICENSE.md`). Kostenlose Nutzung bedeutet nicht Open Source.
+Stand 1.0.0 (20.12.2026). **Eigener Code (E-14):** nicht unter einer Open-Source-Lizenz veröffentlicht; alle Rechte vorbehalten. Die Anwendung ist kostenlos nutzbar.
 
 Vollständige Lizenztexte der ausgelieferten Komponenten: Ordner `licenses/` und – offline – Seite „Third-party licenses“ in der Anwendung. Vollständige Liste aller Pakete mit Lizenzen: `docs/sbom/SBOM_LIZENZEN.md`, maschinenlesbar `docs/sbom/RPBD_INSIGHT_SBOM.cdx.json` (CycloneDX 1.5).
 
@@ -10,10 +10,10 @@ Vollständige Lizenztexte der ausgelieferten Komponenten: Ordner `licenses/` und
 |---|---|---|---|
 | preact | 11.3.0 | MIT | Oberfläche (`src/ui`), Copyright 2015-present Jason Miller |
 | fflate | 0.8.3 | MIT | `Inflate` beim Lesen von XLSX (`src/import/zip.ts`) und `zipSync` beim Schreiben von XLSX-Exporten (`src/export/table.ts`) |
-| Source Serif 4 (Variable, Teilmengen Latin, Latin Extended, Griechisch) über @fontsource-variable/source-serif-4 | 5.3.2 | SIL OFL 1.1 | Überschriften, Formel; als Data-URL eingebettet |
-| Source Sans 3 (Variable, Teilmengen Latin, Latin Extended, Griechisch) über @fontsource-variable/source-sans-3 | 5.3.2 | SIL OFL 1.1 | Bedienoberfläche, Zahlen |
+| Source Serif 4 Variable, Roman (Adobe), Datei `WOFF2/VAR/SourceSerif4Variable-Roman.ttf.woff2` aus dem npm-Paket `source-serif` | Paket 4.5.1, Schrift 4.005 | SIL OFL 1.1, Reserved Font Name „Source“ | Überschriften, Formel; unverändert als Data-URL eingebettet |
+| Source Sans 3 VF, Upright (Adobe), Datei `WOFF2/VF/SourceSans3VF-Upright.ttf.woff2` aus dem npm-Paket `source-sans` | Paket 3.52.0, Schrift 3.052 | SIL OFL 1.1, Reserved Font Name „Source“ | Bedienoberfläche, Zahlen; unverändert als Data-URL eingebettet |
 
-Hinweise zu den Schriften: Laut Namenstabelle der Dateien „© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’“ (Serif 4) bzw. „© 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’“ (Sans 3). Die Lizenzdateien der npm-Pakete nennen stattdessen „Google Inc.“; die Dateien in `licenses/` tragen deshalb den Vermerk aus den Schriftdateien (AP05, Befund A05-1). Die Schriftdateien werden unverändert so eingebettet, wie die Pakete sie liefern. Ob Teilmengen unter dem reservierten Namen „Source“ weitergegeben werden dürfen, ist offen (E-18, `docs/AP05_AUDIT.md` §6).
+Schriften (E-18, N10.4): eingebettet werden die von Adobe veröffentlichten Original-Dateien, byte-gleich (geprüft per SHA-256), mit vollständigem Zeichensatz und unveränderten Metadaten (Copyright, Reserved Font Name, Lizenz). Es werden keine Teilmengen und keine umgewandelten Fassungen verwendet. Lizenztexte: `LICENSE.md` der Adobe-Pakete, übernommen als `licenses/source-serif-4-OFL-1.1.txt` und `licenses/source-sans-3-OFL-1.1.txt`.
 
 Die Offline-Datei enthält im Kopf einen Kommentar mit diesen Hinweisen.
 
@@ -21,6 +21,7 @@ Die Offline-Datei enthält im Kopf einen Kommentar mit diesen Hinweisen.
 
 | Paket | Version | Lizenz |
 |---|---|---|
+| source-serif, source-sans (Adobe) | 4.5.1, 3.52.0 | OFL-1.1 (nur je eine Schriftdatei wird ausgeliefert, siehe oben) |
 | vite | 8.4.4 | MIT (verwendet lightningcss, MPL-2.0, nur beim Bauen) |
 | typescript | 5.9.3 | Apache-2.0 |
 | vitest | 5.1.2 | MIT |
@@ -31,7 +32,7 @@ Die Offline-Datei enthält im Kopf einen Kommentar mit diesen Hinweisen.
 | @playwright/test | 1.63.0 | Apache-2.0 |
 | axe-core | 4.14.1 | MPL-2.0 (nur in E2E-Tests eingespielt, nie im Build) |
 
-`npm audit` (20.12.2026): 0 Befunde im gesamten Abhängigkeitsbaum (`out/npm-audit.json`). Zeitpunktaufnahme.
+`npm audit` (20.12.2026, Stand 1.0.0): siehe `out/npm-audit-r100.json`. Zeitpunktaufnahme.
 
 ## Lizenztext fflate
 
@@ -86,4 +87,4 @@ SOFTWARE.
 
 ## Schriften
 
-SIL Open Font License 1.1, vollständiger Text mit Copyright-Vermerk in `licenses/source-serif-4-OFL-1.1.txt` und `licenses/source-sans-3-OFL-1.1.txt`.
+SIL Open Font License 1.1, vollständiger Text mit Copyright-Vermerk und Reserved Font Name (aus den Adobe-Paketen) in `licenses/source-serif-4-OFL-1.1.txt` und `licenses/source-sans-3-OFL-1.1.txt`.

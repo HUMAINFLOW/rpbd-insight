@@ -128,7 +128,15 @@ Einzeln:
 | N9 Verweise/Footer | nur feste HTTPS-Ziele ohne Abfrageteil; `noopener noreferrer`, kein Referrer, `window.opener` null; Footer auf allen Seiten; Kopfzeile ohne externen Verweis; Lizenztexte = `licenses/` | `security/ap05_audit.test.ts`, E2E `ap05.spec.ts` | ✓ |
 | N9 Handbuch | strenger Parser (HTML/Links/fehlende IDs abgewiesen), gleiche Gliederung, Pflichtthemen, Beispieltabelle = Engine je Sprache; in der App ohne Daten, 19 Abschnitte, Inhaltsverzeichnis mit Fokus, axe, 390 px, Druckansicht ohne Kopf/Footer/Vertraulichkeitsleiste | `unit/guide.test.ts`, E2E `ap05.spec.ts` | ✓ |
 | N9 Audit | 400 verstümmelte Projektdateien ohne Ausnahme; Vorlagen und LibreOffice-24.2-Dateien identisch importiert; Tablet-Breiten ohne Überlauf; Hosting mit Kopfzeilen (`tools/serve-check.ts`) | `security/ap05_audit.test.ts`, `golden/templates.test.ts`, E2E `ap05.spec.ts` | ✓ |
-| §10.3 Browser | Chromium 158 und Google Chrome for Testing 158 je 106/106; Firefox, Safari, Edge nicht geprüft (Download in der Prüfumgebung blockiert) | `PW_CHANNEL=chrome npm run e2e` | teilweise |
+| N10 Downloads | sieben PDF-Verweise (Pfad, `download`, neuer Tab als Rückfall), aktuelle Sprache markiert, in der Offline-Datei kein Offline-Paket, im Druck ausgeblendet; Pfade fest und relativ; online alle neun Dateien heruntergeladen und gegen Prüfsummen geprüft; entpacktes Offline-Paket über file:// | `unit/downloads.test.ts`, E2E `ap05.spec.ts`, `tools/serve-check.ts`, `tools/offline-check.ts` | ✓ |
+| N10 Schriften (E-18) | eingebettete Schriften byte-gleich mit den Adobe-Paketdateien | E2E `quality.spec.ts` | ✓ |
+| N10 Indexierung (E-15) | Offline-Datei `noindex` und als offline gekennzeichnet; Online-Fassung ohne Sperre (`serve-check`) | E2E `ap05.spec.ts` | ✓ |
+| N10 Reproduzierbarkeit | PDFs und Release-Pakete bytegleich aus demselben Quellstand | zwei Läufe, `out/RUN_INFO.txt` | ✓ |
+| §10.3 Browser | Chromium 158 und Google Chrome for Testing 158 (1.0.0: je 109/109; rc.1: je 106/106); Firefox, Safari, Edge nicht geprüft (Download in der Prüfumgebung blockiert) | `PW_CHANNEL=chrome npm run e2e` | teilweise |
+
+## Ergebnisse (1.0.0)
+
+Siehe `out/verify_r100.log`, `out/e2e_r100_chromium.log`, `out/e2e_r100_chrome.log`, `out/serve-check.txt`, `out/offline-check.txt`, `out/npm-audit-r100.json` und `docs/RELEASE_1.0.0_Abschlussbericht.md`.
 
 ## Ergebnisse (AP05)
 

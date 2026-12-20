@@ -1,4 +1,6 @@
-# RPBD INSIGHT – Public Research Release, Release Candidate 1.0.0-rc.1 (AP05)
+# RPBD INSIGHT 1.0.0 – Public Research Release
+
+Kostenlos zugängliches Forschungsinstrument des HUMAINFLOW Research Lab. Funktional eingefroren (N10). Der eigene Quellcode ist nicht unter einer Open-Source-Lizenz veröffentlicht; alle Rechte vorbehalten (E-14). Veröffentlichung erst nach abschließender Freigabe und Prüfung der Hostingumgebung.
 
 Lokales Analysewerkzeug für die Methode *Relative Pay Band Development* (Logara 2026, doi:10.58257/IJPREMS50931), HUMAINFLOW Research Lab. Diese Version enthält:
 
@@ -12,6 +14,7 @@ Lokales Analysewerkzeug für die Methode *Relative Pay Band Development* (Logara
 - **RPBD REPORTS** (AP04): geschützter Bericht mit lokaler Vorschau als Druck-HTML, PDF über den Browserdruck, PNG, CSV und XLSX; getrennt davon vertraulicher Analystenbericht und Rohdatenexport (nur nach Opt-in)
 - **AI Advisor Stufe 1** (AP04): KI-Prompt lokal erzeugen, vollständig anzeigen, nur auf Klick kopieren – ohne Verbindung zu einem KI-Dienst
 - ein mehrsprachiges Fachglossar (`docs/GLOSSARY.md`)
+- **1.0.0:** Downloads im Benutzerhandbuch (PDF in sieben Sprachen, Offline-Paket mit Prüfsummen), unveränderte Adobe-Originalschriften (E-18), reproduzierbare Release-Pakete (`npm run release`)
 - **AP05:** neue Startseite (Problem zuerst, synthetisches Beispiel aus der Engine), Footer auf allen Seiten mit Impressum, Datenschutz, Benutzerhandbuch, Methodik und Lizenzen; Marke „HUMAINFLOW Research Lab“ mit Verweis; **Benutzerhandbuch** in sieben Sprachen in der App und als PDF; Seite „Third-party licenses“; Korrektur F-21a (PRIV-FILTER-3, Policy v1.4)
 
 Nicht enthalten:
@@ -23,7 +26,7 @@ Alle Demodaten sind synthetisch. Die Übersetzungen HR, ES, NL, FR und IT sind v
 
 ## Vorschau ohne Installation
 
-`dist-offline/RPBD_INSIGHT.html` (im Prüfpaket als `RPBD_INSIGHT_1.0.0-rc.1_Vorschau.html`) per Doppelklick im Browser öffnen:
+`dist-offline/RPBD_INSIGHT.html` (im Release als `RPBD_INSIGHT_1.0.0.html` und im Offline-Paket) per Doppelklick im Browser öffnen:
 
 - eine einzige Datei, ohne Server und ohne Internet
 - Netzwerkzugriffe sind per Content-Security-Policy ausgeschlossen
@@ -35,9 +38,11 @@ Alle Demodaten sind synthetisch. Die Übersetzungen HR, ES, NL, FR und IT sind v
 npm ci
 npm run verify       # Typprüfung, Unit-Tests mit Abdeckung, Gegenprüfungen (Python), Doku-Gleichstand, Build
 npx playwright install chromium   # einmalig, falls kein Chromium für Playwright vorhanden ist
-npm run e2e          # 106 E2E-Tests gegen die gebaute Offline-Datei (Chromium; PW_CHANNEL=chrome für Google Chrome)
-npm run build:guide  # Benutzerhandbuch als PDF je Sprache nach dist-guide/ (nach npm run build)
-npm run serve-check  # dist/ lokal über HTTP mit den empfohlenen Kopfzeilen (deploy/headers.json) prüfen
+npm run e2e          # 109 E2E-Tests gegen die gebaute Offline-Datei (Chromium; PW_CHANNEL=chrome für Google Chrome)
+npm run build:guide  # Benutzerhandbuch als PDF je Sprache nach dist-guide/ (nach npm run build; reproduzierbar)
+npm run release      # Release-Pakete nach release/ (site/, Web- und Offline-ZIP, SHA256SUMS; reproduzierbar)
+npm run serve-check  # release/site/ (sonst dist/) lokal über HTTP mit deploy/headers.json prüfen, inkl. Downloads
+npx tsx tools/offline-check.ts    # Offline-Paket entpacken und über file:// prüfen
 npx tsx tools/make-templates.ts   # synthetische Eingabevorlagen nach templates/
 npx tsx tools/sbom.ts             # SBOM (CycloneDX 1.5) und Lizenzübersicht nach docs/sbom/
 npm run docs         # erzeugt docs/INSIGHT_RULES.md, docs/PROTECTED_RULES.md, docs/GLOSSARY.md, src/ui/licenseTexts.ts und src/ui/guideContent.ts (Handbuch aus docs/guide/)

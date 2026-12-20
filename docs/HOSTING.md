@@ -1,59 +1,61 @@
 # RPBD INSIGHT – Installation und Hosting
 
-**Stand:** 1.0.0-rc.1 (AP05) · **Status:** Anleitung. Es wurde nichts auf einem öffentlichen Server eingerichtet oder veröffentlicht. Die Veröffentlichung setzt die ausdrückliche Freigabe des Projektverantwortlichen voraus (Checkliste `docs/RELEASE_SIGNOFF_CHECKLIST.md`).
+**Stand:** 1.0.0 · **Status:** Anleitung. Auf einem öffentlichen Server wurde nichts eingerichtet und nichts veröffentlicht. Veröffentlicht wird erst nach der abschließenden Freigabe des Projektverantwortlichen und nach der Prüfung der Hostingumgebung (`docs/RELEASE_SIGNOFF_CHECKLIST.md`).
+
+**Entscheidungen (N10):** E-15 Indexierung der Online-Fassung aktiv · E-16 Zieladresse `https://rpbd.humainflow.com/`, sofern kostenfreies HTTPS möglich ist · E-17 HSTS nur für die Anwendungs-Subdomain, ohne `includeSubDomains` und ohne `preload`, erst nach erfolgreicher HTTPS-Einrichtung · E-19 Geltung der zentralen Rechtstexte vor Veröffentlichung bestätigen, keine eigenständige Änderung.
 
 ## 1. Was ausgeliefert wird
 
 | Paket | Inhalt | Einsatz |
 |---|---|---|
-| Webpaket `RPBD_INSIGHT_1.0.0-rc.1_web.zip` | `dist/`: `index.html`, `assets/` (JS, CSS, eingebettete Schriften) sowie `deploy/` mit Kopfzeilen-Vorlagen | statisches Hosting, z. B. `https://rpbd.humainflow.com/` |
-| Offline-Paket `RPBD_INSIGHT_1.0.0-rc.1_offline.zip` | `RPBD_INSIGHT.html` (eine Datei), Benutzerhandbuch als PDF in sieben Sprachen, Eingabevorlagen, Lizenzen | lokale Nutzung ohne Server und ohne Internet |
-| Vorschau `RPBD_INSIGHT_1.0.0-rc.1_Vorschau.html` | identisch mit der Offline-Datei | Sichtprüfung |
+| `RPBD_INSIGHT_1.0.0_web.zip` | `site/` (Document Root, siehe unten), `deploy/headers.json`, diese Anleitung, Lizenzen | statisches Hosting |
+| `RPBD_INSIGHT_1.0.0_offline.zip` | `RPBD_INSIGHT.html`, `guide/` (7 PDFs), `templates/`, `licenses/`, README | lokale Nutzung; identisch mit `site/download/…` |
+| `RPBD_INSIGHT_1.0.0.html` | die Offline-Datei einzeln | Sichtprüfung |
+| `SHA256SUMS.txt` | Prüfsummen der drei Dateien | Integrität |
 
-Die Anwendung ist eine statische Seite. Sie braucht **keine** Datenbank, kein PHP, kein Node.js auf dem Server, keine Konten, keine Cookies und keine serverseitige Verarbeitung. Nach dem Laden stellt sie keine Netzwerkanfragen mehr (CSP `connect-src 'none'`). Das ist mit `npm run serve-check` geprüft (Abschnitt 6).
+Aufbau von `site/`:
 
-## 2. Ziel-Adresse: Subdomain oder Pfad
+```
+index.html                                   Anwendung (Online-Fassung)
+assets/index-<hash>.js, assets/style-<hash>.css
+guide/RPBD_INSIGHT_User_Guide_<EN|DE|HR|ES|NL|FR|IT>.pdf
+download/RPBD_INSIGHT_1.0.0_offline.zip
+download/SHA256SUMS.txt                      Prüfsummen aller Dateien von site/ (Pfade relativ zum Document Root)
+```
 
-| | `https://rpbd.humainflow.com/` (Subdomain, Ziel laut Auftrag) | `https://www.humainflow.com/rpbd/` (Pfad, Alternative) |
-|---|---|---|
-| Herkunft (Origin) | eigene Origin: Sprachwahl im Browser-Speicher und Sicherheitsrichtlinien sind von der Hauptseite getrennt | gleiche Origin wie die Hauptseite: Speicher und Skripte der Hauptseite teilen sich die Origin mit der App |
-| Kopfzeilen | eigene, strenge CSP ohne Rücksicht auf die Hauptseite | CSP muss für den Pfad gesondert gesetzt werden; Regeln der Hauptseite können kollidieren |
-| Zertifikat | zusätzlicher DNS-Eintrag und Zertifikat für die Subdomain (Let’s Encrypt o. ä., kostenfrei) | vorhandenes Zertifikat genügt |
-| Rechtstexte | Geltungsbereich von Impressum und Datenschutz auf die Subdomain erstrecken | Hauptseite deckt den Pfad meist bereits ab (prüfen) |
-| Build | unverändert (`base './'`, relative Pfade) | unverändert lauffähig, da alle Pfade relativ sind |
-| Bewertung | technisch empfohlen (Trennung der Origins) | möglich, wenn eine Subdomain nicht gewünscht ist |
+Die Anwendung ist eine statische Seite. Sie braucht **keine** Datenbank, kein PHP, kein Node.js auf dem Server, keine Konten, keine Cookies und keine serverseitige Verarbeitung. Nach dem Laden stellt sie keine Netzwerkanfragen mehr (CSP `connect-src 'none'`). PDFs und Offline-Paket werden nur auf Klick im Benutzerhandbuch („Downloads“) von derselben Adresse heruntergeladen. Erzeugt werden die Pakete reproduzierbar mit `npm run build && npm run build:guide && npm run release` (Ergebnis `release/`).
 
-Die Entscheidung trifft der Projektverantwortliche (N9, E-16).
+## 2. Zieladresse
 
-## 3. HTTPS
+Bevorzugt `https://rpbd.humainflow.com/` (E-16): eigene Origin, eigene strenge Kopfzeilen, Trennung vom Browser-Speicher der Hauptseite. Voraussetzung ist ein kostenfreies, automatisch erneuertes TLS-Zertifikat für die Subdomain (z. B. Let’s Encrypt über den Hoster). Ist das nicht möglich, entscheidet der Projektverantwortliche erneut. Die Alternative `https://www.humainflow.com/rpbd/` funktioniert technisch ohne neuen Build (alle Pfade sind relativ); die Kopfzeilen sind dann für den Pfad zu setzen.
+
+## 3. HTTPS und HSTS
 
 - Nur HTTPS. HTTP leitet dauerhaft (301) auf dieselbe HTTPS-Adresse um.
-- Ein kostenfreies, automatisch erneuertes Zertifikat genügt (z. B. Let’s Encrypt über den Hoster). Kostenpflichtige Zertifikate sind nicht nötig.
-- `Strict-Transport-Security` erst setzen, wenn HTTPS stabil funktioniert. Vorschlag: `max-age=31536000` ohne `includeSubDomains` und ohne `preload`. `includeSubDomains` nur, wenn **alle** Subdomains von humainflow.com dauerhaft HTTPS anbieten (Entscheidung E-17).
+- Keine kostenpflichtigen Zertifikate.
+- **HSTS (E-17):** erst setzen, wenn HTTPS auf der Subdomain stabil funktioniert, und nur dort: `Strict-Transport-Security: max-age=31536000` – **ohne** `includeSubDomains`, **ohne** `preload`. Nicht auf `humainflow.com` oder `www.humainflow.com` übertragen.
 
-## 4. Empfohlene Antwort-Kopfzeilen
+## 4. Antwort-Kopfzeilen
 
 Kanonische Liste: `deploy/headers.json` (von `tools/serve-check.ts` verwendet).
 
 | Kopfzeile | Wert |
 |---|---|
 | Content-Security-Policy | `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; media-src 'none'; frame-ancestors 'none'` |
-| Strict-Transport-Security | `max-age=31536000` |
+| Strict-Transport-Security | `max-age=31536000` (siehe E-17) |
 | X-Content-Type-Options | `nosniff` |
 | Referrer-Policy | `no-referrer` |
 | Permissions-Policy | `accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()` |
 | Cross-Origin-Opener-Policy | `same-origin` |
 | Cross-Origin-Resource-Policy | `same-origin` |
 | X-Frame-Options | `DENY` |
-| Cache-Control für `index.html` | `no-cache` |
-| Cache-Control für `assets/*` | `public, max-age=31536000, immutable` (Dateinamen enthalten einen Inhalts-Hash) |
+| `index.html` | `Cache-Control: no-cache` |
+| `assets/*` | `Cache-Control: public, max-age=31536000, immutable` (Dateinamen enthalten einen Inhalts-Hash) |
+| `guide/*.pdf`, `download/*` | `Cache-Control: no-cache`, `Content-Disposition: attachment` |
 
-Hinweise:
+MIME-Typen: `.html` text/html; charset=utf-8 · `.js` text/javascript · `.css` text/css · `.pdf` application/pdf · `.zip` application/zip · `.txt` text/plain; charset=utf-8.
 
-- `index.html` enthält dieselbe CSP zusätzlich als `<meta>`. Die Kopfzeile ergänzt `frame-ancestors`, das als Meta-Angabe nicht wirkt.
-- `style-src 'unsafe-inline'` ist nötig, weil die Oberfläche Inline-Stilattribute für Diagramme setzt. Skripte sind davon nicht betroffen (`script-src 'self'`).
-- Keine Analyse-, Tracking- oder Fehlermeldedienste einbinden. Keine Kopfzeilen oder Server-Module, die Inhalte nachträglich verändern (z. B. Skript-Injektion durch Hoster-Werbung oder „Optimierer“).
-- Server-Logs: welche Daten der Hoster protokolliert und wie lange, ist mit dem Hoster zu klären und in der Datenschutzerklärung anzugeben (Vorschlag: `docs/PRIVACY_SUPPLEMENT_PROPOSAL.md`).
+Hinweise: `index.html` enthält die CSP zusätzlich als `<meta>`; die Kopfzeile ergänzt `frame-ancestors`. `style-src 'unsafe-inline'` ist für Inline-Stilattribute der Diagramme nötig; Skripte sind davon nicht betroffen. Keine Analyse-, Tracking- oder Fehlermeldedienste, keine Inhaltsveränderung durch den Hoster. Server-Logs: Anbieter, Inhalt und Frist klären und in der Datenschutzerklärung angeben (Vorschlag `docs/PRIVACY_SUPPLEMENT_PROPOSAL.md`, E-19).
 
 ### Beispiel nginx
 
@@ -66,22 +68,20 @@ server {
 server {
   listen 443 ssl http2;
   server_name rpbd.humainflow.com;
-  root /var/www/rpbd/current;          # entpacktes dist/
+  root /var/www/rpbd/current;          # Inhalt von site/
   index index.html;
-  add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; media-src 'none'; frame-ancestors 'none'" always;
-  add_header Strict-Transport-Security "max-age=31536000" always;
-  add_header X-Content-Type-Options "nosniff" always;
-  add_header Referrer-Policy "no-referrer" always;
-  add_header Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()" always;
-  add_header Cross-Origin-Opener-Policy "same-origin" always;
-  add_header Cross-Origin-Resource-Policy "same-origin" always;
-  add_header X-Frame-Options "DENY" always;
-  location = /index.html { add_header Cache-Control "no-cache" always; }
-  location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable" always; }
+  include /etc/nginx/snippets/rpbd-security.conf;   # die acht Sicherheitskopfzeilen mit "always"
+  location = /index.html { include /etc/nginx/snippets/rpbd-security.conf; add_header Cache-Control "no-cache" always; }
+  location /assets/      { include /etc/nginx/snippets/rpbd-security.conf; add_header Cache-Control "public, max-age=31536000, immutable" always; }
+  location ~ ^/(guide|download)/ {
+    include /etc/nginx/snippets/rpbd-security.conf;
+    add_header Cache-Control "no-cache" always;
+    add_header Content-Disposition "attachment" always;
+  }
 }
 ```
 
-(In nginx ersetzen `add_header` in einem `location`-Block die Kopfzeilen des Server-Blocks; in der Praxis die Sicherheitskopfzeilen in einer Include-Datei bündeln und in beiden `location`-Blöcken einbinden.)
+`rpbd-security.conf` enthält je eine Zeile `add_header <Name> "<Wert>" always;` für die acht Sicherheitskopfzeilen der Tabelle (in nginx ersetzen `add_header` eines `location`-Blocks die des Server-Blocks, deshalb die Einbindung in jedem Block).
 
 ### Beispiel Apache (`.htaccess`, mod_headers und mod_rewrite)
 
@@ -97,26 +97,31 @@ Header always set Permissions-Policy "accelerometer=(), camera=(), geolocation=(
 Header always set Cross-Origin-Opener-Policy "same-origin"
 Header always set Cross-Origin-Resource-Policy "same-origin"
 Header always set X-Frame-Options "DENY"
+AddType application/pdf .pdf
+AddType application/zip .zip
 <Files "index.html">
   Header always set Cache-Control "no-cache"
 </Files>
 <If "%{REQUEST_URI} =~ m#^/assets/#">
   Header always set Cache-Control "public, max-age=31536000, immutable"
 </If>
+<If "%{REQUEST_URI} =~ m#^/(guide|download)/#">
+  Header always set Cache-Control "no-cache"
+  Header always set Content-Disposition "attachment"
+</If>
 ```
 
-Viele Shared-Hosting-Angebote (z. B. STRATO) erlauben `.htaccess`. Ob `mod_headers` verfügbar ist, ist beim Hoster zu prüfen; sonst die Kopfzeilen über die Hoster-Oberfläche setzen. Bei einem reinen Datei-Hoster ohne Kopfzeilen-Steuerung gilt nur die Meta-CSP (ohne `frame-ancestors`); das ist zu dokumentieren.
+Ob `mod_headers` verfügbar ist, beim Hoster prüfen; sonst Kopfzeilen über die Hoster-Oberfläche setzen. Ohne Kopfzeilen-Steuerung gilt nur die Meta-CSP (ohne `frame-ancestors`); das ist zu dokumentieren.
 
 ## 5. Bereitstellung
 
-1. Webpaket herunterladen, SHA-256 mit `SHA256SUMS.txt` des Prüfpakets vergleichen.
-2. In ein neues, versioniertes Verzeichnis entpacken (z. B. `/var/www/rpbd/releases/1.0.0-rc.1/`). Nur den Inhalt von `dist/` in den Document Root; keine Quellen, Tests, `docs/` oder `.git` öffentlich ablegen.
-3. Symbolischen Verweis `current` auf das neue Verzeichnis setzen (atomarer Wechsel). Ohne Shell: Verzeichnis per SFTP hochladen und den Document Root in der Hoster-Oberfläche umstellen.
-4. Kopfzeilen und Umleitung wie in Abschnitt 3 und 4 einrichten.
-5. Prüfung nach dem Deployment (Abschnitt 6).
-6. **Rückfall:** `current` auf das vorherige Release-Verzeichnis zurücksetzen. Alte Releases mindestens bis zum nächsten erfolgreichen Release aufbewahren.
-
-Kein Service Worker, kein Manifest: Es gibt keine zwischengespeicherte Altversion, die nach einem Rückfall stehen bleibt. `index.html` wird nicht gecacht, Assets sind über ihren Hash versioniert.
+1. Webpaket herunterladen; `sha256sum -c SHA256SUMS.txt`.
+2. In ein neues, versioniertes Verzeichnis entpacken (z. B. `/var/www/rpbd/releases/1.0.0/`); nur den **Inhalt von `site/`** in den Document Root. Keine Quellen, Tests, `docs/` oder `.git` öffentlich ablegen.
+3. Im Document Root `sha256sum -c download/SHA256SUMS.txt` ausführen (alle Dateien der Website).
+4. Symbolischen Verweis `current` auf das neue Verzeichnis setzen (atomarer Wechsel). Ohne Shell: per SFTP hochladen und den Document Root in der Hoster-Oberfläche umstellen.
+5. Kopfzeilen und Umleitung einrichten (Abschnitte 3 und 4); HSTS erst nach erfolgreicher HTTPS-Prüfung.
+6. Prüfung nach dem Deployment (Abschnitt 6).
+7. **Rückfall:** `current` auf das vorherige Release-Verzeichnis zurücksetzen. Kein Service Worker, kein Manifest: keine zwischengespeicherte Altversion.
 
 ## 6. Prüfung
 
@@ -124,28 +129,31 @@ Kein Service Worker, kein Manifest: Es gibt keine zwischengespeicherte Altversio
 
 ```bash
 npm ci
-npm run verify          # Typprüfung, Tests, Gegenprüfungen, Doku-, Vorlagen- und SBOM-Abgleich, Build
-npm run serve-check     # dist/ über HTTP mit deploy/headers.json ausliefern und im Browser bedienen
+npm run verify                         # Typen, Tests, Gegenprüfungen, Doku/Vorlagen/SBOM aktuell, Build
+npm run build:guide && npm run release # PDFs und Release-Pakete nach release/
+npm run serve-check                    # release/site/ über HTTP mit deploy/headers.json im Browser bedienen
+npx tsx tools/offline-check.ts         # Offline-Paket entpacken und über file:// bedienen
 ```
 
-`serve-check` prüft: alle empfohlenen Kopfzeilen kommen an, die Startseite ist englisch, beim Laden nur Anfragen an den eigenen Host, nach dem Laden keine weitere Anfrage (Demo, Analyse, Freigabe, Handbuch und Lizenzen im Offline-Zustand des Browsers bedient), keine Konsolen- oder CSP-Fehler, Einbettung in einen fremden Rahmen blockiert. Ergebnis: `out/serve-check.txt`.
+`serve-check` prüft: alle Sicherheitskopfzeilen, englische Startseite, beim Laden nur eigener Host, nach dem Laden keine Anfrage (Bedienung im Offline-Zustand des Browsers), keine Konsolen-/CSP-Fehler, Rahmenverbot, und die neun Downloads (7 PDFs, Offline-Paket, Prüfsummenliste) gegen `download/SHA256SUMS.txt`, ohne dass die Anwendung verlassen wird. Ergebnis `out/serve-check.txt`. `offline-check` prüft Paketinhalt, Offline-Kennung, PDF-Verweise auf `guide/`, keine Anfragen außerhalb `file:` (Ergebnis `out/offline-check.txt`).
 
 **Nach dem Deployment (am echten Host, durch den Betreiber):**
 
 - `curl -sI http://rpbd.humainflow.com/` → 301 auf HTTPS.
-- `curl -sI https://rpbd.humainflow.com/` → alle Kopfzeilen aus Abschnitt 4; `curl -sI https://rpbd.humainflow.com/assets/<datei>.js` → `immutable`.
-- Browser mit Entwicklerwerkzeugen: Netzwerkreiter nach dem Laden leer; keine CSP-Meldungen in der Konsole.
-- Startseite englisch; Sprache wechseln; Demo laden; Analyse, Simulation, Freigabe, Bericht drucken; Handbuch; Footer-Verweise (Impressum, Datenschutz, HUMAINFLOW) öffnen in neuem Tab.
-- Optional: Prüfung mit einem externen Kopfzeilen-Prüfdienst. Dabei werden keine Daten übertragen, nur die öffentliche Adresse.
+- `curl -sI https://rpbd.humainflow.com/` → Kopfzeilen aus Abschnitt 4; `…/assets/<datei>.js` → `immutable`; `…/guide/RPBD_INSIGHT_User_Guide_EN.pdf` → `application/pdf`, `attachment`.
+- `curl -s https://rpbd.humainflow.com/download/SHA256SUMS.txt` und eine heruntergeladene Datei mit `sha256sum` vergleichen.
+- Browser mit Entwicklerwerkzeugen: nach dem Laden keine Anfragen außer bewussten Downloads; keine CSP-Meldungen.
+- Smoke-Test in sieben Sprachen: Demo, Import einer Vorlage, Analyse, Simulation, Freigabe, Bericht, Handbuch, Downloads, Footer-Verweise (neuer Tab).
+- Danach HSTS aktivieren (E-17) und Kopfzeile erneut prüfen.
 
-## 7. Suchmaschinen
+## 7. Suchmaschinen (E-15)
 
-Offline-Datei und Online-Fassung tragen im Release Candidate `<meta name="robots" content="noindex">`. Das verhindert eine Indexierung, solange die Veröffentlichung nicht freigegeben ist. Ob die öffentliche Seite von Suchmaschinen gefunden werden soll, entscheidet der Projektverantwortliche (E-15). Für eine Indexierung wird die Angabe für die Online-Fassung in `tools/build-offline.ts` entfernt und neu gebaut; die Offline-Datei behält sie.
+Die Online-Fassung (`site/index.html`) ist indexierbar: keine Robots-Sperre, kurze englische Beschreibung (`<meta name="description">`). Die Offline-Datei behält `noindex`. Keine `robots.txt` und keine Sitemap nötig; der Betreiber kann sie ergänzen.
 
 ## 8. Offline-Nutzung
 
-`RPBD_INSIGHT.html` lokal speichern und mit einem aktuellen Browser öffnen. Keine Installation, kein Internet nötig. Die Datei hat eine eigene, strenge CSP (Skript nur per SHA-256-Hash, `connect-src 'none'`). Das Handbuch ist in der Datei enthalten; die PDFs liegen im Offline-Paket unter `guide/`.
+Offline-Paket entpacken und `RPBD_INSIGHT.html` in einem aktuellen Browser öffnen. Keine Installation, kein Internet nötig. Eigene strenge CSP (Skript per SHA-256-Hash, `connect-src 'none'`). Das Handbuch ist in der Datei enthalten; die PDFs liegen im Ordner `guide/` und sind im Handbuch unter „Downloads“ verlinkt.
 
 ## 9. Was ausdrücklich nicht vorgesehen ist
 
-Kein Konto, keine Bezahlschranke, keine Datenbank, keine serverseitige Analyse oder KI, keine Telemetrie, kein automatischer Datentransfer, kein Service Worker. Externe Verweise (HUMAINFLOW, Impressum, Datenschutz, Publikation) öffnen sich nur auf Klick, in einem neuen Tab, ohne Referrer und ohne Projektdaten.
+Kein Konto, keine Bezahlschranke, keine Datenbank, keine serverseitige Analyse oder KI, keine Telemetrie, kein automatischer Datentransfer, kein Service Worker. Externe Verweise (HUMAINFLOW, Impressum, Datenschutz, Publikation) öffnen sich nur auf Klick in einem neuen Tab, ohne Referrer und ohne Projektdaten.
