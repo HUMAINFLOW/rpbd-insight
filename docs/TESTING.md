@@ -123,7 +123,16 @@ Einzeln:
 | N8 F-20 | Bestätigung gebunden an Bezeichnungen: Umbenennung, neue Gruppe, Rundreise, Prompt mit Codes | `regression/ap04_1.test.ts`, E2E `ap04_1.spec.ts` | ✓ |
 | N8 §8 | Prozentregeln mit Cent-Rundung (unabhängig nachgerechnet), BASE/TOTAL mit unveränderten Zulagen, Basisbindung, mehrere Szenarien, alle Kanäle gleichzeitig | `privacy/ap04_1_extra.test.ts` | ✓ |
 | N8.8 F-21 | Stufe 1 mit Schwelle k: Differenz 10 ≥ k freigegeben, Differenz 2 → CROSS_GROUP, identische Personengruppe unter anderer Kennung (ein Stand, über Stände), höchstens eine Seite je Freigabe, Neuzuordnung im selben Jahr und entfernte Gruppe → HISTORY_UNVERIFIABLE, unveränderte Historie frei, gruppenbezogene IDs | `regression/f21.test.ts`, `tools/repro-ap04_1.ts` | ✓ |
-| §10.3 Browser | Firefox, Safari, Edge | – | AP05 (in der Prüfumgebung nur Chromium verfügbar) |
+| N9 F-21a | gebundene Kohortensicht in der gruppenübergreifenden Prüfung (beide Richtungen), Speichern/Öffnen mit abgewählter Gruppe, Personenmengen unabhängig von der Einstellung, Sperre beider Gruppen | `regression/f21a.test.ts` | ✓ |
+| N9 Startseite | Beispiel aus der Engine (Min/Median/Max/Spannweite, RPBD 2/5 → 1/3, Δ −1/15); EN-Leitbotschaft bei deutscher Browsersprache; Reihenfolge Problem → Beispiel → Bereiche → Einstiege → Methode | `app/startExample.test.ts`, E2E `ap05.spec.ts` | ✓ |
+| N9 Verweise/Footer | nur feste HTTPS-Ziele ohne Abfrageteil; `noopener noreferrer`, kein Referrer, `window.opener` null; Footer auf allen Seiten; Kopfzeile ohne externen Verweis; Lizenztexte = `licenses/` | `security/ap05_audit.test.ts`, E2E `ap05.spec.ts` | ✓ |
+| N9 Handbuch | strenger Parser (HTML/Links/fehlende IDs abgewiesen), gleiche Gliederung, Pflichtthemen, Beispieltabelle = Engine je Sprache; in der App ohne Daten, 19 Abschnitte, Inhaltsverzeichnis mit Fokus, axe, 390 px, Druckansicht ohne Kopf/Footer/Vertraulichkeitsleiste | `unit/guide.test.ts`, E2E `ap05.spec.ts` | ✓ |
+| N9 Audit | 400 verstümmelte Projektdateien ohne Ausnahme; Vorlagen und LibreOffice-24.2-Dateien identisch importiert; Tablet-Breiten ohne Überlauf; Hosting mit Kopfzeilen (`tools/serve-check.ts`) | `security/ap05_audit.test.ts`, `golden/templates.test.ts`, E2E `ap05.spec.ts` | ✓ |
+| §10.3 Browser | Chromium 158 und Google Chrome for Testing 158 je 106/106; Firefox, Safari, Edge nicht geprüft (Download in der Prüfumgebung blockiert) | `PW_CHANNEL=chrome npm run e2e` | teilweise |
+
+## Ergebnisse (AP05)
+
+Siehe `out/verify_ap05.log`, `out/e2e_ap05_chromium.log`, `out/e2e_ap05_chrome.log`, `out/serve-check.txt`, `out/npm-audit.json`, `out/perf-ui.json` und `docs/AP05_AUDIT.md`.
 
 ## Ergebnisse (AP04.1)
 

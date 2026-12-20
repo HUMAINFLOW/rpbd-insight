@@ -1,18 +1,19 @@
 # Drittanbieter-Komponenten und Lizenzen
 
-Stand AP02 (15.12.2026). Lizenz des eigenen Codes: offen (E-14, Entscheidung vor AP05).
-Vollständige Lizenztexte der ausgelieferten Komponenten: Ordner `licenses/`.
+Stand AP05 (1.0.0-rc.1, 20.12.2026). Lizenz des eigenen Codes: **offen** (E-14, `docs/DECISION_E-14_LICENSE.md`). Kostenlose Nutzung bedeutet nicht Open Source.
+
+Vollständige Lizenztexte der ausgelieferten Komponenten: Ordner `licenses/` und – offline – Seite „Third-party licenses“ in der Anwendung. Vollständige Liste aller Pakete mit Lizenzen: `docs/sbom/SBOM_LIZENZEN.md`, maschinenlesbar `docs/sbom/RPBD_INSIGHT_SBOM.cdx.json` (CycloneDX 1.5).
 
 ## Ausgeliefert (im Build bzw. in der Offline-Datei enthalten)
 
 | Komponente | Version | Lizenz | Verwendung |
 |---|---|---|---|
 | preact | 11.3.0 | MIT | Oberfläche (`src/ui`), Copyright 2015-present Jason Miller |
-| fflate | 0.8.3 | MIT | ausschließlich `Inflate` (rohes DEFLATE) in `src/import/zip.ts` |
-| Source Serif 4 (Variable, Teilmengen Latin + Griechisch) über @fontsource-variable/source-serif-4 5.3.2 | 5.3.2 | SIL OFL 1.1 | Überschriften, Formel, Methodentext; als Data-URL eingebettet |
-| Source Sans 3 (Variable, Teilmengen Latin + Griechisch) über @fontsource-variable/source-sans-3 5.3.2 | 5.3.2 | SIL OFL 1.1 | Bedienoberfläche, Zahlen |
+| fflate | 0.8.3 | MIT | `Inflate` beim Lesen von XLSX (`src/import/zip.ts`) und `zipSync` beim Schreiben von XLSX-Exporten (`src/export/table.ts`) |
+| Source Serif 4 (Variable, Teilmengen Latin, Latin Extended, Griechisch) über @fontsource-variable/source-serif-4 | 5.3.2 | SIL OFL 1.1 | Überschriften, Formel; als Data-URL eingebettet |
+| Source Sans 3 (Variable, Teilmengen Latin, Latin Extended, Griechisch) über @fontsource-variable/source-sans-3 | 5.3.2 | SIL OFL 1.1 | Bedienoberfläche, Zahlen |
 
-Hinweise zu den Schriften: Entwickelt von Adobe (Reserved Font Name „Source“). Die Lizenzdateien der npm-Pakete nennen „Google Inc.“ als Bereitsteller der Teilmengen. Die Dateien werden unverändert so eingebettet, wie das Paket sie liefert. Ob Teilmengen unter dem reservierten Namen weitergegeben werden dürfen, ist vor AP05 im Rahmen von E-14 zu bestätigen (offener Punkt im AP02-Bericht).
+Hinweise zu den Schriften: Laut Namenstabelle der Dateien „© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’“ (Serif 4) bzw. „© 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’“ (Sans 3). Die Lizenzdateien der npm-Pakete nennen stattdessen „Google Inc.“; die Dateien in `licenses/` tragen deshalb den Vermerk aus den Schriftdateien (AP05, Befund A05-1). Die Schriftdateien werden unverändert so eingebettet, wie die Pakete sie liefern. Ob Teilmengen unter dem reservierten Namen „Source“ weitergegeben werden dürfen, ist offen (E-18, `docs/AP05_AUDIT.md` §6).
 
 Die Offline-Datei enthält im Kopf einen Kommentar mit diesen Hinweisen.
 
@@ -20,7 +21,7 @@ Die Offline-Datei enthält im Kopf einen Kommentar mit diesen Hinweisen.
 
 | Paket | Version | Lizenz |
 |---|---|---|
-| vite | 8.4.4 | MIT |
+| vite | 8.4.4 | MIT (verwendet lightningcss, MPL-2.0, nur beim Bauen) |
 | typescript | 5.9.3 | Apache-2.0 |
 | vitest | 5.1.2 | MIT |
 | @vitest/coverage-v8 | 5.1.2 | MIT |
@@ -30,7 +31,7 @@ Die Offline-Datei enthält im Kopf einen Kommentar mit diesen Hinweisen.
 | @playwright/test | 1.63.0 | Apache-2.0 |
 | axe-core | 4.14.1 | MPL-2.0 (nur in E2E-Tests eingespielt, nie im Build) |
 
-`npm audit` (15.12.2026): 0 Befunde im gesamten Abhängigkeitsbaum.
+`npm audit` (20.12.2026): 0 Befunde im gesamten Abhängigkeitsbaum (`out/npm-audit.json`). Zeitpunktaufnahme.
 
 ## Lizenztext fflate
 
@@ -85,4 +86,4 @@ SOFTWARE.
 
 ## Schriften
 
-SIL Open Font License 1.1, vollständiger Text in `licenses/source-serif-4-OFL-1.1.txt` und `licenses/source-sans-3-OFL-1.1.txt`.
+SIL Open Font License 1.1, vollständiger Text mit Copyright-Vermerk in `licenses/source-serif-4-OFL-1.1.txt` und `licenses/source-sans-3-OFL-1.1.txt`.
