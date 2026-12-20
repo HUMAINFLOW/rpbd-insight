@@ -736,6 +736,15 @@ for _k in AP04_1:
     if _k in AP04:
         raise SystemExit(f'AP04.1-Schlüssel doppelt: {_k}')
 AP04 = {**AP04, **AP04_1}
+from i18n_ap05 import AP05, OVERRIDE as AP05_OVERRIDE  # noqa: E402  (AP05: Startseite, Footer, Lizenzen, Handbuch-Rahmen)
+for _k in AP05:
+    if _k in AP04:
+        raise SystemExit(f'AP05-Schlüssel doppelt: {_k}')
+AP04 = {**AP04, **AP05}
+for _k in AP05_OVERRIDE:
+    if _k in AP04_OVERRIDE:
+        raise SystemExit(f'AP05-Ersetzung doppelt: {_k}')
+AP04_OVERRIDE = {**AP04_OVERRIDE, **AP05_OVERRIDE}
 for _k, _v in AP04_OVERRIDE.items():
     if _k not in T:
         raise SystemExit(f'AP04-Ersetzung ohne bestehenden Schlüssel: {_k}')

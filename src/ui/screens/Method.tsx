@@ -9,6 +9,7 @@ import { PRIVACY_FILTER_VERSION, PRIVACY_POLICY_ID } from '../../privacy/types';
 import { PROTECTED_INSIGHT_VERSION } from '../../protected/insight';
 import { PROMPT_VERSION } from '../../protected/prompt';
 import { exampleText } from '../guideText';
+import { ExtLink, PAPER_DOI_URL, PAPER_URL, WithLab } from '../components/ExtLink';
 import { TableScroll } from '../components/ui';
 import { useApp } from '../context';
 import { HELP_SECTIONS, HELP_TOPICS } from '../help/topics';
@@ -202,7 +203,19 @@ export function Method(): JSX.Element {
           <section id="m-source" aria-labelledby="m-source-h">
             <h2 id="m-source-h">{tr.t('method.source.t')}</h2>
             <p class="citation">{tr.t('method.source.1')}</p>
+            <p class="paper">
+              <ExtLink href={PAPER_DOI_URL} testid="method-doi">
+                DOI 10.58257/IJPREMS50931
+              </ExtLink>
+              {' · '}
+              <ExtLink href={PAPER_URL} testid="method-paper">
+                {tr.t('start.method.pdf')}
+              </ExtLink>
+            </p>
             <p>{tr.t('method.source.2')}</p>
+            <p data-testid="method-lab">
+              <WithLab text={tr.t('method.lab')} />
+            </p>
           </section>
         </div>
       </div>

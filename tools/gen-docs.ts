@@ -224,10 +224,24 @@ export function glossaryMd(): string {
   return out.join('\n');
 }
 
+/** Lizenzangaben für die Seite „Drittanbieter-Lizenzen“ (AP05): Versionen aus den installierten Paketen, Texte aus licenses/. */
+export function licenseTextsTs(): string {
+  const ver = (pkg: string): string => (JSON.parse(readFileSync(`node_modules/${pkg}/package.json`, 'utf8')) as { version: string }).version;
+  const text = (f: string): string => readFileSync(`licenses/${f}`, 'utf8').replace(/\r\n/g, '\n');
+  const shipped = [
+    { name: 'Preact', pkg: 'preact', license: 'MIT', use: 'ui', file: 'preact-MIT.txt' },
+    { name: 'fflate', pkg: 'fflate', license: 'MIT', use: 'zip', file: 'fflate-MIT.txt' },
+    { name: 'Source Serif 4 (Adobe; Latin, Latin Extended, Greek subsets via @fontsource-variable/source-serif-4)', pkg: '@fontsource-variable/source-serif-4', license: 'SIL OFL 1.1', use: 'fontSerif', file: 'source-serif-4-OFL-1.1.txt' },
+    { name: 'Source Sans 3 (Adobe; Latin, Latin Extended, Greek subsets via @fontsource-variable/source-sans-3)', pkg: '@fontsource-variable/source-sans-3', license: 'SIL OFL 1.1', use: 'fontSans', file: 'source-sans-3-OFL-1.1.txt' }
+  ].map((c) => ({ name: c.name, version: ver(c.pkg), license: c.license, use: c.use, file: c.file, text: text(c.file) }));
+  return `/* Erzeugt mit \`tsx tools/gen-docs.ts\` aus node_modules und licenses/. Nicht von Hand ändern. */\n\nexport interface ShippedComponent {\n  readonly name: string;\n  readonly version: string;\n  readonly license: string;\n  readonly use: 'ui' | 'zip' | 'fontSerif' | 'fontSans';\n  readonly file: string;\n  readonly text: string;\n}\n\nexport const SHIPPED: readonly ShippedComponent[] = ${JSON.stringify(shipped, null, 2)};\n`;
+}
+
 const files: readonly [string, () => string][] = [
   ['docs/INSIGHT_RULES.md', insightRulesMd],
   ['docs/PROTECTED_RULES.md', protectedRulesMd],
-  ['docs/GLOSSARY.md', glossaryMd]
+  ['docs/GLOSSARY.md', glossaryMd],
+  ['src/ui/licenseTexts.ts', licenseTextsTs]
 ];
 
 if (process.argv[1]?.endsWith('gen-docs.ts')) {

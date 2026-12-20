@@ -96,7 +96,12 @@ describe('Lokalisierung (Spez. §5.2, vollständige Übersetzungsdateien)', () =
       'release.refused': ['CONFIG_INVALID', 'NO_GROUPS', 'LABELS_UNCONFIRMED', 'BASIS_LOCKED', 'LEDGER_FULL'],
       'release.warning': ['EARLIER_RELEASES', 'LEDGER_CHANGED', 'LEGACY_EXPOSURE', 'OVERLAP_UNDETECTABLE'],
       'reports.contents': ['overview', 'charts', 'changes', 'interpretation', 'scenarios', 'limitations'],
-      'raw.col': ['group', 'id', 'year', 'base', 'allowance', 'basis', 'n', 'min', 'median', 'max']
+      'raw.col': ['group', 'id', 'year', 'base', 'allowance', 'basis', 'n', 'min', 'median', 'max'],
+      // AP05: Startseite (vier Bereiche, Beispieltabelle, Grundsätze) und Lizenzen-Seite
+      'start.areas': ['analyze', 'simulate', 'understand', 'learn'].flatMap((a) => [`${a}.t`, `${a}.d`]),
+      'start.example': ['min', 'median', 'max', 'range', 'rpbd'],
+      'start.p': ['local', 'confidential', 'science', 'limits'].flatMap((a) => [`${a}.t`, `${a}.d`]),
+      'licenses.use': ['ui', 'zip', 'fontSerif', 'fontSans']
     };
     for (const [prefix, values] of Object.entries(dynamic)) for (const v of values) used.add(`${prefix}.${v}`);
     // Hilfethemen (AP03): Schlüssel aus dem Themenregister

@@ -41,7 +41,7 @@ const cspOffline = `${COMMON}; script-src 'sha256-${sha(js)}'; style-src 'unsafe
 const cspOnline = `${COMMON}; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:`;
 
 const head = (csp: string, extra: string): string => `<!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
@@ -49,12 +49,12 @@ const head = (csp: string, extra: string): string => `<!doctype html>
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>RPBD INSIGHT</title>
-<!-- RPBD INSIGHT ${version}. Enthält Preact (MIT, Copyright 2015-present Jason Miller), fflate (MIT, Copyright Arjun Barrett) sowie die Schriften Source Serif 4 und Source Sans 3 (SIL Open Font License 1.1). Lizenztexte: THIRD_PARTY_LICENSES.md und licenses/ im Prüfpaket. -->
+<!-- RPBD INSIGHT ${version}. Contains Preact (MIT, Copyright 2015-present Jason Miller), fflate (MIT, Copyright Arjun Barrett) and the typefaces Source Serif 4 and Source Sans 3 (SIL Open Font License 1.1). Licence texts: page “Third-party licenses” in the application, THIRD_PARTY_LICENSES.md and licenses/ in the package. -->
 ${extra}
 </head>`;
 const body = (script: string): string => `<body>
 <div id="app"></div>
-<noscript>RPBD INSIGHT benötigt JavaScript. Alle Berechnungen laufen lokal in diesem Browser.</noscript>
+<noscript>RPBD INSIGHT requires JavaScript. All calculations run locally in this browser; no data is transmitted.</noscript>
 ${script}
 </body>
 </html>

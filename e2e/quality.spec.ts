@@ -28,7 +28,15 @@ test.describe('Netzwerk und Speicher', () => {
       'http://www.w3.org/1998/Math/MathML',
       'http://www.w3.org/1999/xhtml',
       'http://www.w3.org/2000/svg',
-    ]);
+      // AP05: Text der OFL-Lizenz (Seite „Drittanbieter-Lizenzen“) – kein Verweis, kein Abruf
+      'http://scripts.sil.org/OFL',
+      // AP05: Ziele externer Verweise (nur nach Klick, neuer Tab, ohne Referrer; siehe ap05.spec.ts)
+      'https://doi.org/10.58257/IJPREMS50931',
+      'https://humainflow.com/impressum.html',
+      'https://humainflow.com/privacy.html',
+      'https://www.humainflow.com',
+      'https://www.ijprems.com/downloads/papers/6960b49b7d63e.pdf'
+    ].sort());
     expect(html).not.toMatch(/<link[^>]+href=|<script[^>]+src=|@import|fonts\.googleapis|cdn\./i);
   });
 

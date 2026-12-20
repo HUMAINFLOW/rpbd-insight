@@ -3,14 +3,16 @@ import type { JSX } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { aggregateOverview, buildOverview, type GroupView, type Overview } from '../app/viewmodel';
 import { hasData, initialWorkspace, relabelDemo, type Workspace } from '../app/workspace';
-import { METHOD_VERSIONS } from '../domain/types';
 import { AVAILABLE_LANGS, languageInfo } from '../i18n/languages';
 import { AppContext, type AppState, type DataTab, type ReportsTab, type Route } from './context';
 import type { Lang } from './format';
 import { initialLang, saveLang } from './prefs';
+import { Footer } from './components/Footer';
 import { Advisor } from './screens/Advisor';
 import { Analysis } from './screens/Analysis';
 import { Data } from './screens/Data';
+import { Guide } from './screens/Guide';
+import { Licenses } from './screens/Licenses';
 import { Method } from './screens/Method';
 import { OverviewScreen } from './screens/Overview';
 import { Reports } from './screens/Reports';
@@ -18,7 +20,6 @@ import { Settings } from './screens/Settings';
 import { Simulation } from './screens/Simulation';
 import { Start } from './screens/Start';
 import { translator } from './translate';
-import { APP_VERSION } from './version';
 
 export function BrandMark(): JSX.Element {
   // Drei Schichten unterschiedlicher Breite: das Bohrkern-Motiv der Übersicht
@@ -122,6 +123,10 @@ export function App(): JSX.Element {
         return ws.mode !== null ? <Data /> : <Start />;
       case 'method':
         return <Method />;
+      case 'guide':
+        return <Guide />;
+      case 'licenses':
+        return <Licenses />;
       case 'settings':
         return <Settings />;
       default:
@@ -140,7 +145,7 @@ export function App(): JSX.Element {
             <BrandMark />
             <span class="brand-text">
               <span class="product">RPBD INSIGHT</span>
-              <span class="lab">HUMAINFLOW Research Lab</span>
+              <span class="lab">{tr.t('app.lab')}</span>
             </span>
             <span class="sr-only">, {tr.t('app.homeLabel')}</span>
           </button>
@@ -174,6 +179,9 @@ export function App(): JSX.Element {
                 ))}
               </select>
             </label>
+            <a href="#guide" class={`toollink${route === 'guide' ? ' active' : ''}`} aria-current={route === 'guide' ? 'page' : undefined} onClick={(e) => (e.preventDefault(), go('guide'))} data-testid="nav-guide">
+              {tr.t('nav.guide')}
+            </a>
             <a href="#settings" class={`toollink${route === 'settings' ? ' active' : ''}`} aria-current={route === 'settings' ? 'page' : undefined} onClick={(e) => (e.preventDefault(), go('settings'))}>
               {tr.t('nav.settings')}
             </a>
@@ -208,16 +216,7 @@ export function App(): JSX.Element {
         )}
         {screen}
       </main>
-      <footer class="colophon">
-        <div class="colophon-inner">
-          <p>
-            <strong>RPBD INSIGHT</strong> {tr.t('app.version', { version: APP_VERSION })}
-          </p>
-          <p>{tr.t('app.methodVersion', { version: METHOD_VERSIONS.core })}</p>
-          <p>{tr.t('app.localOnly')}</p>
-          <p>{tr.t('app.lab')}</p>
-        </div>
-      </footer>
+      <Footer />
       <div class="sr-only" aria-live="polite" role="status">
         {live}
       </div>

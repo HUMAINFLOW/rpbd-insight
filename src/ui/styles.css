@@ -1,7 +1,24 @@
 /*
  * RPBD INSIGHT – HUMAINFLOW Research Lab. Gestaltungssystem siehe docs/ADR-0003_UI.md.
- * Schriften lokal gebündelt (SIL OFL 1.1), keine externen Ressourcen.
+ * Schriften lokal gebündelt (SIL OFL 1.1), keine externen Ressourcen. Teilmengen Latin, Latin Extended (AP05: z. B. č, ć, đ,
+ * š, ž für Kroatisch) und Griechisch, unverändert aus den @fontsource-Paketen.
  */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../../node_modules/@fontsource-variable/source-sans-3/files/source-sans-3-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 @font-face {
   font-family: 'Source Serif 4';
   font-style: normal;
@@ -2494,4 +2511,298 @@ details > summary {
 }
 .advisor .release-grid {
   margin-top: 18px;
+}
+
+/* ------------------------------------------------------------ AP05: Startseite, externe Verweise, Footer, Lizenzen */
+.extlink {
+  text-underline-offset: 0.16em;
+}
+.extlink .ext-icon {
+  display: inline-block;
+  margin-left: 0.22em;
+  vertical-align: -0.04em;
+  opacity: 0.7;
+}
+.brandlink {
+  color: inherit;
+  text-decoration-color: var(--rule-strong);
+}
+.brandlink:hover {
+  color: var(--petrol-ink);
+  text-decoration-color: currentColor;
+}
+.start .hero {
+  display: block;
+  padding-top: clamp(12px, 3vw, 36px);
+}
+.hero-byline {
+  font-size: 15px;
+  color: var(--ink-2);
+  margin-bottom: 14px;
+}
+.start .hero h1 {
+  max-width: 20ch;
+  margin-bottom: 18px;
+}
+.start .hero .lead {
+  max-width: 62ch;
+  font-size: clamp(19px, 1.7vw, 22px);
+}
+.hero-audience {
+  max-width: 62ch;
+  color: var(--ink-2);
+  margin-top: 10px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 26px;
+}
+.hero-actions a.btn {
+  text-decoration: none;
+}
+.hero-guide {
+  font-weight: 600;
+}
+.start-example {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(24px, 4vw, 56px);
+  padding: clamp(32px, 4vw, 48px) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.start-example h2 {
+  margin-bottom: 10px;
+}
+.example-text p + p {
+  margin-top: 10px;
+}
+.badge-synthetic {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--warn-ink);
+  background: var(--warn-wash);
+  border: 1px solid var(--warn-line);
+  border-radius: 4px;
+  padding: 2px 8px;
+  margin-bottom: 12px;
+}
+.range-example {
+  margin: 0;
+}
+.range-svg {
+  width: 100%;
+  max-width: 540px;
+  height: auto;
+  display: block;
+  font-family: var(--sans);
+}
+.rx-grid {
+  stroke: var(--rule-soft);
+  stroke-width: 1;
+}
+.rx-axis {
+  font-size: 12px;
+  fill: var(--ink-3);
+}
+.rx-year {
+  font-size: 15px;
+  font-weight: 650;
+  fill: var(--ink);
+}
+.rx-range {
+  stroke: var(--petrol);
+  stroke-width: 10;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+.rx-end {
+  fill: var(--petrol);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.rx-median {
+  stroke: var(--petrol-deep);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.rx-label {
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+.rx-rpbd {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 650;
+  fill: var(--ink);
+}
+.rx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 6px 0 14px;
+}
+.rx-key {
+  display: inline-block;
+  width: 22px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--petrol);
+  opacity: 0.35;
+}
+.rx-key-median {
+  width: 3px;
+  height: 16px;
+  opacity: 1;
+  background: var(--petrol-deep);
+  margin-left: 12px;
+}
+.rx-table {
+  max-width: 520px;
+}
+.rx-table tr.em th,
+.rx-table tr.em td {
+  font-weight: 650;
+}
+.rx-takeaway {
+  margin-top: 14px;
+  padding-left: 14px;
+  border-left: 3px solid var(--petrol);
+  max-width: 62ch;
+}
+.start-areas {
+  padding: clamp(32px, 4vw, 48px) 0 8px;
+}
+.start-areas h2 {
+  margin-bottom: 20px;
+}
+.areas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+}
+.areas > div {
+  border-top: 3px solid var(--petrol);
+  padding-top: 14px;
+}
+.areas dt {
+  font-family: var(--serif);
+  font-weight: 650;
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.areas dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.share-note {
+  margin-top: 28px;
+  padding: 18px 22px;
+  background: var(--plane);
+  border-left: 3px solid var(--petrol-deep);
+  max-width: 900px;
+}
+.share-note h3 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.share-note p {
+  color: var(--ink-2);
+}
+.start .entries {
+  border-top: 1px solid var(--rule);
+  margin-top: 36px;
+}
+.start-method {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding: 32px 0 40px;
+  border-top: 1px solid var(--rule);
+}
+.start-method h2 {
+  margin-bottom: 10px;
+}
+.start-method p + p {
+  margin-top: 10px;
+}
+.start-method p {
+  max-width: 64ch;
+}
+.colophon-inner {
+  justify-content: space-between;
+  gap: 18px 48px;
+}
+.colophon-about p + p {
+  margin-top: 4px;
+}
+.colophon-meta {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.colophon-links ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 6px 28px;
+}
+.colophon a {
+  color: var(--ink);
+}
+.colophon a:hover {
+  color: var(--petrol-ink);
+}
+.license-text summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.license-text pre {
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 90ch;
+  background: var(--plane);
+  padding: 14px 16px;
+  margin-top: 10px;
+}
+@media (max-width: 1000px) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .start-example,
+  .start-method {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  /* AP05: Sprache, Benutzerhandbuch und Einstellungen in eigener Zeile unter der Marke (kein Überlauf) */
+  .masthead-tools {
+    margin-left: 0;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .areas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .colophon-links ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .hero-actions,
+  .ext-icon {
+    display: none;
+  }
 }
