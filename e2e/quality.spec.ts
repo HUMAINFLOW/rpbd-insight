@@ -30,6 +30,7 @@ test.describe('Netzwerk und Speicher', () => {
       'http://www.w3.org/2000/svg',
       // AP05: Text der OFL-Lizenz (Seite „Drittanbieter-Lizenzen“) – kein Verweis, kein Abruf
       'http://scripts.sil.org/OFL',
+      'http://www.adobe.com/',
       // AP05: Ziele externer Verweise (nur nach Klick, neuer Tab, ohne Referrer; siehe ap05.spec.ts)
       'https://doi.org/10.58257/IJPREMS50931',
       'https://humainflow.com/impressum.html',

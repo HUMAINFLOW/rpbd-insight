@@ -474,7 +474,7 @@
  "method.versions.filter": "Privacy filter",
  "method.versions.glossary": "Glossary",
  "method.versions.insight": "Interpretation rules",
- "method.versions.preview": "preview",
+ "method.versions.preview": "release candidate",
  "method.versions.privacy": "Privacy rules",
  "method.versions.prompt": "AI prompt",
  "method.versions.protectedInsight": "Interpretation rules (protected)",

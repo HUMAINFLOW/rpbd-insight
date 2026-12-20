@@ -474,7 +474,7 @@
  "method.versions.filter": "Privacy-Filter",
  "method.versions.glossary": "Glossar",
  "method.versions.insight": "Interpretationsregeln",
- "method.versions.preview": "Vorschau",
+ "method.versions.preview": "Freigabekandidat",
  "method.versions.privacy": "Datenschutzregeln",
  "method.versions.prompt": "KI-Prompt",
  "method.versions.protectedInsight": "Interpretationsregeln (geschützt)",

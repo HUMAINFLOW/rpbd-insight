@@ -14,7 +14,7 @@ import { TableScroll } from '../components/ui';
 import { useApp } from '../context';
 import { HELP_SECTIONS, HELP_TOPICS } from '../help/topics';
 import { fmtDecimal, fmtEuro, fmtPercent } from '../format';
-import { APP_VERSION } from '../version';
+import { APP_VERSION, IS_RELEASE_CANDIDATE } from '../version';
 import { Formula } from './Start';
 
 export function Method(): JSX.Element {
@@ -150,7 +150,8 @@ export function Method(): JSX.Element {
                 <tr>
                   <th scope="row">{tr.t('method.versions.app')}</th>
                   <td>
-                    {APP_VERSION} ({tr.t('method.versions.preview')})
+                    {APP_VERSION}
+                    {IS_RELEASE_CANDIDATE ? ` (${tr.t('method.versions.preview')})` : ''}
                   </td>
                 </tr>
                 <tr>

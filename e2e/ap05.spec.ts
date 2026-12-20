@@ -158,3 +158,33 @@ test.describe('AP05 – Benutzerhandbuch in sieben Sprachen', () => {
     clean(w);
   });
 });
+
+test.describe('AP05 – Tablet-Breiten', () => {
+  for (const vp of [{ width: 768, height: 1024 }, { width: 1024, height: 768 }]) {
+    test(`${vp.width}×${vp.height}: alle Seiten ohne horizontalen Überlauf`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      const w = await open(page, 'en');
+      const over = async (where: string): Promise<void> => {
+        const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(o, where).toBeLessThanOrEqual(0);
+      };
+      await over('start');
+      await page.getByTestId('start-demo').click();
+      for (const r of ['overview', 'data', 'analysis', 'simulation', 'reports', 'advisor', 'method']) {
+        await page.locator(`nav.mainnav a[href="#${r}"]`).click();
+        await over(r);
+      }
+      await page.locator('nav.mainnav a[href="#reports"]').click();
+      await page.getByTestId('release-create').click();
+      for (const tab of ['Communication view', 'Reports and exports']) {
+        await page.getByRole('tab', { name: tab }).click();
+        await over(tab);
+      }
+      await page.getByTestId('nav-guide').click();
+      await over('guide');
+      await page.getByTestId('footer-licenses').click();
+      await over('licenses');
+      clean(w);
+    });
+  }
+});

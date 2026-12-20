@@ -4,14 +4,9 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useApp } from '../context';
+import { HUMAINFLOW_URL } from '../links';
 
-export const HUMAINFLOW_URL = 'https://www.humainflow.com';
-export const IMPRINT_URL = 'https://humainflow.com/impressum.html';
-export const PRIVACY_URL = 'https://humainflow.com/privacy.html';
-export const PAPER_URL = 'https://www.ijprems.com/downloads/papers/6960b49b7d63e.pdf';
-export const PAPER_DOI_URL = 'https://doi.org/10.58257/IJPREMS50931';
-/** Alle externen Adressen der Anwendung (Test: keine anderen). */
-export const EXTERNAL_URLS: readonly string[] = [HUMAINFLOW_URL, IMPRINT_URL, PRIVACY_URL, PAPER_URL, PAPER_DOI_URL];
+export { EXTERNAL_URLS, HUMAINFLOW_URL, IMPRINT_URL, PAPER_DOI_URL, PAPER_URL, PRIVACY_URL } from '../links';
 
 export function ExtLink(p: { href: string; children: ComponentChildren; class?: string; testid?: string | undefined }): JSX.Element {
   const { tr } = useApp();

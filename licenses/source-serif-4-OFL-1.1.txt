@@ -1,4 +1,5 @@
-Google Inc.
+Copyright 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’.
+(Copyright notice as stated in the font files. The LICENSE file of the @fontsource package names "Google Inc." instead.)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

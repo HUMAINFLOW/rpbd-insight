@@ -300,6 +300,9 @@ OVERRIDE = {
     "Alle berekeningen worden lokaal in deze browser uitgevoerd. De applicatie verstuurt geen gegevens.",
     "Tous les calculs sont effectués localement dans ce navigateur. L’application ne transmet aucune donnée.",
     "Tutti i calcoli vengono eseguiti localmente in questo browser. L’applicazione non trasmette alcun dato."),
+"method.versions.preview": (
+    "Freigabekandidat", "release candidate", "kandidat za izdanje", "versión candidata", "releasekandidaat",
+    "version candidate", "versione candidata"),
 "app.version": (
     "Version {version}", "Version {version}", "Verzija {version}", "Versión {version}", "Versie {version}",
     "Version {version}", "Versione {version}"),
