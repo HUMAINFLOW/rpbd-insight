@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 interface LockPkg { version: string; resolved?: string; integrity?: string; dev?: boolean; optional?: boolean; license?: string }
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')) as { packages: Record<string, LockPkg> };
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { name: string; version: string };
-const SHIPPED = new Set(['preact', 'fflate', '@fontsource-variable/source-serif-4', '@fontsource-variable/source-sans-3']);
+const SHIPPED = new Set(['preact', 'fflate', 'source-serif', 'source-sans']);
 
 const entries = Object.entries(lock.packages)
   .filter(([k]) => k.startsWith('node_modules/'))
@@ -21,7 +21,7 @@ const sha512 = (integrity?: string): { alg: string; content: string }[] =>
   integrity?.startsWith('sha512-') ? [{ alg: 'SHA-512', content: Buffer.from(integrity.slice(7), 'base64').toString('hex') }] : [];
 
 const components = entries.map((e) => ({
-  type: e.name.startsWith('@fontsource') ? 'file' : 'library',
+  type: e.name === 'source-serif' || e.name === 'source-sans' ? 'file' : 'library',
   'bom-ref': `${purl(e.name, e.version)}#${e.path}`,
   name: e.name,
   version: e.version,
@@ -63,7 +63,7 @@ const md = [
   '',
   '| Komponente | Version | Lizenz | Verwendung |',
   '|---|---|---|---|',
-  ...shipped.map((c) => `| ${c.name} | ${c.version} | ${c.licenses[0]?.license.id ?? '?'} | ${c.name === 'preact' ? 'Oberfläche' : c.name === 'fflate' ? 'ZIP für XLSX lesen und schreiben' : 'Schriftdateien (Teilmengen Latin, Latin Extended, Griechisch; unverändert)'} |`),
+  ...shipped.map((c) => `| ${c.name} | ${c.version} | ${c.licenses[0]?.license.id ?? '?'} | ${c.name === 'preact' ? 'Oberfläche' : c.name === 'fflate' ? 'ZIP für XLSX lesen und schreiben' : 'eine unveränderte Original-Schriftdatei (Variable Font, WOFF2) des Adobe-Pakets'} |`),
   '',
   'Lizenztexte: `licenses/` und Seite „Third-party licenses“ in der Anwendung. Eigener Code: Lizenz noch nicht entschieden (E-14).',
   '',

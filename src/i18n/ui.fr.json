@@ -407,7 +407,7 @@
  "licenses.col.use": "Utilisation",
  "licenses.col.version": "Version",
  "licenses.dev": "Les outils de développement et de test (par ex. TypeScript, Vite, Vitest, Playwright) ne font pas partie de l’application. Ils figurent dans la nomenclature logicielle (SBOM) du paquet de revue.",
- "licenses.fonts": "Les polices sont utilisées sous forme de sous-ensembles (latin, latin étendu, grec), sans modification, telles que les distribuent les paquets @fontsource. « Source » est un nom de police réservé (Reserved Font Name) d’Adobe.",
+ "licenses.fonts": "Les polices sont les fichiers de polices variables originaux publiés par Adobe, intégrés sans modification avec leur jeu de caractères complet. « Source » est un nom de police réservé (Reserved Font Name) d’Adobe.",
  "licenses.lead": "RPBD INSIGHT contient les composants tiers suivants. Leurs textes de licence sont reproduits intégralement ci-dessous et sont joints à chaque paquet.",
  "licenses.own": "Aucune licence n’a encore été fixée pour le code propre de RPBD INSIGHT ; la décision appartient au responsable du projet. La gratuité de l’application ne signifie pas que son code source est sous licence libre.",
  "licenses.shipped": "Composants de l’application",

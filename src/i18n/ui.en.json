@@ -407,7 +407,7 @@
  "licenses.col.use": "Used for",
  "licenses.col.version": "Version",
  "licenses.dev": "Development and test tools (such as TypeScript, Vite, Vitest and Playwright) are not part of the application. They are listed in the software bill of materials (SBOM) of the review package.",
- "licenses.fonts": "The typefaces are used as subsets (Latin, Latin Extended, Greek), unchanged as distributed in the @fontsource packages. “Source” is a Reserved Font Name of Adobe.",
+ "licenses.fonts": "The typefaces are the original variable font files published by Adobe, embedded unchanged with their full character set. “Source” is a Reserved Font Name of Adobe.",
  "licenses.lead": "RPBD INSIGHT includes the following third-party components. Their licence texts are reproduced in full below and are included in every package.",
  "licenses.own": "No licence has yet been set for RPBD INSIGHT’s own code; the decision rests with the project owner. Free use of the application does not mean that its source code is under an open licence.",
  "licenses.shipped": "Components in the application",

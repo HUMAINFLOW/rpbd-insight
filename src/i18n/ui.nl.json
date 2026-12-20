@@ -407,7 +407,7 @@
  "licenses.col.use": "Gebruikt voor",
  "licenses.col.version": "Versie",
  "licenses.dev": "Ontwikkel- en testtools (zoals TypeScript, Vite, Vitest en Playwright) maken geen deel uit van de applicatie. Ze staan in de softwarestuklijst (SBOM) van het reviewpakket.",
- "licenses.fonts": "De lettertypen worden als subsets (Latijn, Latijn uitgebreid, Grieks) ongewijzigd gebruikt, zoals de @fontsource-pakketten ze verspreiden. ‘Source’ is een gereserveerde lettertypenaam (Reserved Font Name) van Adobe.",
+ "licenses.fonts": "De lettertypen zijn de originele variabele fontbestanden die Adobe heeft gepubliceerd, ongewijzigd en met de volledige tekenset ingesloten. ‘Source’ is een gereserveerde lettertypenaam (Reserved Font Name) van Adobe.",
  "licenses.lead": "RPBD INSIGHT bevat de volgende componenten van derden. De licentieteksten staan hieronder volledig weergegeven en worden met elk pakket meegeleverd.",
  "licenses.own": "Voor de eigen code van RPBD INSIGHT is nog geen licentie vastgesteld; de beslissing ligt bij de projectverantwoordelijke. Gratis gebruik van de applicatie betekent niet dat de broncode onder een open licentie valt.",
  "licenses.shipped": "Componenten in de applicatie",

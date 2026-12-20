@@ -6,10 +6,10 @@ Erzeugt mit `npx tsx tools/sbom.ts` aus `package-lock.json` (115 Pakete). Maschi
 
 | Komponente | Version | Lizenz | Verwendung |
 |---|---|---|---|
-| @fontsource-variable/source-sans-3 | 5.3.2 | OFL-1.1 | Schriftdateien (Teilmengen Latin, Latin Extended, Griechisch; unverändert) |
-| @fontsource-variable/source-serif-4 | 5.3.2 | OFL-1.1 | Schriftdateien (Teilmengen Latin, Latin Extended, Griechisch; unverändert) |
 | fflate | 0.8.3 | MIT | ZIP für XLSX lesen und schreiben |
 | preact | 11.3.0 | MIT | Oberfläche |
+| source-sans | 3.52.0 | OFL-1.1 | eine unveränderte Original-Schriftdatei (Variable Font, WOFF2) des Adobe-Pakets |
+| source-serif | 4.5.1 | OFL-1.1 | eine unveränderte Original-Schriftdatei (Variable Font, WOFF2) des Adobe-Pakets |
 
 Lizenztexte: `licenses/` und Seite „Third-party licenses“ in der Anwendung. Eigener Code: Lizenz noch nicht entschieden (E-14).
 

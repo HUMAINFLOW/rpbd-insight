@@ -1174,80 +1174,6 @@
       ]
     },
     {
-      "type": "file",
-      "bom-ref": "pkg:npm/%40fontsource-variable/source-sans-3@5.3.2#node_modules/@fontsource-variable/source-sans-3",
-      "name": "@fontsource-variable/source-sans-3",
-      "version": "5.3.2",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "1b5b77cadeb83e56cd5eca583715deddc861fdcbfa2b58133a6577e8c09a0e499f4f234e69407b02a86cfdc79494ec480ef9f5acea70576795884fe47be17e1b"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "OFL-1.1"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40fontsource-variable/source-sans-3@5.3.2",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/@fontsource-variable/source-sans-3/-/source-sans-3-5.3.2.tgz"
-        }
-      ],
-      "properties": [
-        {
-          "name": "rpbd:lockfilePath",
-          "value": "node_modules/@fontsource-variable/source-sans-3"
-        },
-        {
-          "name": "rpbd:role",
-          "value": "shipped in application"
-        }
-      ]
-    },
-    {
-      "type": "file",
-      "bom-ref": "pkg:npm/%40fontsource-variable/source-serif-4@5.3.2#node_modules/@fontsource-variable/source-serif-4",
-      "name": "@fontsource-variable/source-serif-4",
-      "version": "5.3.2",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "2e7f2325c4fb3ec2e7cc3b36b7755d79b2718ba54b19a45d1d2a5eb8aab9ac08f78b88412e5a09b42ebab74f3b78c8b74a89444e699728487c5ec99d98ba2902"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "OFL-1.1"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40fontsource-variable/source-serif-4@5.3.2",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/@fontsource-variable/source-serif-4/-/source-serif-4-5.3.2.tgz"
-        }
-      ],
-      "properties": [
-        {
-          "name": "rpbd:lockfilePath",
-          "value": "node_modules/@fontsource-variable/source-serif-4"
-        },
-        {
-          "name": "rpbd:role",
-          "value": "shipped in application"
-        }
-      ]
-    },
-    {
       "type": "library",
       "bom-ref": "pkg:npm/%40jridgewell/resolve-uri@3.1.3#node_modules/@jridgewell/resolve-uri",
       "name": "@jridgewell/resolve-uri",
@@ -3871,6 +3797,80 @@
         {
           "name": "rpbd:role",
           "value": "development/test tool"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "pkg:npm/source-sans@3.52.0#node_modules/source-sans",
+      "name": "source-sans",
+      "version": "3.52.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c6c9bbaa5308fc9c31c0d769ea9be947a97e6998e7f747f33b3a1e533feaa2884861b29b0f040d448cf9fc8b58b3bfe1bea2e2ad0354a031465d2540dd353db7"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "purl": "pkg:npm/source-sans@3.52.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/source-sans/-/source-sans-3.52.0.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "rpbd:lockfilePath",
+          "value": "node_modules/source-sans"
+        },
+        {
+          "name": "rpbd:role",
+          "value": "shipped in application"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "pkg:npm/source-serif@4.5.1#node_modules/source-serif",
+      "name": "source-serif",
+      "version": "4.5.1",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "354021e48cc5eca894bb6813a6a13e79df4c35b31ee2cb7b2c82176743871d23dcea083ce87ebb8f4e0cf2c221536aaa15ddba6ed5da150da07b9bbfa7bda3d1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "purl": "pkg:npm/source-serif@4.5.1",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/source-serif/-/source-serif-4.5.1.tgz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "rpbd:lockfilePath",
+          "value": "node_modules/source-serif"
+        },
+        {
+          "name": "rpbd:role",
+          "value": "shipped in application"
         }
       ]
     },

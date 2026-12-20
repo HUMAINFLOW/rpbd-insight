@@ -407,7 +407,7 @@
  "licenses.col.use": "Namjena",
  "licenses.col.version": "Verzija",
  "licenses.dev": "Alati za razvoj i testiranje (npr. TypeScript, Vite, Vitest, Playwright) nisu dio aplikacije. Navedeni su u popisu softverskih komponenti (SBOM) paketa za provjeru.",
- "licenses.fonts": "Pisma se koriste kao podskupovi (Latin, Latin Extended, grčki) nepromijenjena, kako ih distribuiraju paketi @fontsource. „Source” je rezervirani naziv pisma (Reserved Font Name) tvrtke Adobe.",
+ "licenses.fonts": "Pisma su izvorne datoteke varijabilnih fontova koje je objavio Adobe, ugrađene bez izmjena i s potpunim skupom znakova. „Source” je rezervirani naziv pisma (Reserved Font Name) tvrtke Adobe.",
  "licenses.lead": "RPBD INSIGHT sadrži sljedeće komponente trećih strana. Njihovi tekstovi licencija u cijelosti su navedeni u nastavku i priloženi su svakom paketu.",
  "licenses.own": "Za vlastiti kod aplikacije RPBD INSIGHT licencija još nije određena; odluku donosi voditelj projekta. Besplatno korištenje aplikacije ne znači da je njezin izvorni kod pod otvorenom licencijom.",
  "licenses.shipped": "Komponente u aplikaciji",

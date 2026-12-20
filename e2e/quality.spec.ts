@@ -1,11 +1,24 @@
 /** Sicherheit, Speicher, Responsivität, Barrierefreiheit (Spez. §5.2, §7.3, §10.2 U01/U02). */
 import { expect, test, type Page } from '@playwright/test';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { APP_URL, clean, nav, noMissingKeys, open } from './helpers';
 
 const SHOTS = 'out/screenshots';
 mkdirSync(SHOTS, { recursive: true });
+
+// E-18 (1.0.0): eingebettete Schriften sind byte-gleich mit den Original-Dateien der Adobe-Pakete (keine Teilmengen,
+// keine Umwandlung) – Voraussetzung, um den reservierten Namen „Source“ verwenden zu dürfen.
+test('E-18: eingebettete Schriften = unveränderte Adobe-Originaldateien (SHA-256)', () => {
+  const html = readFileSync('dist-offline/RPBD_INSIGHT.html', 'utf8');
+  const embedded = [...html.matchAll(/data:font\/woff2;base64,([A-Za-z0-9+/=]+)/g)].map((m) => createHash('sha256').update(Buffer.from(m[1]!, 'base64')).digest('hex')).sort();
+  const originals = ['node_modules/source-serif/WOFF2/VAR/SourceSerif4Variable-Roman.ttf.woff2', 'node_modules/source-sans/WOFF2/VF/SourceSans3VF-Upright.ttf.woff2']
+    .map((f) => createHash('sha256').update(readFileSync(f)).digest('hex'))
+    .sort();
+  expect(embedded).toEqual(originals);
+  expect(html).not.toMatch(/fontsource/i);
+});
 
 test.describe('Netzwerk und Speicher', () => {
   test('Offline-Datei: strikte CSP, keine externen Ressourcen, nur XML-Namensräume als URL-Text', () => {

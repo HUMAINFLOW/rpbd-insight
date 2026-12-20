@@ -25,13 +25,13 @@
     "preact": "11.3.0"
   },
   "devDependencies": {
-    "@fontsource-variable/source-sans-3": "5.3.2",
-    "@fontsource-variable/source-serif-4": "5.3.2",
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
     "fast-check": "4.11.0",
+    "source-sans": "3.52.0",
+    "source-serif": "4.5.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vite": "8.4.4",
