@@ -16,7 +16,8 @@
     "e2e": "playwright test",
     "verify": "npm run typecheck && npm run test:coverage && npm run crosscheck && tsx tools/gen-docs.ts --check && npm run build",
     "verify:e2e": "npm run build && playwright test",
-    "docs": "tsx tools/gen-docs.ts"
+    "docs": "tsx tools/gen-docs.ts",
+    "build:guide": "tsx tools/build-guide-pdf.ts"
   },
   "dependencies": {
     "fflate": "0.8.3",

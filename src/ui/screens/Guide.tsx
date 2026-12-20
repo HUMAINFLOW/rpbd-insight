@@ -1,14 +1,145 @@
-/** Benutzerhandbuch (AP05 §7) – vorläufiger Rahmen; Inhalt folgt in AP05 Schritt 2. */
+/**
+ * Benutzerhandbuch (AP05 §7): in der Anwendung offline verfügbar, Sprache = Oberflächensprache. Inhalt aus
+ * docs/guide/USER_GUIDE.<lang>.md (generiert, nur Text und einfache Auszeichnung; kein HTML aus dem Inhalt).
+ * „Drucken oder als PDF speichern“ nutzt die Druckansicht des Browsers; die PDF-Fassungen im Paket entstehen daraus.
+ */
 import type { JSX } from 'preact';
 import { useApp } from '../context';
+import { GUIDE } from '../guideContent';
+import type { GuideBlock, GuideInline } from '../guideTypes';
+import { TableScroll } from '../components/ui';
+
+function Inl(p: { c: readonly GuideInline[] }): JSX.Element {
+  return (
+    <>
+      {p.c.map((x, i) => (typeof x === 'string' ? x : 'b' in x ? <strong key={i}>{x.b}</strong> : <code key={i}>{x.c}</code>))}
+    </>
+  );
+}
+
+function Block(p: { b: GuideBlock; label: string }): JSX.Element {
+  const b = p.b;
+  switch (b.t) {
+    case 'h2':
+      return (
+        <h2 id={`g-${b.id}`} tabIndex={-1}>
+          {b.text}
+        </h2>
+      );
+    case 'h3':
+      return <h3>{b.text}</h3>;
+    case 'p':
+      return (
+        <p>
+          <Inl c={b.c} />
+        </p>
+      );
+    case 'note':
+      return (
+        <p class="guide-note">
+          <Inl c={b.c} />
+        </p>
+      );
+    case 'ul':
+    case 'ol': {
+      const items = b.items.map((it, i) => (
+        <li key={i}>
+          <Inl c={it} />
+        </li>
+      ));
+      return b.t === 'ul' ? <ul>{items}</ul> : <ol>{items}</ol>;
+    }
+    case 'table':
+      return (
+        <TableScroll label={p.label}>
+          <table class="data guide-table">
+            <thead>
+              <tr>
+                {b.head.map((h, i) => (
+                  <th scope="col" key={i}>
+                    <Inl c={h} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {b.rows.map((r, i) => (
+                <tr key={i}>
+                  {r.map((c, j) =>
+                    j === 0 ? (
+                      <th scope="row" key={j}>
+                        <Inl c={c} />
+                      </th>
+                    ) : (
+                      <td key={j}>
+                        <Inl c={c} />
+                      </td>
+                    )
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
+      );
+  }
+}
+
+/** Abschnitte: jede h2 beginnt einen <section>, damit Überschrift und Inhalt zusammen gelesen und gedruckt werden. */
+function sections(blocks: readonly GuideBlock[]): { id: string; title: string; blocks: GuideBlock[] }[] {
+  const out: { id: string; title: string; blocks: GuideBlock[] }[] = [];
+  for (const b of blocks) {
+    if (b.t === 'h2') out.push({ id: b.id, title: b.text, blocks: [b] });
+    else out[out.length - 1]!.blocks.push(b);
+  }
+  return out;
+}
 
 export function Guide(): JSX.Element {
-  const { tr } = useApp();
+  const { tr, lang } = useApp();
+  const doc = GUIDE[lang];
+  const secs = sections(doc.blocks);
   return (
-    <div class="page guide">
+    <div class="page guide" lang={lang}>
       <header class="page-head">
         <h1 tabIndex={-1}>{tr.t('nav.guide')}</h1>
+        <p class="lead">{doc.meta}</p>
+        <div class="guide-actions">
+          <button class="btn" onClick={() => window.print()} data-testid="guide-print">
+            {tr.t('reports.export.print')}
+          </button>
+        </div>
       </header>
+      <div class="guide-grid">
+        <nav class="toc guide-toc" aria-label={tr.t('method.toc')}>
+          <ul>
+            {secs.map((s) => (
+              <li key={s.id}>
+                <a
+                  href={`#g-${s.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const h = document.getElementById(`g-${s.id}`);
+                    h?.scrollIntoView();
+                    h?.focus();
+                  }}
+                >
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="guide-body" data-testid="guide-body">
+          {secs.map((s) => (
+            <section key={s.id} aria-labelledby={`g-${s.id}`}>
+              {s.blocks.map((b, i) => (
+                <Block b={b} key={i} label={s.title} />
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

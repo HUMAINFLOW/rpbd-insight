@@ -24,12 +24,27 @@ function files(dir: string): string[] {
     return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(p) ? [p] : [];
   });
 }
-const all = files(SRC).map((p) => ({ path: relative(SRC, p), code: readFileSync(p, 'utf8') }));
+const ALL = files(SRC).map((p) => ({ path: relative(SRC, p), code: readFileSync(p, 'utf8') }));
+/**
+ * AP05: generierte reine Datenmodule (Handbuchtexte, Lizenztexte) enthalten natürlichsprachlichen Text, in dem Wörter
+ * wie „evalúan“ die Codemuster auslösen würden. Sie werden nicht nach Codemustern durchsucht, sondern darauf geprüft,
+ * dass sie außer Typdeklarationen nur ein einziges JSON-Literal exportieren (siehe Test unten).
+ */
+const DATA_MODULES = ['ui/guideContent.ts', 'ui/licenseTexts.ts'];
+const all = ALL.filter((f) => !DATA_MODULES.includes(f.path));
 const stripComments = (s: string): string => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 const imports = (s: string): string[] => [...s.matchAll(/^\s*(?:import|export)[^'"]*?from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1]!);
 const layer = (path: string): string => path.split('/')[0]!;
 
 describe('Architekturregeln', () => {
+  it('generierte Datenmodule: nur Typen und genau ein JSON-Literal, kein ausführbarer Code', () => {
+    for (const path of DATA_MODULES) {
+      const code = stripComments(ALL.find((f) => f.path === path)!.code);
+      const m = /^\s*(?:import type [^\n]+\n\s*)*(?:export interface \w+ \{[^}]*\}\s*)*export const \w+: [^=]+= ([\s\S]+);\s*$/.exec(code);
+      expect(m, path).not.toBeNull();
+      expect(() => JSON.parse(m![1]!), path).not.toThrow();
+    }
+  });
   it('keine verbotenen Laufzeit-APIs in src/ (außerhalb der UI)', () => {
     const forbidden = /\b(window|document|fetch|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|caches|navigator|importScripts|eval|Date\.now|Math\.random|console)\b|new\s+(Date|Function|Worker)\b/;
     const hits = all

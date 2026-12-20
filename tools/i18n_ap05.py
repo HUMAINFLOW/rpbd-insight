@@ -65,14 +65,14 @@ AP05 = {
     "Synthetisch methodevoorbeeld", "Exemple synthétique de la méthode", "Esempio sintetico del metodo"),
 "start.example.title": (
     "Gleiche Spannweite, andere Spreizung", "Same range, different spread", "Isti raspon, drukčija raspršenost",
-    "Mismo rango, distinta dispersión", "Zelfde spreidingsbreedte, andere spreiding", "Même étendue, dispersion différente",
+    "Mismo rango, distinta dispersión", "Zelfde bereik, andere spreiding", "Même étendue, dispersion différente",
     "Stesso campo di variazione, dispersione diversa"),
 "start.example.text": (
     "Drei Personen in einer Vergleichsgruppe. 2026 verdient jede von ihnen {inc} mehr als 2025. Die Spannweite bleibt bei {range}. Weil der Median steigt, sinkt die RPBD trotzdem von {a} auf {b}. RPBD INSIGHT macht solche Verschiebungen sichtbar, zeigt, welcher Teil einer Veränderung aus der Spannweite und welcher aus dem Median kommt, und lässt geplante Anpassungen vorab durchrechnen.",
     "Three people in one comparison group. In 2026 each of them earns {inc} more than in 2025. The range stays at {range}. Because the median rises, the RPBD still falls from {a} to {b}. RPBD INSIGHT makes such shifts visible, shows how much of a change comes from the range and how much from the median, and lets you work through planned adjustments in advance.",
     "Tri osobe u jednoj usporednoj skupini. U 2026. svaka od njih zarađuje {inc} više nego u 2025. Raspon ostaje {range}. Budući da medijan raste, RPBD ipak pada s {a} na {b}. RPBD INSIGHT čini takve pomake vidljivima, pokazuje koliki dio promjene potječe od raspona, a koliki od medijana, te omogućuje da se planirane prilagodbe unaprijed izračunaju.",
     "Tres personas en un grupo de comparación. En 2026 cada una gana {inc} más que en 2025. El rango se mantiene en {range}. Como la mediana sube, la RPBD baja igualmente de {a} a {b}. RPBD INSIGHT hace visibles estos desplazamientos, muestra qué parte de un cambio procede del rango y qué parte de la mediana, y permite calcular de antemano los ajustes previstos.",
-    "Drie personen in één vergelijkingsgroep. In 2026 verdient ieder van hen {inc} meer dan in 2025. De spreidingsbreedte blijft {range}. Omdat de mediaan stijgt, daalt de RPBD toch van {a} naar {b}. RPBD INSIGHT maakt zulke verschuivingen zichtbaar, laat zien welk deel van een verandering uit de spreidingsbreedte en welk deel uit de mediaan komt, en laat geplande aanpassingen vooraf doorrekenen.",
+    "Drie personen in één vergelijkingsgroep. In 2026 verdient ieder van hen {inc} meer dan in 2025. Het bereik blijft {range}. Omdat de mediaan stijgt, daalt de RPBD toch van {a} naar {b}. RPBD INSIGHT maakt zulke verschuivingen zichtbaar, laat zien welk deel van een verandering uit het bereik en welk deel uit de mediaan komt, en laat geplande aanpassingen vooraf doorrekenen.",
     "Trois personnes dans un groupe de comparaison. En 2026, chacune gagne {inc} de plus qu’en 2025. L’étendue reste de {range}. Comme la médiane augmente, la RPBD baisse malgré tout de {a} à {b}. RPBD INSIGHT rend ces glissements visibles, montre quelle part d’une évolution provient de l’étendue et quelle part de la médiane, et permet de calculer à l’avance les ajustements prévus.",
     "Tre persone in un gruppo di confronto. Nel 2026 ciascuna guadagna {inc} in più rispetto al 2025. Il campo di variazione resta di {range}. Poiché la mediana sale, la RPBD scende comunque da {a} a {b}. RPBD INSIGHT rende visibili questi spostamenti, mostra quanta parte di una variazione deriva dal campo di variazione e quanta dalla mediana, e consente di calcolare in anticipo gli adeguamenti previsti."),
 "start.example.note": (
@@ -86,21 +86,21 @@ AP05 = {
 "start.example.chartTitle": (
     "Gehaltsspanne der Beispielgruppe 2025 und 2026", "Pay range of the example group, 2025 and 2026",
     "Raspon plaća primjerne skupine 2025. i 2026.", "Rango salarial del grupo de ejemplo, 2025 y 2026",
-    "Salarisbandbreedte van de voorbeeldgroep, 2025 en 2026", "Fourchette de salaires du groupe d’exemple, 2025 et 2026",
+    "Salarisbereik van de voorbeeldgroep, 2025 en 2026", "Fourchette de salaires du groupe d’exemple, 2025 et 2026",
     "Fascia retributiva del gruppo di esempio, 2025 e 2026"),
 "start.example.chartDesc": (
     "Spannweite von Minimum bis Maximum mit Median je Jahr; RPBD {a} im Jahr 2025 und {b} im Jahr 2026.",
     "Range from minimum to maximum with the median for each year; RPBD {a} in 2025 and {b} in 2026.",
     "Raspon od minimuma do maksimuma s medijanom za svaku godinu; RPBD {a} u 2025. i {b} u 2026.",
     "Rango de mínimo a máximo con la mediana de cada año; RPBD {a} en 2025 y {b} en 2026.",
-    "Spreidingsbreedte van minimum tot maximum met de mediaan per jaar; RPBD {a} in 2025 en {b} in 2026.",
+    "Bereik van minimum tot maximum met de mediaan per jaar; RPBD {a} in 2025 en {b} in 2026.",
     "Étendue du minimum au maximum avec la médiane de chaque année ; RPBD {a} en 2025 et {b} en 2026.",
     "Campo di variazione dal minimo al massimo con la mediana di ogni anno; RPBD {a} nel 2025 e {b} nel 2026."),
 "start.example.rangeLabel": (
-    "Spannweite {v}", "range {v}", "raspon {v}", "rango {v}", "spreidingsbreedte {v}", "étendue {v}", "campo di variazione {v}"),
+    "Spannweite {v}", "range {v}", "raspon {v}", "rango {v}", "bereik {v}", "étendue {v}", "campo di variazione {v}"),
 "start.example.legendRange": (
     "Spannweite (Minimum bis Maximum)", "Range (minimum to maximum)", "Raspon (od minimuma do maksimuma)",
-    "Rango (de mínimo a máximo)", "Spreidingsbreedte (minimum tot maximum)", "Étendue (du minimum au maximum)",
+    "Rango (de mínimo a máximo)", "Bereik (minimum tot maximum)", "Étendue (du minimum au maximum)",
     "Campo di variazione (dal minimo al massimo)"),
 "start.example.legendMedian": ("Median", "Median", "Medijan", "Mediana", "Mediaan", "Médiane", "Mediana"),
 "start.example.measure": ("Kennzahl", "Measure", "Pokazatelj", "Indicador", "Maatstaf", "Indicateur", "Indicatore"),
@@ -109,7 +109,7 @@ AP05 = {
 "start.example.max": ("Maximum", "Maximum", "Maksimum", "Máximo", "Maximum", "Maximum", "Massimo"),
 "start.example.range": (
     "Spannweite (Max − Min)", "Range (max − min)", "Raspon (maks. − min.)", "Rango (máx. − mín.)",
-    "Spreidingsbreedte (max − min)", "Étendue (max − min)", "Campo di variazione (max − min)"),
+    "Bereik (max − min)", "Étendue (max − min)", "Campo di variazione (max − min)"),
 "start.example.rpbd": ("RPBD", "RPBD", "RPBD", "RPBD", "RPBD", "RPBD", "RPBD"),
 "start.example.takeaway": (
     "Veränderung: {delta}. Eine niedrigere RPBD beschreibt eine geringere Spreizung im Verhältnis zum Median. Sie zeigt nicht, dass die Vergütung gerechter geworden ist.",
@@ -128,7 +128,7 @@ AP05 = {
     "Calculate the RPBD per comparison group and year: with base pay (BASE) or total pay (TOTAL), a dynamic or fixed cohort and the experimental quantile indicator. See how much of a change comes from the range and how much from the median.",
     "Izračunajte RPBD po usporednoj skupini i godini: s osnovnom plaćom (BASE) ili ukupnom plaćom (TOTAL), dinamičkom ili fiksnom kohortom i eksperimentalnim kvantilnim pokazateljem. Pogledajte koliki dio promjene potječe od raspona, a koliki od medijana.",
     "Calcule la RPBD por grupo de comparación y año: con salario base (BASE) o retribución total (TOTAL), cohorte dinámica o fija y el indicador experimental de cuantiles. Vea qué parte de un cambio procede del rango y qué parte de la mediana.",
-    "Bereken de RPBD per vergelijkingsgroep en jaar: met basissalaris (BASE) of totale beloning (TOTAL), een dynamisch of vast cohort en de experimentele kwantielindicator. Zie welk deel van een verandering uit de spreidingsbreedte en welk deel uit de mediaan komt.",
+    "Bereken de RPBD per vergelijkingsgroep en jaar: met basissalaris (BASE) of totale beloning (TOTAL), een dynamisch of vast cohort en de experimentele kwantielindicator. Zie welk deel van een verandering uit het bereik en welk deel uit de mediaan komt.",
     "Calculez la RPBD par groupe de comparaison et par année : sur le salaire de base (BASE) ou la rémunération totale (TOTAL), avec une cohorte dynamique ou fixe et l’indicateur expérimental par quantiles. Voyez quelle part d’une évolution provient de l’étendue et quelle part de la médiane.",
     "Calcolare la RPBD per gruppo di confronto e anno: con retribuzione base (BASE) o retribuzione totale (TOTAL), coorte dinamica o fissa e l’indicatore sperimentale per quantili. Vedere quanta parte di una variazione deriva dal campo di variazione e quanta dalla mediana."),
 "start.areas.simulate.t": ("Simulieren", "Simulate", "Simulirati", "Simular", "Simuleren", "Simuler", "Simulare"),

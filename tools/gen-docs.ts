@@ -10,7 +10,9 @@ import { GENERAL, QCTRL_RATIO, RULES, SMALL_N } from '../src/insight/rules';
 import { INSIGHT_RULES_VERSION } from '../src/insight/types';
 import { PROTECTED_INSIGHT_VERSION, PROTECTED_RULES, UNCONDITIONAL_NOTES } from '../src/protected/insight';
 import { PROMPT_VERSION } from '../src/protected/prompt';
+import type { GuideDoc } from '../src/ui/guideTypes';
 import { DICTS } from '../src/ui/translate';
+import { guideShape, parseGuide } from './guide-md';
 
 /** Formale Bedingung und Begründung je Regel (Δ = RPBD_B − RPBD_A; R Spannweite, M Median, Q RPBD_Q). */
 export const RULE_DOC: Readonly<Record<string, { readonly condition: string; readonly rationale: string }>> = {
@@ -237,11 +239,24 @@ export function licenseTextsTs(): string {
   return `/* Erzeugt mit \`tsx tools/gen-docs.ts\` aus node_modules und licenses/. Nicht von Hand ändern. */\n\nexport interface ShippedComponent {\n  readonly name: string;\n  readonly version: string;\n  readonly license: string;\n  readonly use: 'ui' | 'zip' | 'fontSerif' | 'fontSans';\n  readonly file: string;\n  readonly text: string;\n}\n\nexport const SHIPPED: readonly ShippedComponent[] = ${JSON.stringify(shipped, null, 2)};\n`;
 }
 
+/** Benutzerhandbuch (AP05 §7): docs/guide/USER_GUIDE.<lang>.md → src/ui/guideContent.ts; gleiche Gliederung in allen Sprachen. */
+export function guideContentTs(): string {
+  const docs: Record<string, GuideDoc> = {};
+  for (const lang of LANG_CODES) docs[lang] = parseGuide(readFileSync(`docs/guide/USER_GUIDE.${lang}.md`, 'utf8'), `USER_GUIDE.${lang}.md`);
+  const ref = guideShape(docs['en']!).join(' ');
+  for (const lang of LANG_CODES) {
+    const shape = guideShape(docs[lang]!).join(' ');
+    if (shape !== ref) throw new Error(`USER_GUIDE.${lang}.md: Gliederung weicht von Englisch ab:\n${shape}\n${ref}`);
+  }
+  return `/* Erzeugt mit \`tsx tools/gen-docs.ts\` aus docs/guide/USER_GUIDE.<lang>.md. Nicht von Hand ändern. */\nimport type { LangCode } from '../i18n/languages';\nimport type { GuideDoc } from './guideTypes';\n\nexport const GUIDE: Readonly<Record<LangCode, GuideDoc>> = ${JSON.stringify(docs)};\n`;
+}
+
 const files: readonly [string, () => string][] = [
   ['docs/INSIGHT_RULES.md', insightRulesMd],
   ['docs/PROTECTED_RULES.md', protectedRulesMd],
   ['docs/GLOSSARY.md', glossaryMd],
-  ['src/ui/licenseTexts.ts', licenseTextsTs]
+  ['src/ui/licenseTexts.ts', licenseTextsTs],
+  ['src/ui/guideContent.ts', guideContentTs]
 ];
 
 if (process.argv[1]?.endsWith('gen-docs.ts')) {

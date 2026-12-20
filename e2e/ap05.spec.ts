@@ -2,7 +2,9 @@
  * AP05: Startseite (Problem zuerst, synthetisches Beispiel aus der Engine), Marke und externe Verweise, Footer auf
  * allen Seiten, Lizenzen-Seite, Englisch als Standardsprache.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { APP_URL, clean, nav, noMissingKeys, open } from './helpers';
 
 const LANGS = ['en', 'de', 'hr', 'es', 'nl', 'fr', 'it'] as const;
@@ -112,4 +114,47 @@ test.describe('AP05 – Startseite, Marke, Footer', () => {
       clean(w);
     });
   }
+});
+
+test.describe('AP05 – Benutzerhandbuch in sieben Sprachen', () => {
+  test.use({ bypassCSP: true }); // nur zum Einspielen von axe-core
+  const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+  const axe = async (page: Page): Promise<unknown[]> => {
+    await page.addScriptTag({ content: axeSource });
+    return page.evaluate(async () => {
+      const r = await (window as unknown as { axe: { run(c: unknown, o: unknown): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+      return r.violations.map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));
+    });
+  };
+  for (const lang of LANGS) {
+    test(`${lang}: Handbuch ohne Daten offline erreichbar, Sprache der Oberfläche, 19 Abschnitte, Inhaltsverzeichnis, 390 px, axe ohne Befund`, async ({ page }) => {
+      const w = await open(page, lang);
+      await page.getByTestId('footer-guide').click();
+      await expect(page.locator('.page.guide')).toHaveAttribute('lang', lang);
+      await expect(page.locator('[data-testid="guide-body"] h2')).toHaveCount(19);
+      await noMissingKeys(page);
+      // Inhaltsverzeichnis: letzter Eintrag springt zum Abschnitt „Häufige Probleme“ und setzt den Fokus
+      await page.locator('.guide-toc a').last().click();
+      await expect(page.locator('#g-errors')).toBeFocused();
+      expect(await axe(page), `${lang} desktop`).toEqual([]);
+      await page.setViewportSize({ width: 390, height: 844 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      expect(await axe(page), `${lang} 390`).toEqual([]);
+      clean(w);
+    });
+  }
+  test('Handbuch auch mit geladenen Daten erreichbar (Kopfzeile), Druckansicht ohne Kopfzeile, Footer und Vertraulichkeitsleiste', async ({ page }) => {
+    const w = await open(page, 'en');
+    await page.getByTestId('start-demo').click();
+    await page.getByTestId('nav-guide').click();
+    await expect(page.locator('h1')).toHaveText('User guide');
+    await page.emulateMedia({ media: 'print' });
+    for (const sel of ['header.masthead', '[data-testid="footer"]', '.guide-toc', '[data-testid="guide-print"]', '.confidential']) {
+      const n = await page.locator(sel).count();
+      if (n) await expect(page.locator(sel).first()).toBeHidden();
+    }
+    await expect(page.locator('[data-testid="guide-body"]')).toBeVisible();
+    clean(w);
+  });
 });
