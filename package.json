@@ -1,6 +1,7 @@
 {
   "name": "rpbd-insight",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
+  "license": "UNLICENSED",
   "private": true,
   "description": "RPBD INSIGHT – lokale Analyse, Simulation und geschützte Berichte zur Relative Pay Band Development (AP04.1)",
   "type": "module",

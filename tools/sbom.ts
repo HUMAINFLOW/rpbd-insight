@@ -41,7 +41,7 @@ const bom = {
   specVersion: '1.5',
   version: 1,
   metadata: {
-    component: { type: 'application', name: 'RPBD INSIGHT', version: pkg.version, licenses: [{ license: { name: 'Proprietary – licence not yet decided by the owner (E-14)' } }] },
+    component: { type: 'application', name: 'RPBD INSIGHT', version: pkg.version, licenses: [{ license: { name: 'Proprietary – source code not published under an open-source licence, all rights reserved; application free to use (E-14)' } }] },
     supplier: { name: 'HUMAINFLOW Research Lab' },
     properties: [{ name: 'rpbd:source', value: 'package-lock.json (lockfileVersion 3)' }]
   },
@@ -65,7 +65,7 @@ const md = [
   '|---|---|---|---|',
   ...shipped.map((c) => `| ${c.name} | ${c.version} | ${c.licenses[0]?.license.id ?? '?'} | ${c.name === 'preact' ? 'Oberfläche' : c.name === 'fflate' ? 'ZIP für XLSX lesen und schreiben' : 'eine unveränderte Original-Schriftdatei (Variable Font, WOFF2) des Adobe-Pakets'} |`),
   '',
-  'Lizenztexte: `licenses/` und Seite „Third-party licenses“ in der Anwendung. Eigener Code: Lizenz noch nicht entschieden (E-14).',
+  'Lizenztexte: `licenses/` und Seite „Third-party licenses“ in der Anwendung. Eigener Code: nicht unter einer Open-Source-Lizenz veröffentlicht, alle Rechte vorbehalten; Nutzung der Anwendung kostenlos (E-14).',
   '',
   '## Entwicklungs- und Testwerkzeuge (nicht ausgeliefert), nach Lizenz',
   '',

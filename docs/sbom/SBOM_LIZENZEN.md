@@ -11,7 +11,7 @@ Erzeugt mit `npx tsx tools/sbom.ts` aus `package-lock.json` (115 Pakete). Maschi
 | source-sans | 3.52.0 | OFL-1.1 | eine unveränderte Original-Schriftdatei (Variable Font, WOFF2) des Adobe-Pakets |
 | source-serif | 4.5.1 | OFL-1.1 | eine unveränderte Original-Schriftdatei (Variable Font, WOFF2) des Adobe-Pakets |
 
-Lizenztexte: `licenses/` und Seite „Third-party licenses“ in der Anwendung. Eigener Code: Lizenz noch nicht entschieden (E-14).
+Lizenztexte: `licenses/` und Seite „Third-party licenses“ in der Anwendung. Eigener Code: nicht unter einer Open-Source-Lizenz veröffentlicht, alle Rechte vorbehalten; Nutzung der Anwendung kostenlos (E-14).
 
 ## Entwicklungs- und Testwerkzeuge (nicht ausgeliefert), nach Lizenz
 
