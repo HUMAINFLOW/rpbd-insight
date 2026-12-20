@@ -250,16 +250,49 @@ AP05 = {
     "Les outils de développement et de test (par ex. TypeScript, Vite, Vitest, Playwright) ne font pas partie de l’application. Ils figurent dans la nomenclature logicielle (SBOM) du paquet de revue.",
     "Gli strumenti di sviluppo e di test (ad es. TypeScript, Vite, Vitest, Playwright) non fanno parte dell’applicazione. Sono elencati nella distinta dei componenti software (SBOM) del pacchetto di revisione."),
 "licenses.own": (
-    "Für den eigenen Code von RPBD INSIGHT ist noch keine Lizenz festgelegt; die Entscheidung trifft der Projektverantwortliche. Die kostenlose Nutzung der Anwendung bedeutet nicht, dass ihr Quellcode unter einer offenen Lizenz steht.",
-    "No licence has yet been set for RPBD INSIGHT’s own code; the decision rests with the project owner. Free use of the application does not mean that its source code is under an open licence.",
-    "Za vlastiti kod aplikacije RPBD INSIGHT licencija još nije određena; odluku donosi voditelj projekta. Besplatno korištenje aplikacije ne znači da je njezin izvorni kod pod otvorenom licencijom.",
-    "Todavía no se ha fijado ninguna licencia para el código propio de RPBD INSIGHT; la decisión corresponde al responsable del proyecto. Que la aplicación sea gratuita no significa que su código fuente esté bajo una licencia abierta.",
-    "Voor de eigen code van RPBD INSIGHT is nog geen licentie vastgesteld; de beslissing ligt bij de projectverantwoordelijke. Gratis gebruik van de applicatie betekent niet dat de broncode onder een open licentie valt.",
-    "Aucune licence n’a encore été fixée pour le code propre de RPBD INSIGHT ; la décision appartient au responsable du projet. La gratuité de l’application ne signifie pas que son code source est sous licence libre.",
-    "Per il codice proprio di RPBD INSIGHT non è ancora stata stabilita alcuna licenza; la decisione spetta al responsabile del progetto. L’uso gratuito dell’applicazione non significa che il suo codice sorgente sia sotto una licenza aperta."),
+    "Der eigene Quellcode von RPBD INSIGHT wird nicht unter einer Open-Source-Lizenz veröffentlicht; alle Rechte bleiben vorbehalten. Die Anwendung ist kostenlos nutzbar.",
+    "RPBD INSIGHT’s own source code is not published under an open-source licence; all rights are reserved. The application is free to use.",
+    "Vlastiti izvorni kod aplikacije RPBD INSIGHT ne objavljuje se pod licencijom otvorenog koda; sva prava su pridržana. Aplikacija se može besplatno koristiti.",
+    "El código fuente propio de RPBD INSIGHT no se publica bajo una licencia de código abierto; todos los derechos están reservados. La aplicación es de uso gratuito.",
+    "De eigen broncode van RPBD INSIGHT wordt niet onder een opensourcelicentie gepubliceerd; alle rechten zijn voorbehouden. De applicatie is gratis te gebruiken.",
+    "Le code source propre de RPBD INSIGHT n’est pas publié sous une licence open source ; tous droits réservés. L’application est d’utilisation gratuite.",
+    "Il codice sorgente proprio di RPBD INSIGHT non è pubblicato con una licenza open source; tutti i diritti sono riservati. L’applicazione è utilizzabile gratuitamente."),
 "licenses.textOf": (
     "Lizenztext: {name}", "Licence text: {name}", "Tekst licencije: {name}", "Texto de la licencia: {name}",
     "Licentietekst: {name}", "Texte de la licence : {name}", "Testo della licenza: {name}"),
+"guide.dl.title": ("Downloads", "Downloads", "Preuzimanja", "Descargas", "Downloads", "Téléchargements", "Download"),
+"guide.dl.pdf": (
+    "Benutzerhandbuch als PDF", "User guide as PDF", "Korisnički priručnik kao PDF", "Guía del usuario en PDF",
+    "Gebruikershandleiding als pdf", "Guide d’utilisation en PDF", "Guida per l’utente in PDF"),
+"guide.dl.pdfOffline": (
+    "In der Offline-Fassung liegen die PDF-Dateien im Ordner guide neben RPBD_INSIGHT.html.",
+    "In the offline version, the PDF files are in the guide folder next to RPBD_INSIGHT.html.",
+    "U izvanmrežnoj verziji PDF datoteke nalaze se u mapi guide pokraj datoteke RPBD_INSIGHT.html.",
+    "En la versión sin conexión, los archivos PDF están en la carpeta guide junto a RPBD_INSIGHT.html.",
+    "In de offlineversie staan de pdf-bestanden in de map guide naast RPBD_INSIGHT.html.",
+    "Dans la version hors ligne, les fichiers PDF se trouvent dans le dossier guide à côté de RPBD_INSIGHT.html.",
+    "Nella versione offline i file PDF si trovano nella cartella guide accanto a RPBD_INSIGHT.html."),
+"guide.dl.offline": (
+    "Offline-Paket", "Offline package", "Izvanmrežni paket", "Paquete sin conexión", "Offlinepakket", "Paquet hors ligne",
+    "Pacchetto offline"),
+"guide.dl.offlineText": (
+    "Die vollständige Anwendung als eine HTML-Datei, dazu das Benutzerhandbuch als PDF in sieben Sprachen, synthetische Eingabevorlagen und die Lizenztexte. Funktioniert ohne Internetverbindung und ohne Installation.",
+    "The complete application as a single HTML file, plus the user guide as PDF in seven languages, synthetic input templates and the licence texts. Works without an internet connection and without installation.",
+    "Cijela aplikacija kao jedna HTML datoteka, uz korisnički priručnik kao PDF na sedam jezika, sintetičke predloške za unos i tekstove licencija. Radi bez internetske veze i bez instalacije.",
+    "La aplicación completa en un único archivo HTML, además de la guía del usuario en PDF en siete idiomas, plantillas de entrada sintéticas y los textos de licencia. Funciona sin conexión a internet y sin instalación.",
+    "De volledige applicatie als één HTML-bestand, plus de gebruikershandleiding als pdf in zeven talen, synthetische invoersjablonen en de licentieteksten. Werkt zonder internetverbinding en zonder installatie.",
+    "L’application complète sous forme d’un seul fichier HTML, avec le guide d’utilisation en PDF en sept langues, des modèles de saisie synthétiques et les textes de licence. Fonctionne sans connexion internet et sans installation.",
+    "L’applicazione completa come unico file HTML, insieme alla guida per l’utente in PDF in sette lingue, ai modelli di inserimento sintetici e ai testi delle licenze. Funziona senza connessione a internet e senza installazione."),
+"guide.dl.offlineHere": (
+    "Sie verwenden bereits die Offline-Fassung.", "You are already using the offline version.", "Već koristite izvanmrežnu verziju.",
+    "Ya está usando la versión sin conexión.", "U gebruikt al de offlineversie.", "Vous utilisez déjà la version hors ligne.",
+    "Si sta già usando la versione offline."),
+"guide.dl.offlineAction": (
+    "Offline-Paket herunterladen", "Download offline package", "Preuzmite izvanmrežni paket", "Descargar el paquete sin conexión",
+    "Offlinepakket downloaden", "Télécharger le paquet hors ligne", "Scaricare il pacchetto offline"),
+"guide.dl.sums": (
+    "SHA-256-Prüfsummen", "SHA-256 checksums", "SHA-256 kontrolni zbrojevi", "Sumas de comprobación SHA-256",
+    "SHA-256-controlesommen", "Sommes de contrôle SHA-256", "Checksum SHA-256"),
 }
 
 OVERRIDE = {

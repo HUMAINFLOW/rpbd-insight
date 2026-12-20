@@ -18,7 +18,8 @@
     "verify:e2e": "npm run build && playwright test",
     "docs": "tsx tools/gen-docs.ts",
     "build:guide": "tsx tools/build-guide-pdf.ts",
-    "serve-check": "tsx tools/serve-check.ts"
+    "serve-check": "tsx tools/serve-check.ts",
+    "release": "tsx tools/build-release.ts"
   },
   "dependencies": {
     "fflate": "0.8.3",

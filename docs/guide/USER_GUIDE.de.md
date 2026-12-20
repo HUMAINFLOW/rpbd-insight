@@ -73,7 +73,7 @@ Beispiel im Langformat (eine Zeile je Person, Gruppe und Jahr, synthetische Wert
 - Wählen Sie den ID-Modus, der zu Ihren Pseudonymen passt: **global eindeutig** (empfohlen; Überschneidungen zwischen Gruppen sind dann erkennbar) oder **je Gruppe eindeutig**.
 - Formatieren Sie ID-Zellen in Excel als Text, besonders bei führenden Nullen.
 - Verwenden Sie dieselbe Währung, denselben Jahresbezug und vergleichbare Vollzeitäquivalente. Das Werkzeug rechnet Teilzeit, unterjährige Beschäftigung oder Währungen nicht um.
-- Erfassen Sie nur die Daten, die Sie benötigen. Synthetische Eingabevorlagen (XLSX, CSV und Aggregatdaten) sind Teil des Release-Pakets.
+- Erfassen Sie nur die Daten, die Sie benötigen. Synthetische Eingabevorlagen (XLSX, CSV und Aggregatdaten) sind Teil des Offline-Pakets (Ordner `templates/`), das Sie oben auf dieser Seite herunterladen können.
 
 ## Import, manuelle Erfassung und Aggregatdaten {#import}
 
@@ -232,7 +232,7 @@ Der **AI Advisor** erstellt einen Textprompt für einen externen KI-Assistenten 
 
 Die gehostete Website und die Offline-Datei enthalten dieselbe Anwendung. Die Offline-Datei `RPBD_INSIGHT.html` funktioniert ohne Internetverbindung und ohne Installation; öffnen Sie sie in einem aktuellen Browser. Geprüfte Browser und bekannte Lücken stehen in den Release Notes.
 
-Dieses Benutzerhandbuch ist offline in der Anwendung und als PDF in sieben Sprachen im Release-Paket verfügbar (Ordner `guide/`). In der Anwendung erzeugt **Drucken oder als PDF speichern** auf dieser Seite ein PDF in der aktuellen Sprache.
+Dieses Benutzerhandbuch ist offline in der Anwendung verfügbar. Unter **Downloads** oben auf dieser Seite speichern Sie es als PDF in allen sieben Sprachen; die gehostete Fassung bietet dort auch das vollständige Offline-Paket mit SHA-256-Prüfsummen an. Im Offline-Paket liegen die PDFs im Ordner `guide/`. **Drucken oder als PDF speichern** erzeugt ein PDF in der aktuellen Sprache.
 
 ## Häufige Probleme {#errors}
 

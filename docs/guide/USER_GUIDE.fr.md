@@ -73,7 +73,7 @@ Exemple au format long (une ligne par personne, groupe et année, valeurs synth�
 - Choisissez le mode d’identifiant correspondant à vos pseudonymes : **unique pour tous les groupes** (recommandé ; les chevauchements entre groupes sont alors détectables) ou **unique par groupe**.
 - Dans Excel, mettez les cellules d’identifiant au format texte, en particulier en cas de zéros en tête.
 - Utilisez la même devise, la même base annuelle et des équivalents temps plein comparables. L’outil ne convertit ni le temps partiel, ni les années incomplètes, ni les devises.
-- Ne saisissez que les données nécessaires. Des modèles de saisie synthétiques (XLSX, CSV et données agrégées) font partie du paquet de la version.
+- Ne saisissez que les données nécessaires. Des modèles de saisie synthétiques (XLSX, CSV et données agrégées) font partie du paquet hors ligne (dossier `templates/`), que vous pouvez télécharger en haut de cette page.
 
 ## Import, saisie manuelle et données agrégées {#import}
 
@@ -232,7 +232,7 @@ L’**AI Advisor** crée un prompt textuel pour un assistant d’IA externe de v
 
 Le site web hébergé et le fichier hors ligne contiennent la même application. Le fichier hors ligne `RPBD_INSIGHT.html` fonctionne sans connexion internet et sans installation ; ouvrez-le dans un navigateur récent. Les navigateurs testés et les lacunes connues figurent dans les notes de version.
 
-Ce guide d’utilisation est disponible hors ligne dans l’application et en PDF en sept langues dans le paquet de la version (dossier `guide/`). Dans l’application, **Imprimer ou enregistrer en PDF** sur cette page crée un PDF dans la langue actuelle.
+Ce guide d’utilisation est disponible hors ligne dans l’application. Sous **Téléchargements**, en haut de cette page, vous pouvez l’enregistrer en PDF dans les sept langues ; la version hébergée y propose aussi le paquet hors ligne complet avec sommes de contrôle SHA-256. Dans le paquet hors ligne, les PDF se trouvent dans le dossier `guide/`. **Imprimer ou enregistrer en PDF** crée un PDF dans la langue actuelle.
 
 ## Problèmes fréquents {#errors}
 

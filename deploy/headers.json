@@ -1,5 +1,5 @@
 {
-  "_comment": "Empfohlene HTTP-Antwortkopfzeilen für die gehostete Fassung (AP05 §3). Quelle für docs/HOSTING.md und tools/serve-check.ts.",
+  "_comment": "Empfohlene HTTP-Antwortkopfzeilen für die gehostete Fassung (AP05 §3, 1.0.0). Quelle für docs/HOSTING.md und tools/serve-check.ts. 'downloads' gilt für /guide/*.pdf und /download/*.",
   "all": {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; media-src 'none'; frame-ancestors 'none'",
     "Strict-Transport-Security": "max-age=31536000",
@@ -10,6 +10,22 @@
     "Cross-Origin-Resource-Policy": "same-origin",
     "X-Frame-Options": "DENY"
   },
-  "html": { "Cache-Control": "no-cache" },
-  "assets": { "Cache-Control": "public, max-age=31536000, immutable" }
+  "html": {
+    "Cache-Control": "no-cache"
+  },
+  "assets": {
+    "Cache-Control": "public, max-age=31536000, immutable"
+  },
+  "downloads": {
+    "Cache-Control": "no-cache",
+    "Content-Disposition": "attachment"
+  },
+  "types": {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".pdf": "application/pdf",
+    ".zip": "application/zip",
+    ".txt": "text/plain; charset=utf-8"
+  }
 }

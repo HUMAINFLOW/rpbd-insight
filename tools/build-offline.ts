@@ -40,16 +40,21 @@ const COMMON = "default-src 'none'; connect-src 'none'; object-src 'none'; base-
 const cspOffline = `${COMMON}; script-src 'sha256-${sha(js)}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:`;
 const cspOnline = `${COMMON}; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:`;
 
-const head = (csp: string, extra: string): string => `<!doctype html>
+/**
+ * dist: Kennung der Auslieferungsform (vom UI gelesen: Offline-Datei bietet keinen Download des Offline-Pakets an).
+ * E-15 (1.0.0): Online-Fassung indexierbar (mit Beschreibung); die Offline-Datei bleibt `noindex`.
+ */
+const head = (csp: string, extra: string, dist: 'online' | 'offline'): string => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex">
+<meta name="rpbd-distribution" content="${dist}">
+${dist === 'offline' ? '<meta name="robots" content="noindex">' : '<meta name="description" content="RPBD INSIGHT – a free, browser-based research tool by HUMAINFLOW Research Lab to explore how salary ranges change over time and to simulate pay adjustments. All calculations run locally.">'}
 <title>RPBD INSIGHT</title>
-<!-- RPBD INSIGHT ${version}. Contains Preact (MIT, Copyright 2015-present Jason Miller), fflate (MIT, Copyright Arjun Barrett) and the typefaces Source Serif 4 and Source Sans 3 (SIL Open Font License 1.1). Licence texts: page “Third-party licenses” in the application, THIRD_PARTY_LICENSES.md and licenses/ in the package. -->
+<!-- RPBD INSIGHT ${version}. Contains Preact (MIT, Copyright 2015-present Jason Miller), fflate (MIT, Copyright Arjun Barrett) and the unmodified Adobe typefaces Source Serif 4 and Source Sans 3 (SIL Open Font License 1.1, Reserved Font Name ‘Source’). Licence texts: page “Third-party licenses” in the application, THIRD_PARTY_LICENSES.md and licenses/ in the package. -->
 ${extra}
 </head>`;
 const body = (script: string): string => `<body>
@@ -61,9 +66,9 @@ ${script}
 `;
 
 mkdirSync(OUT, { recursive: true });
-const offline = head(cspOffline, `<style>${css}</style>`) + '\n' + body(`<script type="module">${js}</script>`);
+const offline = head(cspOffline, `<style>${css}</style>`, 'offline') + '\n' + body(`<script type="module">${js}</script>`);
 writeFileSync(join(OUT, 'RPBD_INSIGHT.html'), offline);
-const online = head(cspOnline, `<link rel="stylesheet" href="./assets/${cssFile}">`) + '\n' + body(`<script type="module" src="./assets/${jsFile}"></script>`);
+const online = head(cspOnline, `<link rel="stylesheet" href="./assets/${cssFile}">`, 'online') + '\n' + body(`<script type="module" src="./assets/${jsFile}"></script>`);
 writeFileSync(join(DIST, 'index.html'), online);
 
 const fileSha = createHash('sha256').update(offline).digest('hex');

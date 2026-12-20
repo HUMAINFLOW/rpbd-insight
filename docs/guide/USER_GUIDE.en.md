@@ -73,7 +73,7 @@ Example in long format (one row per person, group and year, synthetic values):
 - Choose the ID mode that matches your pseudonyms: **unique across groups** (recommended; overlaps between groups can then be detected) or **unique per group**.
 - Format ID cells in Excel as text, especially with leading zeros.
 - Use the same currency, the same annual basis and comparable full-time equivalents. The tool does not convert part-time work, partial years or currencies.
-- Enter only the data you need. Synthetic input templates (XLSX, CSV and aggregate data) are part of the release package.
+- Enter only the data you need. Synthetic input templates (XLSX, CSV and aggregate data) are part of the offline package (folder `templates/`), which you can download at the top of this page.
 
 ## Import, manual entry and aggregate data {#import}
 
@@ -232,7 +232,7 @@ The **AI Advisor** creates a text prompt for an external AI assistant of your ch
 
 The hosted website and the offline file contain the same application. The offline file `RPBD_INSIGHT.html` works without an internet connection and without installation; open it in a current browser. Tested browsers and known gaps are listed in the release notes.
 
-This user guide is available offline in the application and as a PDF in seven languages in the release package (folder `guide/`). In the app, **Print or save as PDF** on this page creates a PDF of the current language.
+This user guide is available offline in the application. Under **Downloads** at the top of this page you can save it as a PDF in all seven languages; the hosted version also offers the complete offline package with SHA-256 checksums. In the offline package the PDFs are in the folder `guide/`. **Print or save as PDF** creates a PDF of the current language.
 
 ## Common problems {#errors}
 

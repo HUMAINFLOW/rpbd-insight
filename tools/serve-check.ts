@@ -8,11 +8,13 @@
 import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { extname, join, normalize } from 'node:path';
 
 const H = JSON.parse(readFileSync('deploy/headers.json', 'utf8')) as Record<string, Record<string, string>>;
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' };
-const ROOT = 'dist';
+const TYPES = H['types']!;
+/** 1.0.0: bevorzugt das Release-Webverzeichnis (mit PDFs und Offline-Paket), sonst dist/. */
+const ROOT = existsSync('release/site/index.html') ? 'release/site' : 'dist';
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
   let rel = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
@@ -23,7 +25,8 @@ const server = createServer((req, res) => {
     return res.end('not found');
   }
   const isHtml = extname(file) === '.html';
-  res.writeHead(200, { ...H['all'], ...(isHtml ? H['html'] : H['assets']), 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
+  const isDownload = /^(guide|download)[/\\]/.test(rel);
+  res.writeHead(200, { ...H['all'], ...(isHtml ? H['html'] : isDownload ? H['downloads'] : H['assets']), 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
   res.end(readFileSync(file));
 });
 
@@ -31,10 +34,10 @@ const server = createServer((req, res) => {
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   const port = (server.address() as { port: number }).port;
   const base = `http://127.0.0.1:${port}/`;
-  const log: string[] = [`Basis: ${base} (dist/, Kopfzeilen aus deploy/headers.json)`];
+  const log: string[] = [`Basis: ${base} (${ROOT}/, Kopfzeilen aus deploy/headers.json)`];
   const fail: string[] = [];
   const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] });
-  const ctx = await browser.newContext({ locale: 'de-DE' });
+  const ctx = await browser.newContext({ locale: 'de-DE', acceptDownloads: true });
   const page = await ctx.newPage();
   const requests: string[] = [];
   const errors: string[] = [];
@@ -57,11 +60,31 @@ const server = createServer((req, res) => {
   await page.waitForSelector('[data-testid="guide-body"]');
   await page.getByTestId('footer-licenses').click();
   if (requests.length !== initial) fail.push(`Anfragen nach dem Laden: ${requests.slice(initial).join(', ')}`);
+  await ctx.setOffline(false);
+  // 1.0.0: Downloads (nur auf Klick; dieselbe Herkunft; Inhalt = Datei im Webverzeichnis bzw. Prüfsummenliste)
+  if (ROOT === 'release/site') {
+    const sums = new Map(readFileSync(join(ROOT, 'download/SHA256SUMS.txt'), 'utf8').trim().split('\n').map((l) => [l.slice(66), l.slice(0, 64)] as const));
+    await page.getByTestId('nav-guide').click();
+    await page.getByTestId('guide-downloads').screenshot({ path: 'out/screenshots/r100_downloads_online.png' });
+    const ids = ['dl-pdf-en', 'dl-pdf-de', 'dl-pdf-hr', 'dl-pdf-es', 'dl-pdf-nl', 'dl-pdf-fr', 'dl-pdf-it', 'dl-offline', 'dl-sums'];
+    let ok = 0;
+    for (const id of ids) {
+      const href = (await page.getByTestId(id).getAttribute('href'))!;
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId(id).click()]);
+      const bytes = readFileSync((await dl.path())!);
+      const digest = createHash('sha256').update(bytes).digest('hex');
+      const expected = href === 'download/SHA256SUMS.txt' ? createHash('sha256').update(readFileSync(join(ROOT, href))).digest('hex') : sums.get(href);
+      if (digest !== expected) fail.push(`Download ${href}: Prüfsumme weicht ab`);
+      else ok++;
+    }
+    log.push(`Downloads (7 PDF, Offline-Paket, Prüfsummen): ${ok}/${ids.length} heruntergeladen und gegen download/SHA256SUMS.txt geprüft`);
+    if (page.url() !== base) fail.push(`Download verließ die Anwendung: ${page.url()}`);
+    if (ctx.pages().length !== 1) fail.push(`Download öffnete ${ctx.pages().length - 1} zusätzliche Tabs`);
+  }
   log.push(`Bedienung offline (Demo, Analyse, Freigabe, Handbuch, Lizenzen): ${requests.length - initial} weitere Anfragen`);
   const foreign = requests.filter((u) => !u.startsWith(base) && !/^(data|blob):/.test(u));
   if (foreign.length) fail.push(`fremde Hosts: ${foreign.join(', ')}`);
   if (errors.length) fail.push(`Konsolen-/CSP-Fehler: ${errors.join(' | ')}`);
-  await ctx.setOffline(false);
   // Rahmenverbot (frame-ancestors 'none' / X-Frame-Options DENY): Einbettung in fremde Seite wird blockiert
   const p2 = await ctx.newPage();
   await p2.setContent(`<iframe src="${base}" id="f" width="400" height="300"></iframe>`);

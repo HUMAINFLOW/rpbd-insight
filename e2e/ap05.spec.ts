@@ -35,7 +35,7 @@ test.describe('AP05 – Startseite, Marke, Footer', () => {
   test('Externe Verweise: nur feste Ziele, neuer Tab, noopener/noreferrer, kein Referrer, sichtbarer Hinweis für Screenreader', async ({ page }) => {
     const w = await open(page, 'en');
     const check = async (): Promise<string[]> => {
-      const links = await page.locator('a[target="_blank"]').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href')!, rel: a.getAttribute('rel'), rp: a.getAttribute('referrerpolicy'), sr: a.querySelector('.sr-only')?.textContent ?? '' })));
+      const links = await page.locator('a[target="_blank"]:not([download])').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href')!, rel: a.getAttribute('rel'), rp: a.getAttribute('referrerpolicy'), sr: a.querySelector('.sr-only')?.textContent ?? '' })));
       for (const l of links) {
         expect(EXTERNAL).toContain(l.href);
         expect(l.rel).toBe('noopener noreferrer external');
@@ -85,7 +85,7 @@ test.describe('AP05 – Startseite, Marke, Footer', () => {
     await page.getByTestId('footer-licenses').click();
     await expect(page.locator('h1')).toHaveText('Third-party licenses');
     for (const n of ['Preact', 'fflate', 'Source Serif 4', 'Source Sans 3']) await expect(page.locator('.licenses table')).toContainText(n);
-    await expect(page.getByTestId('licenses-own')).toContainText('does not mean that its source code is under an open licence');
+    await expect(page.getByTestId('licenses-own')).toContainText('not published under an open-source licence; all rights are reserved');
     await page.locator('details.license-text summary').first().click();
     await expect(page.locator('details.license-text pre').first()).toContainText('Permission is hereby granted');
     await page.getByTestId('footer-method').click();
@@ -155,6 +155,34 @@ test.describe('AP05 – Benutzerhandbuch in sieben Sprachen', () => {
       if (n) await expect(page.locator(sel).first()).toBeHidden();
     }
     await expect(page.locator('[data-testid="guide-body"]')).toBeVisible();
+    clean(w);
+  });
+});
+
+test.describe('1.0.0 – Downloads im Benutzerhandbuch', () => {
+  test('Offline-Datei: sieben PDF-Verweise auf guide/, aktuelle Sprache markiert, kein Offline-Paket, Hinweis; nicht im Druck', async ({ page }) => {
+    const w = await open(page, 'de');
+    await page.getByTestId('footer-guide').click();
+    const box = page.getByTestId('guide-downloads');
+    await expect(box.locator('h2')).toHaveText('Downloads');
+    for (const [lang, code] of [['en', 'EN'], ['de', 'DE'], ['hr', 'HR'], ['es', 'ES'], ['nl', 'NL'], ['fr', 'FR'], ['it', 'IT']] as const) {
+      const a = page.getByTestId(`dl-pdf-${lang}`);
+      await expect(a).toHaveAttribute('href', `guide/RPBD_INSIGHT_User_Guide_${code}.pdf`);
+      await expect(a).toHaveAttribute('download', `RPBD_INSIGHT_User_Guide_${code}.pdf`);
+      await expect(a).toHaveAttribute('target', '_blank');
+      await expect(a).toHaveAttribute('rel', 'noopener');
+    }
+    await expect(page.getByTestId('dl-pdf-de')).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByTestId('dl-offline')).toHaveCount(0);
+    await expect(page.getByTestId('dl-offline-note')).toHaveText('Sie verwenden bereits die Offline-Fassung.');
+    await page.emulateMedia({ media: 'print' });
+    await expect(box).toBeHidden();
+    clean(w);
+  });
+  test('Offline-Datei ist als solche gekennzeichnet und nicht indexierbar', async ({ page }) => {
+    const w = await open(page, 'en');
+    await expect(page.locator('meta[name="rpbd-distribution"]')).toHaveAttribute('content', 'offline');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     clean(w);
   });
 });

@@ -73,7 +73,7 @@ Esempio in formato lungo (una riga per persona, gruppo e anno, valori sintetici)
 - Scegliere la modalità ID adatta ai propri pseudonimi: **univoco in tutti i gruppi** (consigliato; così le sovrapposizioni tra gruppi sono rilevabili) oppure **univoco per gruppo**.
 - In Excel formattare come testo le celle con gli ID, soprattutto in presenza di zeri iniziali.
 - Usare la stessa valuta, la stessa base annua ed equivalenti a tempo pieno comparabili. Lo strumento non converte tempo parziale, anni incompleti o valute.
-- Inserire solo i dati necessari. I modelli di inserimento sintetici (XLSX, CSV e dati aggregati) fanno parte del pacchetto di rilascio.
+- Inserire solo i dati necessari. I modelli di inserimento sintetici (XLSX, CSV e dati aggregati) fanno parte del pacchetto offline (cartella `templates/`), scaricabile in cima a questa pagina.
 
 ## Importazione, inserimento manuale e dati aggregati {#import}
 
@@ -232,7 +232,7 @@ L’**AI Advisor** crea un prompt testuale per un assistente di IA esterno a sce
 
 Il sito web ospitato e il file offline contengono la stessa applicazione. Il file offline `RPBD_INSIGHT.html` funziona senza connessione a internet e senza installazione; aprirlo in un browser aggiornato. I browser testati e le lacune note sono elencati nelle note di rilascio.
 
-Questa guida per l’utente è disponibile offline nell’applicazione e in PDF in sette lingue nel pacchetto di rilascio (cartella `guide/`). Nell’applicazione, **Stampa o salva come PDF** in questa pagina crea un PDF nella lingua corrente.
+Questa guida per l’utente è disponibile offline nell’applicazione. In **Download**, in cima a questa pagina, si può salvarla in PDF in tutte e sette le lingue; la versione ospitata offre lì anche il pacchetto offline completo con checksum SHA-256. Nel pacchetto offline i PDF si trovano nella cartella `guide/`. **Stampa o salva come PDF** crea un PDF nella lingua corrente.
 
 ## Problemi frequenti {#errors}
 

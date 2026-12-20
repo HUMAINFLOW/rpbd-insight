@@ -73,7 +73,7 @@ Voorbeeld in lang formaat (één rij per persoon, groep en jaar, synthetische wa
 - Kies de ID-modus die bij uw pseudoniemen past: **uniek over alle groepen** (aanbevolen; overlappingen tussen groepen zijn dan herkenbaar) of **uniek per groep**.
 - Maak ID-cellen in Excel op als tekst, vooral bij voorloopnullen.
 - Gebruik dezelfde valuta, dezelfde jaarbasis en vergelijkbare voltijdequivalenten. De tool rekent deeltijd, gedeeltelijke jaren of valuta niet om.
-- Voer alleen de gegevens in die u nodig hebt. Synthetische invoersjablonen (XLSX, CSV en geaggregeerde gegevens) maken deel uit van het releasepakket.
+- Voer alleen de gegevens in die u nodig hebt. Synthetische invoersjablonen (XLSX, CSV en geaggregeerde gegevens) maken deel uit van het offlinepakket (map `templates/`), dat u bovenaan deze pagina kunt downloaden.
 
 ## Importeren, handmatig invoeren en geaggregeerde gegevens {#import}
 
@@ -232,7 +232,7 @@ De **AI Advisor** maakt een tekstprompt voor een externe AI-assistent naar keuze
 
 De gehoste website en het offlinebestand bevatten dezelfde applicatie. Het offlinebestand `RPBD_INSIGHT.html` werkt zonder internetverbinding en zonder installatie; open het in een actuele browser. Geteste browsers en bekende lacunes staan in de releasenotes.
 
-Deze gebruikershandleiding is offline beschikbaar in de applicatie en als pdf in zeven talen in het releasepakket (map `guide/`). In de applicatie maakt **Afdrukken of als pdf opslaan** op deze pagina een pdf in de huidige taal.
+Deze gebruikershandleiding is offline beschikbaar in de applicatie. Onder **Downloads** bovenaan deze pagina slaat u haar op als pdf in alle zeven talen; de gehoste versie biedt daar ook het volledige offlinepakket met SHA-256-controlesommen aan. In het offlinepakket staan de pdf’s in de map `guide/`. **Afdrukken of als pdf opslaan** maakt een pdf in de huidige taal.
 
 ## Veelvoorkomende problemen {#errors}
 

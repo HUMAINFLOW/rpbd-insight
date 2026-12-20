@@ -73,7 +73,7 @@ Ejemplo en formato largo (una fila por persona, grupo y año, valores sintético
 - Elija el modo de ID que corresponda a sus seudónimos: **único en todos los grupos** (recomendado; así se detectan solapamientos entre grupos) o **único por grupo**.
 - En Excel, dé formato de texto a las celdas de ID, sobre todo si hay ceros a la izquierda.
 - Utilice la misma moneda, la misma base anual y equivalentes a jornada completa comparables. La herramienta no convierte jornadas parciales, años incompletos ni monedas.
-- Introduzca solo los datos que necesite. Las plantillas de entrada sintéticas (XLSX, CSV y datos agregados) forman parte del paquete de la versión.
+- Introduzca solo los datos que necesite. Las plantillas de entrada sintéticas (XLSX, CSV y datos agregados) forman parte del paquete sin conexión (carpeta `templates/`), que puede descargar en la parte superior de esta página.
 
 ## Importación, introducción manual y datos agregados {#import}
 
@@ -232,7 +232,7 @@ El **AI Advisor** crea un prompt de texto para un asistente de IA externo de su 
 
 El sitio web alojado y el archivo sin conexión contienen la misma aplicación. El archivo sin conexión `RPBD_INSIGHT.html` funciona sin conexión a internet y sin instalación; ábralo en un navegador actual. Los navegadores probados y las lagunas conocidas figuran en las notas de la versión.
 
-Esta guía del usuario está disponible sin conexión en la aplicación y en PDF en siete idiomas en el paquete de la versión (carpeta `guide/`). En la aplicación, **Imprimir o guardar como PDF** en esta página genera un PDF en el idioma actual.
+Esta guía del usuario está disponible sin conexión en la aplicación. En **Descargas**, en la parte superior de esta página, puede guardarla en PDF en los siete idiomas; la versión alojada ofrece allí también el paquete sin conexión completo con sumas de comprobación SHA-256. En el paquete sin conexión, los PDF están en la carpeta `guide/`. **Imprimir o guardar como PDF** genera un PDF en el idioma actual.
 
 ## Problemas frecuentes {#errors}
 

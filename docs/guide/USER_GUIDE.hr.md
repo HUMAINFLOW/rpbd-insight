@@ -73,7 +73,7 @@ Primjer u dugom formatu (jedan redak po osobi, skupini i godini, sintetičke vri
 - Odaberite način identifikacije koji odgovara Vašim pseudonimima: **jedinstven za sve skupine** (preporučeno; tada se mogu otkriti preklapanja među skupinama) ili **jedinstven po skupini**.
 - U Excelu oblikujte ćelije s ID-om kao tekst, osobito kod vodećih nula.
 - Koristite istu valutu, istu godišnju osnovicu i usporedive ekvivalente punog radnog vremena. Alat ne preračunava rad u nepunom radnom vremenu, dijelove godine ni valute.
-- Unesite samo podatke koji su Vam potrebni. Sintetički predlošci za unos (XLSX, CSV i agregirani podaci) dio su paketa izdanja.
+- Unesite samo podatke koji su Vam potrebni. Sintetički predlošci za unos (XLSX, CSV i agregirani podaci) dio su izvanmrežnog paketa (mapa `templates/`) koji možete preuzeti na vrhu ove stranice.
 
 ## Uvoz, ručni unos i agregirani podaci {#import}
 
@@ -232,7 +232,7 @@ Svaka datoteka navodi je li zaštićena ili povjerljiva. O dijeljenju odlučuje 
 
 Hostirana web-stranica i izvanmrežna datoteka sadrže istu aplikaciju. Izvanmrežna datoteka `RPBD_INSIGHT.html` radi bez internetske veze i bez instalacije; otvorite je u ažurnom pregledniku. Provjereni preglednici i poznate praznine navedeni su u bilješkama o izdanju.
 
-Ovaj korisnički priručnik dostupan je izvan mreže u aplikaciji i kao PDF na sedam jezika u paketu izdanja (mapa `guide/`). U aplikaciji **Ispis ili spremanje kao PDF** na ovoj stranici izrađuje PDF na trenutačnom jeziku.
+Ovaj korisnički priručnik dostupan je izvan mreže u aplikaciji. U odjeljku **Preuzimanja** na vrhu ove stranice možete ga spremiti kao PDF na svih sedam jezika; hostirana verzija ondje nudi i cijeli izvanmrežni paket sa SHA-256 kontrolnim zbrojevima. U izvanmrežnom paketu PDF datoteke nalaze se u mapi `guide/`. **Ispis ili spremanje kao PDF** izrađuje PDF na trenutačnom jeziku.
 
 ## Česti problemi {#errors}
 
