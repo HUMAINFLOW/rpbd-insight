@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+message: >-
+  If you use RPBD INSIGHT in your research, please cite the software as below
+  and the method publication given under "references".
+type: software
+title: RPBD INSIGHT
+abstract: >-
+  RPBD INSIGHT is a browser-based research tool for analysing and simulating
+  Relative Pay Band Development (RPBD), the relative spread of pay within
+  comparison groups over time. It implements the published RPBD method with
+  exact rational arithmetic, adds fixed cohorts, an aggregate mode, scenario
+  simulation, rule-based interpretation and privacy-protected outputs, and
+  runs entirely client-side without network requests.
+authors:
+  - family-names: Logara
+    given-names: Tomislav
+    affiliation: HUMAINFLOW Research Lab, Germany
+    orcid: "https://orcid.org/0009-0003-2595-8012"
+version: 1.0.1
+license: MIT
+url: "https://rpbd.humainflow.com/"
+repository-code: "https://github.com/humainflow/rpbd-insight"
+keywords:
+  - compensation
+  - pay structure
+  - pay band
+  - pay dispersion
+  - RPBD
+  - human resources
+  - research software
+  - privacy
+references:
+  - type: article
+    authors:
+      - family-names: Logara
+        given-names: Tomislav
+    title: >-
+      Relative Pay Band Development as a Governance Instrument for
+      Analyzing Compensation Equity Dynamics
+    journal: >-
+      International Journal of Progressive Research in Engineering
+      Management and Science
+    year: 2026
+    volume: 6
+    issue: 1
+    start: 126
+    end: 138
+    doi: 10.58257/IJPREMS50931

@@ -1,80 +1,135 @@
-# RPBD INSIGHT 1.0.0 – Public Research Release
+# RPBD INSIGHT
 
-Kostenlos zugängliches Forschungsinstrument des HUMAINFLOW Research Lab. Funktional eingefroren (N10). Der eigene Quellcode ist nicht unter einer Open-Source-Lizenz veröffentlicht; alle Rechte vorbehalten (E-14). Veröffentlichung erst nach abschließender Freigabe und Prüfung der Hostingumgebung.
+RPBD INSIGHT is a browser-based research tool for analysing how the spread of pay within comparable groups of employees develops over time. It implements the method *Relative Pay Band Development* (RPBD) published by Logara (2026) and adds clearly labelled extensions for fixed cohorts, scenario simulation, rule-based interpretation and privacy-protected reporting. All calculations run locally in the browser; the application makes no network requests after it has loaded.
 
-Lokales Analysewerkzeug für die Methode *Relative Pay Band Development* (Logara 2026, doi:10.58257/IJPREMS50931), HUMAINFLOW Research Lab. Diese Version enthält:
+RPBD INSIGHT is a free research instrument of HUMAINFLOW Research Lab.
 
-- die geprüfte Engine aus AP01/AP01.1
-- die **vertrauliche Analystenoberfläche** in sieben Sprachen (Englisch als Standard, Deutsch, Hrvatski, Español, Nederlands, Français, Italiano): Start, Übersicht, Daten, Analyse, Simulation, Methode, Einstellungen
-- **RPBD SIMULATE** (AP03): hypothetische Szenarien auf einem unveränderten Ist-Jahr, Speichern in der Projektdatei
-- **RPBD GUIDE** (AP03.1, AP04): 32 Hilfethemen mit kontextbezogenen Hilfeschaltflächen, Rechenbeispielen aus der Engine und einem Verzeichnis auf der Methodenseite
-- **RPBD INSIGHT** (AP03.1, F-13/F-14 in AP04): regelbasierte, deterministische und lokale Interpretation der Ergebnisse in Analyse und Simulation (Regelwerk RPBD-INSIGHT-RULES-2, `docs/INSIGHT_RULES.md`)
-- **Freigabe** (AP04, F-21a in AP05): zentraler Privacy-Filter PRIV-FILTER-3 nach Policy v1.4 (`docs/DATA_PRIVACY_POLICY_v1_4.md`) mit geprüftem Freigabeprotokoll in der Projektdatei (Format 4, Prüfsumme; AP04.1)
-- **Kommunikationsansicht** (AP04): nur freigegebene, gerundete Werte, neutrale Gruppencodes, eigene Interpretation (RPBD-INSIGHT-PROTECTED-1, `docs/PROTECTED_RULES.md`); sichtbar getrennt von der vertraulichen Analystenansicht – keine Rollen- oder Zugriffsgrenze
-- **RPBD REPORTS** (AP04): geschützter Bericht mit lokaler Vorschau als Druck-HTML, PDF über den Browserdruck, PNG, CSV und XLSX; getrennt davon vertraulicher Analystenbericht und Rohdatenexport (nur nach Opt-in)
-- **AI Advisor Stufe 1** (AP04): KI-Prompt lokal erzeugen, vollständig anzeigen, nur auf Klick kopieren – ohne Verbindung zu einem KI-Dienst
-- ein mehrsprachiges Fachglossar (`docs/GLOSSARY.md`)
-- **1.0.0:** Downloads im Benutzerhandbuch (PDF in sieben Sprachen, Offline-Paket mit Prüfsummen), unveränderte Adobe-Originalschriften (E-18), reproduzierbare Release-Pakete (`npm run release`)
-- **AP05:** neue Startseite (Problem zuerst, synthetisches Beispiel aus der Engine), Footer auf allen Seiten mit Impressum, Datenschutz, Benutzerhandbuch, Methodik und Lizenzen; Marke „HUMAINFLOW Research Lab“ mit Verweis; **Benutzerhandbuch** in sieben Sprachen in der App und als PDF; Seite „Third-party licenses“; Korrektur F-21a (PRIV-FILTER-3, Policy v1.4)
+- Project website: https://rpbd.humainflow.com/ (planned address of the hosted application; see [Status](#status))
+- Institution: https://www.humainflow.com/
+- Method publication: Logara, T. (2026). Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics. *International Journal of Progressive Research in Engineering Management and Science (IJPREMS)*, 6(1), 126–138. https://doi.org/10.58257/IJPREMS50931
+- Source repository: https://github.com/humainflow/rpbd-insight (provisional address; the repository has not been set up yet)
 
-Nicht enthalten:
+## What the software does
 
-- Live-KI-Anbindung, BYOAI und jede Speicherung von Schlüsseln (AP04b)
-- jede Veröffentlichung (Freigabe nur durch den Projektverantwortlichen; Checkliste `docs/RELEASE_SIGNOFF_CHECKLIST.md`, Hosting `docs/HOSTING.md`)
+For a comparison group *g* and a year *t*, the published method defines
 
-Alle Demodaten sind synthetisch. Die Übersetzungen HR, ES, NL, FR und IT sind vollständig und automatisch geprüft; eine fachsprachliche Prüfung durch Muttersprachler steht vor einer Veröffentlichung aus.
+```
+RPBD(g, t)  = (max − min) / median      of the pay values in the group
+ΔRPBD(g, t) = RPBD(g, t) − RPBD(g, t−1)
+```
 
-## Vorschau ohne Installation
+A negative change is read as convergence, a positive change as divergence. RPBD is a monitoring and early-warning signal for pay structures. It is not a measure of fairness, discrimination, the gender pay gap or legal compliance.
 
-`dist-offline/RPBD_INSIGHT.html` (im Release als `RPBD_INSIGHT_1.0.0.html` und im Offline-Paket) per Doppelklick im Browser öffnen:
+RPBD INSIGHT turns this definition into a reproducible analysis workflow:
 
-- eine einzige Datei, ohne Server und ohne Internet
-- Netzwerkzugriffe sind per Content-Security-Policy ausgeschlossen
-- geprüft mit Chromium und Google Chrome for Testing 158; Firefox, Safari und Edge sind nicht geprüft (Release Notes)
+| Area | Content | Version identifier |
+|---|---|---|
+| Core method | RPBD, year-on-year Δ, interval Δ and average per year, classification with a tolerance ε (ε = 0 reproduces the paper) | `RPBD-ORIGINAL-1` |
+| Fixed cohort | the same people in every year of an interval, with coverage against the dynamic group | `COHORT-1` |
+| Control indicator (experimental) | (P90 − P10) / median, only for n ≥ 10 | `RPBD-Q10-Q90-EXP-1` |
+| Aggregate mode | analysis from n, min, max, median (and optionally mean) per group and year, with exact consistency checks | `RPBD-AGGREGATE-1` |
+| Simulation | hypothetical percentage or absolute adjustments and hypothetical hires on an unchanged base year | `RPBD-SIM-1` |
+| Interpretation | deterministic, rule-based text in four parts (observation, arithmetic relation, possible explanation, limitation) | `RPBD-INSIGHT-RULES-2` |
+| Protected outputs | rounded values released through a central privacy filter with reconstruction protection and a release ledger | `PRIV-POLICY-1.4`, `PRIV-FILTER-3`, `RPBD-INSIGHT-PROTECTED-1` |
+| Prompt generator | a locally generated text prompt containing only released values; it is copied by the user and never sent by the application | `RPBD-PROMPT-1` |
 
-## Bauen und prüfen
+All amounts are handled as integer cents and all ratios as exact fractions (BigInt); floating point is used only for display and chart geometry. Classification therefore never depends on rounding artefacts.
+
+The user interface is available in English, German, Croatian, Spanish, Dutch, French and Italian, and includes a user guide in all seven languages (also as PDF). The method extensions are product proposals and are not empirically validated; see [docs/method.md](docs/method.md).
+
+## Privacy model
+
+- Data stay in the browser's memory. Nothing is stored in cookies, localStorage, IndexedDB or a Service Worker; Web Storage is used only for the language preference.
+- A strict Content Security Policy (`connect-src 'none'`) blocks network requests after loading. The application contains no telemetry, analytics, CDN resources or connections to AI services.
+- Project files are saved and opened only on explicit user action.
+- Outputs intended for communication are produced only from the result of the privacy filter. The filter is a product safeguard. It is not a guarantee of anonymity and not a legal assessment.
+
+Details: [docs/privacy.md](docs/privacy.md).
+
+## Using the application
+
+- **Offline:** download `RPBD_INSIGHT_<version>_offline.zip`, unpack it and open `RPBD_INSIGHT.html` in a current browser. No installation and no internet connection are needed.
+- **Online:** the static web package can be served by any web server; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Input data:** synthetic input templates are in [templates/](templates/). The application also contains a synthetic demo data set.
+
+Tested browsers: Chromium and Google Chrome for Testing 158 on Linux. Firefox, Safari, Edge, real mobile devices, screen readers, Excel, Google Sheets and Numbers have not been tested.
+
+## Building from source
+
+Requirements: Node.js 22 (see `.nvmrc`), npm, Python 3.9 or later (standard library only).
 
 ```bash
 npm ci
-npm run verify       # Typprüfung, Unit-Tests mit Abdeckung, Gegenprüfungen (Python), Doku-Gleichstand, Build
-npx playwright install chromium   # einmalig, falls kein Chromium für Playwright vorhanden ist
-npm run e2e          # 109 E2E-Tests gegen die gebaute Offline-Datei (Chromium; PW_CHANNEL=chrome für Google Chrome)
-npm run build:guide  # Benutzerhandbuch als PDF je Sprache nach dist-guide/ (nach npm run build; reproduzierbar)
-npm run release      # Release-Pakete nach release/ (site/, Web- und Offline-ZIP, SHA256SUMS; reproduzierbar)
-npm run serve-check  # release/site/ (sonst dist/) lokal über HTTP mit deploy/headers.json prüfen, inkl. Downloads
-npx tsx tools/offline-check.ts    # Offline-Paket entpacken und über file:// prüfen
-npx tsx tools/make-templates.ts   # synthetische Eingabevorlagen nach templates/
-npx tsx tools/sbom.ts             # SBOM (CycloneDX 1.5) und Lizenzübersicht nach docs/sbom/
-npm run docs         # erzeugt docs/INSIGHT_RULES.md, docs/PROTECTED_RULES.md, docs/GLOSSARY.md, src/ui/licenseTexts.ts und src/ui/guideContent.ts (Handbuch aus docs/guide/)
-python3 tools/i18n_source.py   # erzeugt die Sprachkataloge (DE/EN aus der Quelle, HR/ES/NL/FR/IT aus tools/i18n/*.tsv, tools/i18n_ap04*.py und tools/i18n_ap05.py) mit Prüfung
+npm run verify                 # type checks, unit tests with coverage, Python cross-checks, generated-file checks, build
+npx playwright install chromium
+npm run e2e                    # end-to-end tests against the built offline file
+npm run build:guide            # user guide PDFs (after npm run build)
+npm run release                # deterministic release packages in release/
 ```
 
-Voraussetzungen: Node 22 (`.nvmrc`), Python ≥ 3.9 (nur Standardbibliothek) für Gegenprüfungen und Kataloggenerator.
+The full build and test procedure, including how to check reproducibility, is described in [docs/building.md](docs/building.md) and [docs/testing.md](docs/testing.md).
 
-## Aufbau
+## Repository layout
 
-| Pfad | Inhalt |
+| Path | Content |
 |---|---|
-| `src/math/` | exakte rationale Arithmetik (BigInt) |
-| `src/math/sha256.ts`, `src/math/dict.ts` | SHA-256 für Fingerabdrücke, Freigabekennungen und Protokollprüfsumme; Wörterbücher ohne Prototyp für Gruppenschlüssel (F-18) |
-| `src/domain/` | Datenmodell, Methodenversionen, reason codes, Importcodes, Projekt- und Protokollgrenzen (`limits.ts`), Projektvalidierung |
-| `src/engine/` | RPBD, Δ, Intervall-Δ, Klassifikation, feste Kohorte, Quantilindikator (experimentell), Aggregatmodus |
-| `src/simulate/` | Simulationsschicht RPBD-SIM-1, Kennungen im zulässigen Format (`ids.ts`, F-12) |
-| `src/insight/` | Interpretationsschicht RPBD-INSIGHT-RULES-2: Faktenmodell, Regeln, Gate, Privacy-Grenze (hängt nur von `math` ab) |
-| `src/import/` | CSV, ZIP-/XML-/XLSX-Datenleser, Zellinterpretation, Validierung, Vorschau und atomarer Commit |
-| `src/app/` | Arbeitsbereich (nur RAM), Demodaten in sieben Sprachen, Projektdatei (Version 4; 1 bis 3 lesbar), Freigabe (`release.ts`, `privacyInput.ts`), vertraulicher Analystenbericht (`analystReport.ts`), Szenarien, lokalisierte Zahleneingabe (`numberInput.ts`), Faktenadapter für die Interpretation (`insightFacts.ts`), Guide-Rechenbeispiele (`guideExamples.ts`) |
-| `src/ui/` | Preact-Oberfläche, eigene SVG-Diagramme, exakte lokalisierte Formatierung, Guide (`help/topics.ts`), Interpretationsfläche (`components/InsightPanel.tsx`), Berichte (`screens/Reports.tsx`), AI Advisor (`screens/Advisor.tsx`), geschützte Ansicht (`protected/`) |
-| `src/privacy/` | Privacy-Filter PRIV-FILTER-3 (`filter.ts`, einziger Erzeuger von `PrivacySafeResult`), Freigabeprotokoll mit strenger Prüfung (`ledger.ts`), Ableitungsgraph (`graph.ts`), Typen |
-| `src/export/` | Dokumentmodell (`doc.ts`), SVG (`svg.ts`), Druck-HTML (`html.ts`), CSV/XLSX mit Schutz gegen Formelinjektion (`table.ts`) |
-| `src/protected/` | geschützte Interpretation, Diagramme, Bericht und KI-Prompt – nur aus `PrivacySafeResult` (Architekturtest) |
-| `src/i18n/` | Sprachregister und Formatprofile, Kataloge für sieben Sprachen (UI und Codes), Prompt-Kataloge DE/EN, Glossar |
-| `tests/` | Golden-Master, Unit-, Sicherheits-, Eigenschafts-, Architektur-, Leistungs-, Regressions-, Interpretations-, Guide-, Privacy- und Ausgabetests |
-| `e2e/` | Playwright-Tests: Kernabläufe, Netzwerk und Speicher, Responsivität, Barrierefreiheit (axe-core), sieben Sprachen, Leistung |
-| `reference/` | unabhängige Python-Referenz (AP00) und Vergleichsskript (unverändert) |
-| `tools/` | Offline-Build, Handbuch-PDF, Hosting-Prüfung, Vorlagen, SBOM, Ergebnis-Export, Gegenprüfungen (Simulation, Interpretation, Privacy-Filter), Kataloggenerator, Doku-Generator mit Handbuch-Parser, Reproduktionsskripte (F-01–F-21a) |
-| `licenses/` | Lizenztexte der ausgelieferten Drittkomponenten |
-| `docs/` | Nachträge N1–N9, Berichte AP01–AP05, Due-Diligence-Spezifikation v1.0, METHOD, TESTING, INSIGHT_RULES, PROTECTED_RULES, GLOSSARY, ADR-0001–0006, Privacy-Policy v1.4, Hosting, Audit, Release Notes, Freigabe-Checkliste, Vorlagen für Entscheidungen und Datenschutz-Ergänzung |
-| `docs/guide/` | Benutzerhandbuch, Quelle je Sprache (Markdown-Teilmenge) |
-| `docs/sbom/` | SBOM (CycloneDX 1.5) und Lizenzübersicht |
-| `templates/` | synthetische Eingabevorlagen (XLSX, CSV, Aggregat-Sammelblatt) |
-| `deploy/` | empfohlene HTTP-Kopfzeilen (`headers.json`) |
+| `src/math/` | exact rational arithmetic, SHA-256 |
+| `src/domain/` | data model, method versions, reason codes, limits, project validation |
+| `src/engine/` | RPBD, Δ, classification, fixed cohort, quantile indicator, aggregate mode |
+| `src/simulate/` | scenario simulation |
+| `src/insight/` | rule-based interpretation of analyst results |
+| `src/privacy/` | privacy filter, release ledger, derivation graph |
+| `src/protected/` | protected interpretation, charts, report and prompt (input: filter result only) |
+| `src/import/` | CSV and XLSX readers, validation, preview and atomic commit |
+| `src/export/` | document model, SVG, print HTML, CSV and XLSX writers |
+| `src/app/`, `src/ui/` | application state and Preact user interface |
+| `src/i18n/` | language catalogues for seven languages, glossary |
+| `tests/`, `e2e/` | Vitest unit, property, architecture, security and regression tests; Playwright end-to-end tests |
+| `reference/` | independent Python reference implementation and expected values |
+| `tools/` | build, release, cross-check, documentation and catalogue generators |
+| `docs/` | method, architecture, privacy, testing, deployment and translation documentation; user guide sources; SBOM |
+| `paper/` | draft of a software paper (not submitted) |
+
+## Documentation
+
+- [docs/method.md](docs/method.md) – published method and its operationalisation
+- [docs/architecture.md](docs/architecture.md) – module structure and design rules
+- [docs/privacy.md](docs/privacy.md) – privacy and security architecture
+- [docs/testing.md](docs/testing.md) – test strategy and how to run the tests
+- [docs/building.md](docs/building.md) – reproducible build
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) – hosting the static web package
+- [docs/translations.md](docs/translations.md) – languages and translation status
+- [docs/AI_ASSISTED_DEVELOPMENT.md](docs/AI_ASSISTED_DEVELOPMENT.md) – use of AI tools and human validation
+- [docs/PUBLIC_HISTORY.md](docs/PUBLIC_HISTORY.md) – how the public history was prepared
+- [docs/README.md](docs/README.md) – index of all documents, including generated rule documentation and German-language design records
+
+## Status
+
+Version 1.0.1 is the first version prepared for publication as open-source software. It contains no functional or methodological changes compared with 1.0.0. The software was developed in December 2026 within a short period; the repository history reflects that. Hosting at the project website, the GitHub repository and an archive on Zenodo are planned but have not been set up. No research use of the software itself has been documented yet.
+
+Known limitations: browsers other than Chromium/Chrome, assistive technologies and spreadsheet applications other than LibreOffice 24.2 have not been tested; the Croatian, Spanish, Dutch, French and Italian translations were produced with AI assistance and have not been reviewed by native speakers.
+
+## Contributing and support
+
+Questions, bug reports and suggestions are welcome as issues in the repository. See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: see [SECURITY.md](SECURITY.md).
+
+## How to cite
+
+If you use RPBD INSIGHT in research, please cite the method publication and the software. Citation metadata are in [CITATION.cff](CITATION.cff).
+
+> Logara, T. (2026). *RPBD INSIGHT* (Version 1.0.1) [Computer software]. HUMAINFLOW Research Lab. https://rpbd.humainflow.com/
+
+A DOI for the software will be added once the archive on Zenodo exists.
+
+## Licence
+
+- Source code, build scripts, tests, reference implementation, synthetic data and templates: [MIT License](LICENSE), Copyright (c) 2026 Tomislav Logara.
+- Documentation, including the user guide and its PDF versions: [CC BY 4.0](LICENSE-docs).
+- Third-party components keep their own licences: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md), SBOM in [docs/sbom/](docs/sbom/).
+- The names HUMAINFLOW, HUMAINFLOW Research Lab and RPBD INSIGHT and the logo are not licensed: [TRADEMARKS.md](TRADEMARKS.md).
+
+## Author
+
+Tomislav Logara, HUMAINFLOW Research Lab, Germany. ORCID: [0009-0003-2595-8012](https://orcid.org/0009-0003-2595-8012)
+
+The software was developed with substantial assistance from AI tools under the author's direction and review. See [docs/AI_ASSISTED_DEVELOPMENT.md](docs/AI_ASSISTED_DEVELOPMENT.md).

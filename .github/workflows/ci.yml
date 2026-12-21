@@ -1,0 +1,100 @@
+# Continuous integration for RPBD INSIGHT.
+# Runs the same checks as the local release procedure (docs/building.md, docs/testing.md).
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Type checks, unit tests, cross-checks, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: python3 --version
+      - run: npm ci
+      - run: npm run verify
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: verify-results
+          path: |
+            out/test-results.json
+            out/coverage/coverage-summary.json
+            out/crosscheck*.md
+          if-no-files-found: ignore
+
+  e2e:
+    name: End-to-end tests (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-results
+          path: out/
+          if-no-files-found: ignore
+
+  release:
+    name: Release packages and reproducibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: First build
+        run: |
+          npm run build
+          npm run build:guide
+          npm run release
+          cp release/SHA256SUMS.txt /tmp/SHA256SUMS.first.txt
+      - name: Second build from scratch
+        run: |
+          rm -rf dist dist-offline dist-guide release
+          npm run build
+          npm run build:guide
+          npm run release
+      - name: Compare checksums of both builds
+        run: diff /tmp/SHA256SUMS.first.txt release/SHA256SUMS.txt
+      - name: Check served site and offline package
+        run: |
+          npm run serve-check
+          npx tsx tools/offline-check.ts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-packages
+          path: |
+            release/*.zip
+            release/*.html
+            release/SHA256SUMS.txt
