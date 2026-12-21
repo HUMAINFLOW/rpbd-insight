@@ -14,7 +14,7 @@ Open-source release preparation. No functional or methodological changes; all re
 - User guide: one sentence on the licences in the introduction (seven languages).
 - Package metadata (`package.json`), SBOM metadata and the notice in the head of the built files name the MIT licence and the copyright holder.
 - `THIRD_PARTY_LICENSES.md`, the SBOM licence overview (`docs/sbom/SBOM_LICENSES.md`, formerly `SBOM_LIZENZEN.md`) and the package READMEs are in English.
-- The web package contains `DEPLOYMENT.md` (English) instead of the German hosting notes; both packages contain `LICENSE`, `LICENSE-docs` and `TRADEMARKS.md`.
+- The web package contains `DEPLOYMENT.md` (English) instead of the German hosting notes `docs/HOSTING.md`, which were removed; both packages contain `LICENSE`, `LICENSE-docs` and `TRADEMARKS.md`.
 - Test fixture `RGE_Berechnungsbeispiel_korrigiert.xlsx`: an account identifier was removed from the workbook's comment metadata (`xl/persons/person.xml`); cell contents are unchanged.
 - The language-mixing test treats the licence name “MIT” as a proper noun.
 
