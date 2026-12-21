@@ -7,7 +7,7 @@ RPBD INSIGHT is a free research instrument of HUMAINFLOW Research Lab.
 - Project website: https://rpbd.humainflow.com/ (planned address of the hosted application; see [Status](#status))
 - Institution: https://www.humainflow.com/
 - Method publication: Logara, T. (2026). Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics – A Privacy-Preserving Indicator for Structural Monitoring Over Time. *International Journal of Progressive Research in Engineering Management and Science (IJPREMS)*, 6(1), 126–138. https://doi.org/10.58257/IJPREMS50931
-- Source repository: https://github.com/humainflow/rpbd-insight (provisional address; the repository has not been set up yet)
+- Source repository: https://github.com/HUMAINFLOW/rpbd-insight
 
 ## What the software does
 
@@ -105,7 +105,7 @@ The full build and test procedure, including how to check reproducibility, is de
 
 ## Status
 
-Version 1.0.1 is the first version prepared for publication as open-source software. It contains no functional or methodological changes compared with 1.0.0. The software was developed in December 2026 within a short period; the repository history reflects that. Hosting at the project website, the GitHub repository and an archive on Zenodo are planned but have not been set up. No research use of the software itself has been documented yet.
+Version 1.0.1 is the first version prepared for public release as open-source software. It contains no functional or methodological changes compared with 1.0.0. The software was developed in December 2026 within a short period; the repository history reflects that. The source code is maintained in this GitHub repository. Hosting at the project website and archival on Zenodo are planned. No research use of the software itself has been documented yet.
 
 Known limitations: browsers other than Chromium/Chrome, assistive technologies and spreadsheet applications other than LibreOffice 24.2 have not been tested; the Croatian, Spanish, Dutch, French and Italian translations were produced with AI assistance and have not been reviewed by native speakers.
 
