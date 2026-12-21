@@ -8,7 +8,7 @@ Les salaires peuvent augmenter dans l’ensemble sans que les écarts entre eux 
 
 L’outil compare l’écart entre le salaire le plus bas et le salaire le plus élevé d’un groupe avec le niveau de rémunération typique de ce groupe, la médiane. Ce rapport est la **Relative Pay Band Development (RPBD)** selon Logara (2026).
 
-RPBD INSIGHT s’adresse aux professionnels RH, aux spécialistes de la rémunération, aux managers et aux chercheurs. Son utilisation est gratuite et se déroule entièrement dans votre navigateur.
+RPBD INSIGHT s’adresse aux professionnels RH, aux spécialistes de la rémunération, aux managers et aux chercheurs. Son utilisation est gratuite et se déroule entièrement dans votre navigateur. RPBD INSIGHT est un logiciel open source : le code source est publié sous licence MIT et ce guide sous CC BY 4.0 (page **Licences**).
 
 > Les résultats sont des points de départ pour un examen professionnel. Ils n’évaluent ni l’équité salariale, ni la discrimination, ni la conformité juridique, et ne recommandent aucun salaire individuel.
 

@@ -83,11 +83,16 @@ test.describe('AP05 – Startseite, Marke, Footer', () => {
   test('Footer-Verweise nach innen: Benutzerhandbuch, Methodik, Lizenzen – ohne Daten erreichbar', async ({ page }) => {
     const w = await open(page, 'en');
     await page.getByTestId('footer-licenses').click();
-    await expect(page.locator('h1')).toHaveText('Third-party licenses');
+    await expect(page.locator('h1')).toHaveText('Licenses');
     for (const n of ['Preact', 'fflate', 'Source Serif 4', 'Source Sans 3']) await expect(page.locator('.licenses table')).toContainText(n);
-    await expect(page.getByTestId('licenses-own')).toContainText('not published under an open-source licence; all rights are reserved');
-    await page.locator('details.license-text summary').first().click();
-    await expect(page.locator('details.license-text pre').first()).toContainText('Permission is hereby granted');
+    await expect(page.getByTestId('licenses-own')).toContainText('open-source software under the MIT License. Copyright (c) 2026 Tomislav Logara');
+    await expect(page.getByTestId('licenses-own-section')).toContainText('CC BY 4.0');
+    await expect(page.getByTestId('licenses-own-section')).toContainText('not covered by these licences');
+    await page.getByTestId('licenses-own-section').locator('details.license-text summary').click();
+    await expect(page.getByTestId('licenses-own-section').locator('pre')).toContainText('Copyright (c) 2026 Tomislav Logara');
+    await expect(page.getByTestId('licenses-own-section').locator('pre')).toContainText('Permission is hereby granted');
+    await page.locator('details.license-text summary').nth(1).click();
+    await expect(page.locator('details.license-text pre').nth(1)).toContainText('Permission is hereby granted');
     await page.getByTestId('footer-method').click();
     await expect(page.locator('h1')).toHaveText('Method');
     await page.getByTestId('footer-guide').click();
@@ -106,7 +111,7 @@ test.describe('AP05 – Startseite, Marke, Footer', () => {
       expect(overflow).toBeLessThanOrEqual(0);
       const labels = await page.locator('[data-testid="footer"] nav li').allInnerTexts();
       expect(labels).toHaveLength(5);
-      if (lang !== 'en') expect(labels.join('|')).not.toContain('Third-party licenses');
+      if (lang !== 'en') expect(labels.join('|')).not.toContain('Licenses');
       await page.getByTestId('footer-licenses').click();
       await noMissingKeys(page);
       const overflow2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

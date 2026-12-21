@@ -29,7 +29,7 @@ import { APP_VERSION } from '../src/ui/version';
   }
   const root = join(dir, `RPBD_INSIGHT_${APP_VERSION}_offline`);
   const names = Object.keys(files).map((n) => n.slice(`RPBD_INSIGHT_${APP_VERSION}_offline/`.length)).sort();
-  const required = ['RPBD_INSIGHT.html', 'README.txt', 'THIRD_PARTY_LICENSES.md', ...LANG_CODES.map(guidePdfPath)];
+  const required = ['RPBD_INSIGHT.html', 'README.txt', 'LICENSE', 'LICENSE-docs', 'TRADEMARKS.md', 'THIRD_PARTY_LICENSES.md', ...LANG_CODES.map(guidePdfPath)];
   const missing = required.filter((r) => !names.includes(r));
   if (missing.length) fail.push(`fehlt im Paket: ${missing.join(', ')}`);
   log.push(`Inhalt: ${names.length} Dateien (Anwendung, ${names.filter((n) => n.startsWith('guide/')).length} PDFs, ${names.filter((n) => n.startsWith('templates/')).length} Vorlagen, ${names.filter((n) => n.startsWith('licenses/')).length} Lizenztexte, README, Lizenzübersicht)`);

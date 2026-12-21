@@ -61,7 +61,8 @@ describe('1–2: Vollständigkeit und Platzhalter', () => {
 });
 
 describe('3: keine unbeabsichtigte Sprachmischung', () => {
-  const words = (s: string): string[] => s.toLowerCase().replace(/\{\w+\}/g, ' ').split(/[^\p{L}]+/u).filter(Boolean);
+  /** Der Lizenzname „MIT“ (nur in Großbuchstaben, 1.0.1) ist ein Eigenname und kein deutsches „mit“. */
+  const words = (s: string): string[] => s.replace(/\bMIT\b/g, ' ').toLowerCase().replace(/\{\w+\}/g, ' ').split(/[^\p{L}]+/u).filter(Boolean);
   /** Funktionswörter, die in anderen Zielsprachen nicht als Wort vorkommen. */
   const FOREIGN: Record<'en' | 'de', readonly string[]> = {
     en: ['the', 'and', 'with', 'which', 'this', 'that', 'are', 'from', 'shows', 'will', 'only', 'not'],
@@ -103,6 +104,8 @@ describe('3: keine unbeabsichtigte Sprachmischung', () => {
     expect(p.some((x) => x.startsWith('sim.lead'))).toBe(true);
     expect(p.some((x) => x.startsWith('help.limits.short'))).toBe(true);
     expect(p.some((x) => x.startsWith('nav.data'))).toBe(true);
+    // Gegenprobe zur Ausnahme „MIT“: das deutsche „mit“ in Kleinschreibung wird weiterhin erkannt
+    expect(mixing('fr', { ui: { ...fr.ui, 'licenses.own': 'Logiciel mit licence MIT' }, codes: fr.codes }).some((x) => x === 'licenses.own: deutsch „mit“')).toBe(true);
   });
 });
 

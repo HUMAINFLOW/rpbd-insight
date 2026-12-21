@@ -1,8 +1,11 @@
-/** Drittanbieter-Lizenzen (AP05 §6, §9): ausgelieferte Komponenten mit vollständigen Lizenztexten, offline verfügbar. */
+/**
+ * Lizenzen (AP05 §6, §9; 1.0.1): eigener Code (MIT), Dokumentation (CC BY 4.0), Namen und Logo (nicht lizenziert) sowie
+ * ausgelieferte Drittkomponenten mit vollständigen Lizenztexten, offline verfügbar.
+ */
 import type { JSX } from 'preact';
 import { TableScroll } from '../components/ui';
 import { useApp } from '../context';
-import { SHIPPED } from '../licenseTexts';
+import { OWN, SHIPPED } from '../licenseTexts';
 
 export function Licenses(): JSX.Element {
   const { tr } = useApp();
@@ -12,6 +15,18 @@ export function Licenses(): JSX.Element {
         <h1 tabIndex={-1}>{tr.t('licenses.title')}</h1>
         <p class="lead">{tr.t('licenses.lead')}</p>
       </header>
+      <section class="panel" aria-labelledby="lic-own" data-testid="licenses-own-section">
+        <h2 id="lic-own">
+          {OWN.name} {OWN.version}
+        </h2>
+        <p data-testid="licenses-own">{tr.t('licenses.own')}</p>
+        <p>{tr.t('licenses.docs')}</p>
+        <p class="hint">{tr.t('licenses.marks')}</p>
+        <details class="license-text">
+          <summary>{tr.t('licenses.textOf', { name: `${OWN.name} (${OWN.license})` })}</summary>
+          <pre lang="en">{OWN.text}</pre>
+        </details>
+      </section>
       <section class="panel" aria-labelledby="lic-shipped">
         <h2 id="lic-shipped">{tr.t('licenses.shipped')}</h2>
         <TableScroll label={tr.t('licenses.shipped')}>
@@ -38,7 +53,6 @@ export function Licenses(): JSX.Element {
         </TableScroll>
         <p class="hint">{tr.t('licenses.fonts')}</p>
         <p class="hint">{tr.t('licenses.dev')}</p>
-        <p class="hint" data-testid="licenses-own">{tr.t('licenses.own')}</p>
       </section>
       {SHIPPED.map((c) => (
         <details class="panel license-text" key={c.file}>

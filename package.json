@@ -1,9 +1,31 @@
 {
   "name": "rpbd-insight",
-  "version": "1.0.0",
-  "license": "UNLICENSED",
+  "version": "1.0.1",
+  "description": "Browser-based research tool for analysing and simulating Relative Pay Band Development (RPBD) of compensation structures; runs entirely client-side.",
+  "license": "MIT",
+  "author": {
+    "name": "Tomislav Logara",
+    "url": "https://orcid.org/0009-0003-2595-8012"
+  },
+  "homepage": "https://rpbd.humainflow.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/humainflow/rpbd-insight.git"
+  },
+  "bugs": {
+    "url": "https://github.com/humainflow/rpbd-insight/issues"
+  },
+  "keywords": [
+    "compensation",
+    "pay structure",
+    "pay band",
+    "RPBD",
+    "research software",
+    "HR analytics",
+    "simulation",
+    "privacy"
+  ],
   "private": true,
-  "description": "RPBD INSIGHT – lokale Analyse, Simulation und geschützte Berichte zur Relative Pay Band Development (AP04.1)",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"

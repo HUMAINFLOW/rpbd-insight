@@ -1,28 +1,28 @@
-# Drittanbieter-Komponenten und Lizenzen
+# Third-party components and licences
 
-Stand 1.0.0 (20.12.2026). **Eigener Code (E-14):** nicht unter einer Open-Source-Lizenz veröffentlicht; alle Rechte vorbehalten. Die Anwendung ist kostenlos nutzbar.
+Version 1.0.1. RPBD INSIGHT itself is licensed under the MIT License (`LICENSE`); its documentation under CC BY 4.0 (`LICENSE-docs`). The components below keep their own licences.
 
-Vollständige Lizenztexte der ausgelieferten Komponenten: Ordner `licenses/` und – offline – Seite „Third-party licenses“ in der Anwendung. Vollständige Liste aller Pakete mit Lizenzen: `docs/sbom/SBOM_LIZENZEN.md`, maschinenlesbar `docs/sbom/RPBD_INSIGHT_SBOM.cdx.json` (CycloneDX 1.5).
+Full licence texts of the shipped components: folder `licenses/` and, offline, the page “Licenses” in the application. Complete list of all packages with licences: `docs/sbom/SBOM_LICENSES.md`; machine-readable: `docs/sbom/RPBD_INSIGHT_SBOM.cdx.json` (CycloneDX 1.5).
 
-## Ausgeliefert (im Build bzw. in der Offline-Datei enthalten)
+## Shipped (contained in the build and in the offline file)
 
-| Komponente | Version | Lizenz | Verwendung |
+| Component | Version | Licence | Use |
 |---|---|---|---|
-| preact | 11.3.0 | MIT | Oberfläche (`src/ui`), Copyright 2015-present Jason Miller |
-| fflate | 0.8.3 | MIT | `Inflate` beim Lesen von XLSX (`src/import/zip.ts`) und `zipSync` beim Schreiben von XLSX-Exporten (`src/export/table.ts`) |
-| Source Serif 4 Variable, Roman (Adobe), Datei `WOFF2/VAR/SourceSerif4Variable-Roman.ttf.woff2` aus dem npm-Paket `source-serif` | Paket 4.5.1, Schrift 4.005 | SIL OFL 1.1, Reserved Font Name „Source“ | Überschriften, Formel; unverändert als Data-URL eingebettet |
-| Source Sans 3 VF, Upright (Adobe), Datei `WOFF2/VF/SourceSans3VF-Upright.ttf.woff2` aus dem npm-Paket `source-sans` | Paket 3.52.0, Schrift 3.052 | SIL OFL 1.1, Reserved Font Name „Source“ | Bedienoberfläche, Zahlen; unverändert als Data-URL eingebettet |
+| preact | 11.3.0 | MIT | user interface (`src/ui`), Copyright 2015-present Jason Miller |
+| fflate | 0.8.3 | MIT | `Inflate` when reading XLSX (`src/import/zip.ts`) and `zipSync` when writing XLSX exports (`src/export/table.ts`) |
+| Source Serif 4 Variable, Roman (Adobe): file `WOFF2/VAR/SourceSerif4Variable-Roman.ttf.woff2` from the npm package `source-serif` | package 4.5.1, font 4.005 | SIL OFL 1.1, Reserved Font Name “Source” | headings and formulas; embedded unmodified as a data URL |
+| Source Sans 3 VF, Upright (Adobe): file `WOFF2/VF/SourceSans3VF-Upright.ttf.woff2` from the npm package `source-sans` | package 3.52.0, font 3.052 | SIL OFL 1.1, Reserved Font Name “Source” | user interface and numbers; embedded unmodified as a data URL |
 
-Schriften (E-18, N10.4): eingebettet werden die von Adobe veröffentlichten Original-Dateien, byte-gleich (geprüft per SHA-256), mit vollständigem Zeichensatz und unveränderten Metadaten (Copyright, Reserved Font Name, Lizenz). Es werden keine Teilmengen und keine umgewandelten Fassungen verwendet. Lizenztexte: `LICENSE.md` der Adobe-Pakete, übernommen als `licenses/source-serif-4-OFL-1.1.txt` und `licenses/source-sans-3-OFL-1.1.txt`.
+Fonts: the original files published by Adobe are embedded byte for byte (checked with SHA-256 in the end-to-end tests), with their full character set and unmodified metadata (copyright, Reserved Font Name, licence). No subsets or converted versions are used. Licence texts: `LICENSE.md` of the Adobe packages, copied to `licenses/source-serif-4-OFL-1.1.txt` and `licenses/source-sans-3-OFL-1.1.txt`.
 
-Die Offline-Datei enthält im Kopf einen Kommentar mit diesen Hinweisen.
+The head of the offline file contains a comment with these notices.
 
-## Nur Build, Entwicklung und Test (wird nicht ausgeliefert)
+## Build, development and test only (not shipped)
 
-| Paket | Version | Lizenz |
+| Package | Version | Licence |
 |---|---|---|
-| source-serif, source-sans (Adobe) | 4.5.1, 3.52.0 | OFL-1.1 (nur je eine Schriftdatei wird ausgeliefert, siehe oben) |
-| vite | 8.4.4 | MIT (verwendet lightningcss, MPL-2.0, nur beim Bauen) |
+| source-serif, source-sans (Adobe) | 4.5.1, 3.52.0 | OFL-1.1 (only one font file of each is shipped, see above) |
+| vite | 8.4.4 | MIT (uses lightningcss, MPL-2.0, at build time only) |
 | typescript | 5.9.3 | Apache-2.0 |
 | vitest | 5.1.2 | MIT |
 | @vitest/coverage-v8 | 5.1.2 | MIT |
@@ -30,11 +30,9 @@ Die Offline-Datei enthält im Kopf einen Kommentar mit diesen Hinweisen.
 | tsx | 4.23.15 | MIT |
 | @types/node | 22.20.7 | MIT |
 | @playwright/test | 1.63.0 | Apache-2.0 |
-| axe-core | 4.14.1 | MPL-2.0 (nur in E2E-Tests eingespielt, nie im Build) |
+| axe-core | 4.14.1 | MPL-2.0 (injected in end-to-end tests only, never part of the build) |
 
-`npm audit` (20.12.2026, Stand 1.0.0): siehe `out/npm-audit-r100.json`. Zeitpunktaufnahme.
-
-## Lizenztext fflate
+## Licence text: fflate
 
 ```
 MIT License
@@ -57,9 +55,10 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.```
+SOFTWARE.
+```
 
-## Lizenztext Preact
+## Licence text: Preact
 
 ```
 The MIT License (MIT)
@@ -85,6 +84,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Schriften
+## Fonts
 
-SIL Open Font License 1.1, vollständiger Text mit Copyright-Vermerk und Reserved Font Name (aus den Adobe-Paketen) in `licenses/source-serif-4-OFL-1.1.txt` und `licenses/source-sans-3-OFL-1.1.txt`.
+SIL Open Font License 1.1, full text with copyright notice and Reserved Font Name (from the Adobe packages): `licenses/source-serif-4-OFL-1.1.txt` and `licenses/source-sans-3-OFL-1.1.txt`.

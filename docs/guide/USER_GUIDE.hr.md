@@ -8,7 +8,7 @@ Plaće mogu ukupno rasti, a da se razlike među njima ne mijenjaju na isti nači
 
 Alat uspoređuje razliku između najniže i najviše plaće u skupini s tipičnom razinom plaća te skupine, medijanom. Taj omjer je **Relative Pay Band Development (RPBD)** prema Logari (2026.).
 
-RPBD INSIGHT namijenjen je stručnjacima za ljudske potencijale, stručnjacima za plaće i naknade, rukovoditeljima i istraživačima. Korištenje je besplatno i u potpunosti se odvija u Vašem pregledniku.
+RPBD INSIGHT namijenjen je stručnjacima za ljudske potencijale, stručnjacima za plaće i naknade, rukovoditeljima i istraživačima. Korištenje je besplatno i u potpunosti se odvija u Vašem pregledniku. RPBD INSIGHT je softver otvorenog koda: izvorni kod licenciran je pod licencijom MIT, a ovaj priručnik pod licencijom CC BY 4.0 (stranica **Licencije**).
 
 > Rezultati su povod za stručnu provjeru. Ne ocjenjuju pravednost plaća, diskriminaciju ni pravnu usklađenost i ne preporučuju pojedinačne plaće.
 

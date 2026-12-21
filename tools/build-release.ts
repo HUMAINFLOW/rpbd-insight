@@ -1,5 +1,5 @@
 /**
- * Release-Pakete (1.0.0): setzt aus den Build-Ergebnissen reproduzierbar zusammen (ZIP mit festem Zeitstempel,
+ * Release-Pakete (1.0.0; 1.0.1: Lizenzdateien, englische Betriebsanleitung): setzt aus den Build-Ergebnissen reproduzierbar zusammen (ZIP mit festem Zeitstempel,
  * sortierte Einträge). Voraussetzung: `npm run build` und `npm run build:guide`.
  *
  * release/site/                                 Webauftritt = Inhalt des Document Root
@@ -8,7 +8,7 @@
  *   download/RPBD_INSIGHT_<v>_offline.zip        vollständiges Offline-Paket
  *   download/SHA256SUMS.txt                      Prüfsummen aller Dateien der Website (Pfade relativ zum Document Root)
  * release/RPBD_INSIGHT_<v>_offline.zip          dasselbe Offline-Paket
- * release/RPBD_INSIGHT_<v>_web.zip              site/ + deploy/headers.json + HOSTING.md + Lizenzen
+ * release/RPBD_INSIGHT_<v>_web.zip              site/ + deploy/headers.json + DEPLOYMENT.md + Lizenzen
  * release/SHA256SUMS.txt                        Prüfsummen der Release-Dateien
  */
 import { createHash } from 'node:crypto';
@@ -41,6 +41,9 @@ rmSync(OUT, { recursive: true, force: true });
 const offRoot = `RPBD_INSIGHT_${APP_VERSION}_offline/`;
 const off: Record<string, Uint8Array> = {
   [`${offRoot}RPBD_INSIGHT.html`]: read('dist-offline/RPBD_INSIGHT.html'),
+  [`${offRoot}LICENSE`]: read('LICENSE'),
+  [`${offRoot}LICENSE-docs`]: read('LICENSE-docs'),
+  [`${offRoot}TRADEMARKS.md`]: read('TRADEMARKS.md'),
   [`${offRoot}THIRD_PARTY_LICENSES.md`]: read('THIRD_PARTY_LICENSES.md'),
   [`${offRoot}README.txt`]: text(`RPBD INSIGHT ${APP_VERSION} – offline package
 
@@ -49,19 +52,22 @@ EN  Open RPBD_INSIGHT.html in a current web browser. No installation and no inte
     guide/      User guide as PDF in English, German, Croatian, Spanish, Dutch, French and Italian
                 (the same guide is available offline inside the application: "User guide").
     templates/  Synthetic input templates (individual records: XLSX, CSV; collection sheet for aggregate data).
-    licenses/   Third-party licence texts (also shown in the application: "Third-party licenses").
+    licenses/   Third-party licence texts (also shown in the application: "Licenses").
     Tested with Chromium/Google Chrome 158 on Linux. Firefox, Safari, Edge, real mobile devices, screen readers,
     Excel, Google Sheets and Numbers have not been tested (see the release notes).
 
 DE  RPBD_INSIGHT.html in einem aktuellen Browser öffnen. Keine Installation und keine Internetverbindung nötig;
     alle Berechnungen laufen lokal, es werden keine Daten übertragen.
     guide/      Benutzerhandbuch als PDF in sieben Sprachen (auch offline in der Anwendung: „Benutzerhandbuch“).
-    templates/  Synthetische Eingabevorlagen.   licenses/  Lizenztexte von Drittanbietern.
+    templates/  Synthetische Eingabevorlagen.   licenses/  Lizenztexte von Drittanbietern (in der Anwendung: „Lizenzen“).
     Geprüft mit Chromium/Google Chrome 158 unter Linux. Firefox, Safari, Edge, echte Mobilgeräte, Bildschirmleser,
     Excel, Google Sheets und Numbers sind nicht geprüft (siehe Release Notes).
 
 RPBD INSIGHT is a free research tool by HUMAINFLOW Research Lab – https://www.humainflow.com
-The source code of RPBD INSIGHT is not published under an open-source licence; all rights reserved.
+Copyright (c) 2026 Tomislav Logara. Source code: MIT License (LICENSE). Documentation and user guide: CC BY 4.0
+(LICENSE-docs). The names HUMAINFLOW, HUMAINFLOW Research Lab and RPBD INSIGHT and the logo are not licensed
+(TRADEMARKS.md). Third-party components: THIRD_PARTY_LICENSES.md and licenses/.
+Method: Logara, T. (2026), doi:10.58257/IJPREMS50931. Project website: https://rpbd.humainflow.com/
 `)
 };
 for (const l of LANG_CODES) off[`${offRoot}${guidePdfPath(l)}`] = read(join('dist-guide', guidePdfFile(l)));
@@ -84,14 +90,19 @@ writeFileSync(join(SITE, CHECKSUMS_PATH), siteSums);
 const webRoot = `RPBD_INSIGHT_${APP_VERSION}_web/`;
 const web: Record<string, Uint8Array> = {
   [`${webRoot}deploy/headers.json`]: read('deploy/headers.json'),
-  [`${webRoot}HOSTING.md`]: read('docs/HOSTING.md'),
+  [`${webRoot}DEPLOYMENT.md`]: read('docs/DEPLOYMENT.md'),
+  [`${webRoot}LICENSE`]: read('LICENSE'),
+  [`${webRoot}LICENSE-docs`]: read('LICENSE-docs'),
+  [`${webRoot}TRADEMARKS.md`]: read('TRADEMARKS.md'),
   [`${webRoot}THIRD_PARTY_LICENSES.md`]: read('THIRD_PARTY_LICENSES.md'),
   [`${webRoot}README.txt`]: text(`RPBD INSIGHT ${APP_VERSION} – static web package
 Upload the CONTENTS of site/ to the document root (e.g. https://rpbd.humainflow.com/).
 site/ contains the application, the user guide PDFs (guide/) and the offline package with checksums (download/).
-Configure HTTPS and the headers in deploy/headers.json as described in HOSTING.md (German).
+Configure HTTPS and the headers in deploy/headers.json as described in DEPLOYMENT.md.
 No database, no server-side code, no accounts. Publication requires the final approval of the project owner
 and a check of the hosting environment.
+Copyright (c) 2026 Tomislav Logara. Source code: MIT License (LICENSE); documentation: CC BY 4.0 (LICENSE-docs);
+names and logo are not licensed (TRADEMARKS.md). Third-party components: THIRD_PARTY_LICENSES.md and licenses/.
 `)
 };
 for (const f of walk(SITE)) web[`${webRoot}site/${relative(SITE, f).split('\\').join('/')}`] = read(f);

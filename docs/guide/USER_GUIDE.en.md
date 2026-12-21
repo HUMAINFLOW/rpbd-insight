@@ -8,7 +8,7 @@ Salaries can rise overall without the gaps between them changing in the same way
 
 The tool compares the distance between the lowest and the highest salary of a group with the group’s typical pay level, the median. This ratio is the **Relative Pay Band Development (RPBD)** after Logara (2026).
 
-RPBD INSIGHT is meant for HR professionals, compensation specialists, managers and researchers. It is free to use and runs entirely in your browser.
+RPBD INSIGHT is meant for HR professionals, compensation specialists, managers and researchers. It is free to use and runs entirely in your browser. RPBD INSIGHT is open-source software: the source code is licensed under the MIT License and this guide under CC BY 4.0 (page **Licenses**).
 
 > Results are prompts for a professional review. They do not assess pay equity, discrimination or legal compliance, and they do not recommend individual salaries.
 

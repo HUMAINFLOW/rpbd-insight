@@ -6,17 +6,27 @@
     "component": {
       "type": "application",
       "name": "RPBD INSIGHT",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "licenses": [
         {
           "license": {
-            "name": "Proprietary – source code not published under an open-source licence, all rights reserved; application free to use (E-14)"
+            "id": "MIT"
           }
         }
-      ]
+      ],
+      "copyright": "Copyright (c) 2026 Tomislav Logara",
+      "authors": [
+        {
+          "name": "Tomislav Logara"
+        }
+      ],
+      "purl": "pkg:generic/rpbd-insight@1.0.1"
     },
     "supplier": {
-      "name": "HUMAINFLOW Research Lab"
+      "name": "HUMAINFLOW Research Lab",
+      "url": [
+        "https://www.humainflow.com/"
+      ]
     },
     "properties": [
       {

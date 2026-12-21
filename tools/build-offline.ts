@@ -54,7 +54,7 @@ const head = (csp: string, extra: string, dist: 'online' | 'offline'): string =>
 <meta name="rpbd-distribution" content="${dist}">
 ${dist === 'offline' ? '<meta name="robots" content="noindex">' : '<meta name="description" content="RPBD INSIGHT – a free, browser-based research tool by HUMAINFLOW Research Lab to explore how salary ranges change over time and to simulate pay adjustments. All calculations run locally.">'}
 <title>RPBD INSIGHT</title>
-<!-- RPBD INSIGHT ${version}. Contains Preact (MIT, Copyright 2015-present Jason Miller), fflate (MIT, Copyright Arjun Barrett) and the unmodified Adobe typefaces Source Serif 4 and Source Sans 3 (SIL Open Font License 1.1, Reserved Font Name ‘Source’). Licence texts: page “Third-party licenses” in the application, THIRD_PARTY_LICENSES.md and licenses/ in the package. -->
+<!-- RPBD INSIGHT ${version}. Copyright (c) 2026 Tomislav Logara. Licensed under the MIT License; documentation under CC BY 4.0; the names HUMAINFLOW and RPBD INSIGHT and the logo are not licensed (LICENSE, LICENSE-docs, TRADEMARKS.md in the source code). Contains Preact (MIT, Copyright 2015-present Jason Miller), fflate (MIT, Copyright Arjun Barrett) and the unmodified Adobe typefaces Source Serif 4 and Source Sans 3 (SIL Open Font License 1.1, Reserved Font Name ‘Source’). Licence texts: page “Licenses” in the application, THIRD_PARTY_LICENSES.md and licenses/ in the package. -->
 ${extra}
 </head>`;
 const body = (script: string): string => `<body>

@@ -8,7 +8,7 @@ Salarissen kunnen in het geheel stijgen zonder dat de afstanden ertussen op deze
 
 De tool vergelijkt de afstand tussen het laagste en het hoogste salaris van een groep met het gangbare salarisniveau van die groep, de mediaan. Deze verhouding is de **Relative Pay Band Development (RPBD)** volgens Logara (2026).
 
-RPBD INSIGHT is bedoeld voor hr-professionals, beloningsspecialisten, leidinggevenden en onderzoekers. Het gebruik is gratis en verloopt volledig in uw browser.
+RPBD INSIGHT is bedoeld voor hr-professionals, beloningsspecialisten, leidinggevenden en onderzoekers. Het gebruik is gratis en verloopt volledig in uw browser. RPBD INSIGHT is opensourcesoftware: de broncode valt onder de MIT-licentie en deze handleiding onder CC BY 4.0 (pagina **Licenties**).
 
 > De resultaten zijn aanleidingen voor een inhoudelijke toetsing. Ze beoordelen geen beloningsgelijkheid, discriminatie of naleving van wetgeving en bevelen geen individuele salarissen aan.
 

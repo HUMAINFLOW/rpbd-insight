@@ -8,7 +8,7 @@ Le retribuzioni possono crescere nel complesso senza che le distanze tra di esse
 
 Lo strumento confronta la distanza tra la retribuzione più bassa e quella più alta di un gruppo con il livello retributivo tipico del gruppo, la mediana. Questo rapporto è la **Relative Pay Band Development (RPBD)** secondo Logara (2026).
 
-RPBD INSIGHT è pensato per professionisti HR, specialisti delle retribuzioni, manager e ricercatori. L’uso è gratuito e avviene interamente nel browser.
+RPBD INSIGHT è pensato per professionisti HR, specialisti delle retribuzioni, manager e ricercatori. L’uso è gratuito e avviene interamente nel browser. RPBD INSIGHT è software open source: il codice sorgente è rilasciato con licenza MIT e questa guida con licenza CC BY 4.0 (pagina **Licenze**).
 
 > I risultati sono spunti per una verifica professionale. Non valutano l’equità retributiva, la discriminazione o la conformità giuridica e non raccomandano retribuzioni individuali.
 

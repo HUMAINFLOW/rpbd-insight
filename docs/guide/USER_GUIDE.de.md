@@ -8,7 +8,7 @@ Gehälter können insgesamt steigen, ohne dass sich die Abstände zwischen ihnen
 
 Das Werkzeug vergleicht den Abstand zwischen dem niedrigsten und dem höchsten Gehalt einer Gruppe mit ihrem typischen Gehaltsniveau, dem Median. Dieses Verhältnis ist die **Relative Pay Band Development (RPBD)** nach Logara (2026).
 
-RPBD INSIGHT richtet sich an HR-Fachleute, Vergütungsspezialistinnen und -spezialisten, Führungskräfte und Forschende. Die Nutzung ist kostenlos und läuft vollständig in Ihrem Browser.
+RPBD INSIGHT richtet sich an HR-Fachleute, Vergütungsspezialistinnen und -spezialisten, Führungskräfte und Forschende. Die Nutzung ist kostenlos und läuft vollständig in Ihrem Browser. RPBD INSIGHT ist Open-Source-Software: Der Quellcode steht unter der MIT-Lizenz, dieses Handbuch unter CC BY 4.0 (Seite **Lizenzen**).
 
 > Die Ergebnisse sind Anlässe für eine fachliche Prüfung. Sie bewerten weder Gehaltsgerechtigkeit noch Diskriminierung oder Rechtskonformität und empfehlen keine individuellen Gehälter.
 

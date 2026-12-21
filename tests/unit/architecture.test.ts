@@ -37,12 +37,20 @@ const imports = (s: string): string[] => [...s.matchAll(/^\s*(?:import|export)[^
 const layer = (path: string): string => path.split('/')[0]!;
 
 describe('Architekturregeln', () => {
-  it('generierte Datenmodule: nur Typen und genau ein JSON-Literal, kein ausführbarer Code', () => {
+  it('generierte Datenmodule: nur Typen und JSON-Literale, kein ausführbarer Code', () => {
     for (const path of DATA_MODULES) {
       const code = stripComments(ALL.find((f) => f.path === path)!.code);
-      const m = /^\s*(?:import type [^\n]+\n\s*)*(?:export interface \w+ \{[^}]*\}\s*)*export const \w+: [^=]+= ([\s\S]+);\s*$/.exec(code);
-      expect(m, path).not.toBeNull();
-      expect(() => JSON.parse(m![1]!), path).not.toThrow();
+      const head = /^\s*(?:import type [^\n]+\n\s*)*(?:export interface \w+ \{[^}]*\}\s*)*/.exec(code)![0];
+      const rest = code.slice(head.length);
+      const starts = [...rest.matchAll(/export const \w+: [^=]+= /g)];
+      expect(starts.length, path).toBeGreaterThan(0);
+      expect(starts[0]!.index, path).toBe(0);
+      starts.forEach((m, k) => {
+        const end = k + 1 < starts.length ? starts[k + 1]!.index! : rest.length;
+        const literal = rest.slice(m.index! + m[0].length, end).trim();
+        expect(literal.endsWith(';'), path).toBe(true);
+        expect(() => JSON.parse(literal.slice(0, -1)), path).not.toThrow();
+      });
     }
   });
   it('keine verbotenen Laufzeit-APIs in src/ (außerhalb der UI)', () => {

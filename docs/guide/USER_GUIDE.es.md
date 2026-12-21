@@ -8,7 +8,7 @@ Los salarios pueden subir en conjunto sin que las distancias entre ellos cambien
 
 La herramienta compara la distancia entre el salario más bajo y el más alto de un grupo con el nivel salarial típico del grupo, la mediana. Esta relación es la **Relative Pay Band Development (RPBD)** según Logara (2026).
 
-RPBD INSIGHT está pensada para profesionales de RR. HH., especialistas en compensación, responsables de equipo e investigadores. Su uso es gratuito y funciona por completo en su navegador.
+RPBD INSIGHT está pensada para profesionales de RR. HH., especialistas en compensación, responsables de equipo e investigadores. Su uso es gratuito y funciona por completo en su navegador. RPBD INSIGHT es software de código abierto: el código fuente se publica bajo la licencia MIT y esta guía bajo CC BY 4.0 (página **Licencias**).
 
 > Los resultados son puntos de partida para una revisión profesional. No evalúan la equidad retributiva, la discriminación ni el cumplimiento legal, y no recomiendan salarios individuales.
 
