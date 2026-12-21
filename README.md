@@ -1,13 +1,16 @@
 # RPBD INSIGHT
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25487774.svg)](https://doi.org/10.5281/zenodo.25487774)
+
 RPBD INSIGHT is a browser-based research tool for analysing how the spread of pay within comparable groups of employees develops over time. It implements the method *Relative Pay Band Development* (RPBD) published by Logara (2026) and adds clearly labelled extensions for fixed cohorts, scenario simulation, rule-based interpretation and privacy-protected reporting. All calculations run locally in the browser; the application makes no network requests after it has loaded.
 
 RPBD INSIGHT is a free research instrument of HUMAINFLOW Research Lab.
 
-- Project website: https://rpbd.humainflow.com/ (planned address of the hosted application; see [Status](#status))
+- Project website: https://rpbd.humainflow.com/
 - Institution: https://www.humainflow.com/
 - Method publication: Logara, T. (2026). Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics – A Privacy-Preserving Indicator for Structural Monitoring Over Time. *International Journal of Progressive Research in Engineering Management and Science (IJPREMS)*, 6(1), 126–138. https://doi.org/10.58257/IJPREMS50931
 - Source repository: https://github.com/HUMAINFLOW/rpbd-insight
+- Scientific software archive: https://doi.org/10.5281/zenodo.25487774
 
 ## What the software does
 
@@ -39,7 +42,7 @@ The user interface is available in English, German, Croatian, Spanish, Dutch, Fr
 
 ## Privacy model
 
-- Data stay in the browser's memory. Nothing is stored in cookies, localStorage, IndexedDB or a Service Worker; Web Storage is used only for the language preference.
+- Project and analysis data stay in the browser's memory and are not stored in cookies, localStorage, IndexedDB or a Service Worker. Web Storage is used only for the language preference.
 - A strict Content Security Policy (`connect-src 'none'`) blocks network requests after loading. The application contains no telemetry, analytics, CDN resources or connections to AI services.
 - Project files are saved and opened only on explicit user action.
 - Outputs intended for communication are produced only from the result of the privacy filter. The filter is a product safeguard. It is not a guarantee of anonymity and not a legal assessment.
@@ -48,8 +51,8 @@ Details: [docs/privacy.md](docs/privacy.md).
 
 ## Using the application
 
-- **Offline:** download `RPBD_INSIGHT_<version>_offline.zip`, unpack it and open `RPBD_INSIGHT.html` in a current browser. No installation and no internet connection are needed.
-- **Online:** the static web package can be served by any web server; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Offline:** download `RPBD_INSIGHT_<version>_offline.zip` from the [GitHub Releases page](https://github.com/HUMAINFLOW/rpbd-insight/releases) or the project website, unpack it and open `RPBD_INSIGHT.html` in a current browser. No installation and no internet connection are needed.
+- **Online:** use the hosted application at https://rpbd.humainflow.com/. The static web package can also be self-hosted; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Input data:** synthetic input templates are in [templates/](templates/). The application also contains a synthetic demo data set.
 
 Tested browsers: Chromium and Google Chrome for Testing 158 on Linux. Firefox, Safari, Edge, real mobile devices, screen readers, Excel, Google Sheets and Numbers have not been tested.
@@ -105,7 +108,13 @@ The full build and test procedure, including how to check reproducibility, is de
 
 ## Status
 
-Version 1.0.1 is the first version prepared for public release as open-source software. It contains no functional or methodological changes compared with 1.0.0. The software was developed in December 2026 within a short period; the repository history reflects that. The source code is maintained in this GitHub repository. Hosting at the project website and archival on Zenodo are planned. No research use of the software itself has been documented yet.
+Version 1.0.1 was publicly released as open-source software on 21 December 2026. It contains no functional or methodological changes compared with 1.0.0. The software was developed in December 2026 within a short period; the repository history reflects that.
+
+- Web application: https://rpbd.humainflow.com/
+- Source repository: https://github.com/HUMAINFLOW/rpbd-insight
+- Scientific software archive: https://doi.org/10.5281/zenodo.25487774
+
+A future submission to the Journal of Open Source Software (JOSS) is planned. No research use of the software itself has been documented yet.
 
 Known limitations: browsers other than Chromium/Chrome, assistive technologies and spreadsheet applications other than LibreOffice 24.2 have not been tested; the Croatian, Spanish, Dutch, French and Italian translations were produced with AI assistance and have not been reviewed by native speakers.
 
@@ -117,9 +126,7 @@ Questions, bug reports and suggestions are welcome as issues in the repository. 
 
 If you use RPBD INSIGHT in research, please cite the method publication and the software. Citation metadata are in [CITATION.cff](CITATION.cff).
 
-> Logara, T. (2026). *RPBD INSIGHT* (Version 1.0.1) [Computer software]. HUMAINFLOW Research Lab. https://rpbd.humainflow.com/
-
-A DOI for the software will be added once the archive on Zenodo exists.
+> Logara, T. (2026). *RPBD INSIGHT* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25487774
 
 ## Licence
 
