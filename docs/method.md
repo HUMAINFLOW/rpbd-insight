@@ -2,11 +2,11 @@
 
 **Method versions:** `RPBD-ORIGINAL-1` · `COHORT-1` · `RPBD-Q10-Q90-EXP-1` (experimental) · `RPBD-AGGREGATE-1` · `RPBD-SIM-1` (simulation) · `RPBD-INSIGHT-RULES-2` (interpretation) · `PRIV-POLICY-1.4` / `PRIV-FILTER-3` (protected outputs)
 
-**Primary source:** Logara, T. (2026). Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics. *International Journal of Progressive Research in Engineering Management and Science (IJPREMS)*, 6(1), 126–138. https://doi.org/10.58257/IJPREMS50931
+**Primary source:** Logara, T. (2026). Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics – A Privacy-Preserving Indicator for Structural Monitoring Over Time. *International Journal of Progressive Research in Engineering Management and Science (IJPREMS)*, 6(1), 126–138. https://doi.org/10.58257/IJPREMS50931
 
 This document separates the **published method** (section 1) from the **extensions in RPBD INSIGHT** (sections 2–11). The extensions are proposed operationalisations. They have not been validated empirically.
 
-A German-language version of an earlier state of this description is kept in `METHOD.md` as a development record.
+A German-language version of an earlier state of this description is kept in [METHOD_DE.md](METHOD_DE.md) as a development record.
 
 ---
 

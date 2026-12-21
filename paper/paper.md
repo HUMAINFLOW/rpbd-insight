@@ -106,7 +106,7 @@ The software implements a method published in 2026 [@Logara2026] and is intended
 
 The software, its tests, the Python reference and cross-check implementations, the documentation and the translations were produced almost entirely by an AI coding agent:
 
-- **Tool:** Claude (Anthropic). Version 1.0.1 was prepared with Claude Opus 5.5; the model versions used for earlier versions are not recorded [AUTHOR: confirm].
+- **Tool:** Claude (Anthropic). The model versions are not recorded in the project documentation [AUTHOR: complete].
 - **Way of working:** the agent worked from written specifications by the author.
 - **Further tools:** according to the author, ChatGPT (OpenAI) was used to draft specifications and to cross-check delivered work packages [AUTHOR: confirm tools and versions].
 
@@ -117,9 +117,9 @@ Correctness was verified mainly through automated tests:
 - exact reproduction of the published example tables and of the author's spreadsheet example;
 - cross-checks against separate Python implementations (also AI-written, but independent in code and language);
 - property-based tests of mathematical invariants;
-- regression tests for every defect found in external review rounds.
+- regression tests for every defect found in cross-checks of delivered work packages.
 
-A line-by-line human review of the code is not documented. The Croatian, Spanish, Dutch, French and Italian texts have not been reviewed by native speakers. Details are given in `docs/AI_ASSISTED_DEVELOPMENT.md` in the repository. This paper draft was also written with AI assistance [AUTHOR: confirm and describe own revisions].
+Whether and to what extent the author reviewed the source code directly is not recorded in the project documentation [AUTHOR: complete]. The Croatian, Spanish, Dutch, French and Italian texts have not been reviewed by native speakers. Details are given in `docs/AI_ASSISTED_DEVELOPMENT.md` in the repository. This paper draft was also written with AI assistance [AUTHOR: confirm and describe own revisions].
 
 # Acknowledgements
 

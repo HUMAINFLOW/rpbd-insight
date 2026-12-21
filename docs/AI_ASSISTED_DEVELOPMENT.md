@@ -4,7 +4,7 @@ This document states how AI tools were used to develop RPBD INSIGHT and how the 
 
 ## Summary
 
-RPBD INSIGHT was implemented almost entirely by an AI coding agent working from written specifications of the author. The author defined the method, the requirements and the acceptance decisions; correctness was checked mainly through automated tests against human-originated reference results, independent reference implementations and external review rounds. A line-by-line human review of the source code is not documented.
+RPBD INSIGHT was implemented almost entirely by an AI coding agent working from written specifications of the author. The author defined the method, the requirements and the acceptance decisions; correctness was checked mainly through automated tests against human-originated reference results, independent reference implementations and cross-checks of delivered work packages. The project documentation contains no record of whether or to what extent the author read or reviewed the source code directly; this document therefore makes no statement about it **[to be completed by the author]**.
 
 The application itself contains no AI component and makes no connection to any AI service.
 
@@ -12,7 +12,7 @@ The application itself contains no AI component and makes no connection to any A
 
 | Tool | Provider | Use | Version |
 |---|---|---|---|
-| Claude, used as an autonomous coding agent in a sandboxed development environment | Anthropic | implementation of source code, tests, build and release scripts, the Python reference and cross-check implementations, documentation, translations, development reports | version 1.0.1 was prepared with Claude Opus 5.5; the model versions used for earlier work packages are not recorded in the repository **[to be confirmed by the author]** |
+| Claude, used as an autonomous coding agent in a sandboxed development environment | Anthropic | implementation of source code, tests, build and release scripts, the Python reference and cross-check implementations, documentation, translations, development reports | the model versions are not recorded in the project documentation and are therefore not stated **[to be completed by the author]** |
 | ChatGPT | OpenAI | according to the author: drafting of specifications and cross-checking (review) of delivered work packages | **[to be confirmed by the author]** |
 
 All commits in the repository history were made by the coding agent under the identity “RPBD INSIGHT Entwicklungsagent” (`dev-agent@rpbd-insight.invalid`). This identity marks AI-generated commits; it is not a person.
@@ -43,13 +43,13 @@ All commits in the repository history were made by the coding agent under the id
 3. **Property-based tests** check mathematical invariants (for example RPBD_Q ≤ RPBD, admissible aggregate means, rounding against exact products, no reconstruction of protected values in 300 random projects).
 4. **Architecture tests** enforce the privacy design in code (no network, storage, clock or randomness in the core; a single creator of privacy-safe results).
 5. **End-to-end tests** in Chromium and Google Chrome cover the workflows in seven languages, accessibility checks and the absence of network requests.
-6. **External review rounds** by the author produced findings that were fixed with regression tests (`tests/regression/`).
+6. **Cross-checks of delivered work packages:** the author passed on findings from cross-checks (according to the author, made with ChatGPT); each finding was reproduced and fixed with a regression test (`tests/regression/`).
 
 Test results for each version are listed in [testing.md](testing.md).
 
 ## Limitations
 
-- No line-by-line human code review is documented.
+- Direct human review of the source code is not recorded in the project documentation (see Summary).
 - The Python reference implementations share their AI author with the TypeScript code; systematic misunderstandings of a specification could affect both. The golden-master tests against the publication and the author's spreadsheet are the human-originated checks.
 - The Croatian, Spanish, Dutch, French and Italian texts were not reviewed by native speakers.
 - The method extensions (fixed cohort, quantile indicator, aggregate checks, simulation, interpretation rules, privacy policy) were designed in this AI-assisted process and have not been validated empirically.

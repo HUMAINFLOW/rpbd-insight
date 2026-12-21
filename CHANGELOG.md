@@ -17,6 +17,9 @@ Open-source release preparation. No functional or methodological changes; all re
 - The web package contains `DEPLOYMENT.md` (English) instead of the German hosting notes `docs/HOSTING.md`, which were removed; both packages contain `LICENSE`, `LICENSE-docs` and `TRADEMARKS.md`.
 - Test fixture `RGE_Berechnungsbeispiel_korrigiert.xlsx`: an account identifier was removed from the workbook's comment metadata (`xl/persons/person.xml`); cell contents are unchanged.
 - The language-mixing test treats the licence name “MIT” as a proper noun.
+- The method page cites the method publication with its full title, including the subtitle, and the full journal name, and refers to `docs/method.md` (seven languages).
+- The German development records `docs/METHOD.md` and `docs/TESTING.md` were renamed to `docs/METHOD_DE.md` and `docs/TESTING_DE.md`, because their names differed only in case from `docs/method.md` and `docs/testing.md`.
+- The Zenodo metadata state that the archive contains the source code and that the offline package is provided separately.
 
 ### Added
 - `LICENSE`, `LICENSE-docs`, `TRADEMARKS.md`, `CITATION.cff`, `.zenodo.json`, `CONTRIBUTING.md`, `SECURITY.md`, this changelog.

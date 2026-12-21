@@ -5,7 +5,7 @@
  *
  * Konsistenzprüfung exakt: Neben den Bedingungen der Spezifikation (n ≥ 2, 0 < Min ≤ Median ≤ Max,
  * n = 2 ⇒ Median = (Min+Max)/2) wird der zulässige Bereich des Mittelwerts aus n, Min, Median, Max
- * hergeleitet (METHOD.md §A). Mittelwerte werden mit ±½ Cent Rundungstoleranz geprüft.
+ * hergeleitet (docs/method.md, Abschnitt 6). Mittelwerte werden mit ±½ Cent Rundungstoleranz geprüft.
  */
 import type { ReasonCode } from '../domain/codes';
 import { METHOD_VERSIONS, type AnalysisOptions, type Basis, type Classification } from '../domain/types';

@@ -37,8 +37,8 @@ These documents were written in German during development and are kept as record
 |---|---|
 | `ADR-0001` … `ADR-0006` | architecture decision records |
 | `DATA_PRIVACY_POLICY_v1.md` … `DATA_PRIVACY_POLICY_v1_4.md` | privacy policy versions; v1.4 (`PRIV-POLICY-1.4`) is the current rule set of the privacy filter |
-| `METHOD.md` | earlier German method description |
-| `TESTING.md` | traceability matrix from requirements to tests |
+| [METHOD_DE.md](METHOD_DE.md) | earlier German method description |
+| [TESTING_DE.md](TESTING_DE.md) | traceability matrix from requirements to tests |
 
 Identifiers that appear in these records, in code comments and in commit messages refer to internal development documents that are **not** part of this repository:
 

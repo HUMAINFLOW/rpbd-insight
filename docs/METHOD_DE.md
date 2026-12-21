@@ -1,7 +1,7 @@
 # RPBD INSIGHT – Methodendokument (Entwurf, Stand AP04)
 
 **Methodenversionen:** RPBD-ORIGINAL-1 · COHORT-1 · RPBD-Q10-Q90-EXP-1 (experimentell) · RPBD-AGGREGATE-1 · RPBD-SIM-1 (Simulation)
-**Primärquelle:** Logara, T. (2026). *Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics.* IJPREMS 6(1), 126–138. doi:10.58257/IJPREMS50931
+**Primärquelle:** Logara, T. (2026). *Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics – A Privacy-Preserving Indicator for Structural Monitoring Over Time.* International Journal of Progressive Research in Engineering Management and Science (IJPREMS), 6(1), 126–138. doi:10.58257/IJPREMS50931
 **Grundlage:** Spezifikation v1 + Nachträge N1–N8, Data Privacy Policy v1.3
 
 Dieses Dokument trennt strikt zwischen der **publizierten Methode** (Abschnitt 1) und **Erweiterungen von RPBD INSIGHT** (Abschnitte 2–5). Erweiterungen sind vorgeschlagene Operationalisierungen und nicht empirisch validiert.

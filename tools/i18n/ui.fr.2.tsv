@@ -157,8 +157,8 @@ method.privacy.t	Confidentialité
 method.quantile.1	RPBD_Q = (P90 − P10) / médiane, quantiles de type 7, à partir de 10 observations. Il réagit moins fortement aux valeurs extrêmes isolées.
 method.quantile.2	RPBD_Q est un complément expérimental. Il ne remplace pas la RPBD publiée et n’est pas classé.
 method.quantile.t	Indicateur de contrôle expérimental
-method.source.1	Logara, T. (2026): Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics. IJPREMS 6(1), 126–138. DOI 10.58257/IJPREMS50931.
-method.source.2	Les écarts par rapport à la présentation publiée et leur justification sont décrits dans la documentation de la méthode (METHOD.md).
+method.source.1	Logara, T. (2026): Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics – A Privacy-Preserving Indicator for Structural Monitoring Over Time. International Journal of Progressive Research in Engineering Management and Science (IJPREMS), 6(1), 126–138. DOI 10.58257/IJPREMS50931.
+method.source.2	Les écarts par rapport à la présentation publiée et leur justification sont décrits dans la documentation de la méthode (docs/method.md).
 method.source.t	Source
 method.title	Méthode
 method.toc	Sommaire

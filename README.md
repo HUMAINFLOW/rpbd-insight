@@ -6,7 +6,7 @@ RPBD INSIGHT is a free research instrument of HUMAINFLOW Research Lab.
 
 - Project website: https://rpbd.humainflow.com/ (planned address of the hosted application; see [Status](#status))
 - Institution: https://www.humainflow.com/
-- Method publication: Logara, T. (2026). Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics. *International Journal of Progressive Research in Engineering Management and Science (IJPREMS)*, 6(1), 126–138. https://doi.org/10.58257/IJPREMS50931
+- Method publication: Logara, T. (2026). Relative Pay Band Development as a Governance Instrument for Analyzing Compensation Equity Dynamics – A Privacy-Preserving Indicator for Structural Monitoring Over Time. *International Journal of Progressive Research in Engineering Management and Science (IJPREMS)*, 6(1), 126–138. https://doi.org/10.58257/IJPREMS50931
 - Source repository: https://github.com/humainflow/rpbd-insight (provisional address; the repository has not been set up yet)
 
 ## What the software does

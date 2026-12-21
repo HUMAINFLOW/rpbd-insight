@@ -76,4 +76,4 @@ Recorded on Linux with Node.js 22.23.5, npm 10.9.9, Playwright 1.63 / Chromium 1
 
 ## Traceability
 
-`docs/TESTING.md` (German) contains the full traceability matrix from the internal requirement documents to the tests as recorded during development. Its references to specification sections and addenda (“Spez. §…”, “N1”–“N10”) and to findings (“F-01”–“F-21a”) point to development documents that are not part of this repository; the test files themselves are.
+[TESTING_DE.md](TESTING_DE.md) (German) contains the full traceability matrix from the internal requirement documents to the tests as recorded during development. Its references to specification sections and addenda (“Spez. §…”, “N1”–“N10”) and to findings (“F-01”–“F-21a”) point to development documents that are not part of this repository; the test files themselves are.

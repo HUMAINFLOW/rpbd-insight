@@ -28,11 +28,11 @@ The exact commands are in `make_public.sh`, which is delivered with the reposito
 
 | | Commits |
 |---|---|
-| internal history | 72 |
-| public history | 60 |
-| dropped (only internal documents, or only the fixture cleaning) | 12 |
+| internal history | 74 |
+| public history | 61 |
+| dropped (only internal documents, or only the fixture cleaning) | 13 |
 
-The dropped commits contained only work-package reports, the internal specification, the release report and internal 1.0.1 documents. They also include the internal commit that introduced the cleaned fixture, which became empty because step 3 applies the cleaned file to all commits.
+The dropped commits contained only work-package reports, the internal specification, the release reports and internal 1.0.1 documents. They also include the internal commit that introduced the cleaned fixture, which became empty because step 3 applies the cleaned file to all commits.
 
 ## Checks of the public history
 
@@ -46,7 +46,7 @@ All file versions in all commits (also inside ZIP and XLSX files), and all commi
 
 Remaining matches were reviewed and accepted:
 
-- generic temporary paths in an example command (`/tmp/x.json` in `docs/TESTING.md`);
+- generic temporary paths in an example command (`/tmp/x.json` in `docs/TESTING.md`, renamed to `docs/TESTING_DE.md` in version 1.0.1);
 - a temporary file in the CI workflow (`/tmp/SHA256SUMS.first.txt`).
 
 The author name appears intentionally:
@@ -59,7 +59,8 @@ The author name appears intentionally:
 
 - **Identity.** All commits were made by an AI coding agent under the identity “RPBD INSIGHT Entwicklungsagent” (`dev-agent@rpbd-insight.invalid`); see [AI_ASSISTED_DEVELOPMENT.md](AI_ASSISTED_DEVELOPMENT.md).
 - **Language.** Commit messages are in German and unchanged. They may mention documents that are not part of this repository (identifiers “AP”, “N”, “E-”, “F-”; see [README.md](README.md)).
-- **Licence in earlier commits.** Commits before version 1.0.1 contain no licence file. Version 1.0.0 states that the source code was not published under an open-source licence (`"license": "UNLICENSED"`), which was the decision at that time. With the publication of this repository, the copyright holder makes the complete public history available under the same terms as version 1.0.1: MIT License for code (`LICENSE`) and CC BY 4.0 for documentation (`LICENSE-docs`); names and logo are not licensed (`TRADEMARKS.md`).
+- **Licence in earlier commits.** Commits before version 1.0.1 contain no licence file. Version 1.0.0 states that the source code was not published under an open-source licence (`"license": "UNLICENSED"`), which was the decision at that time. With the publication of this repository, the copyright holder makes the earlier commits released here available under the same terms as version 1.0.1, to the extent that the copyright holder holds the corresponding rights: MIT License for code (`LICENSE`) and CC BY 4.0 for documentation (`LICENSE-docs`). Third-party components keep their own licences (`THIRD_PARTY_LICENSES.md`); names and logo are not licensed (`TRADEMARKS.md`).
+- **File names differing only in case.** In two commits of version 1.0.1 (“1.0.1: öffentliche Dokumentation …” and “1.0.1: Dokumentation der öffentlichen Historie …”), `docs/METHOD.md` and `docs/method.md`, as well as `docs/TESTING.md` and `docs/testing.md`, existed side by side. On file systems that ignore case (the default on Windows and macOS), checking out exactly these two commits causes a path collision. The German files were renamed to `docs/METHOD_DE.md` and `docs/TESTING_DE.md` in the following commit; the tag `v1.0.1` and all later commits are not affected. The history was not rewritten for this.
 - **Fixture in earlier commits.** Because of step 3, checking out an earlier commit gives the cleaned fixture, not the file that was originally used. The golden-master results do not depend on the removed metadata.
 - **Tag `v1.0.0`.** It points to the last public commit of version 1.0.0. Version 1.0.0 was not published. The German operator notes `docs/HOSTING.md`, which the 1.0.0 web package contains, remain in the history so that this tag can still be built; they were removed in version 1.0.1 and replaced by `docs/DEPLOYMENT.md`.
 - **No invented activity.** No commits, dates, releases, issues or contributors were added to make the history look longer or more active.
